@@ -4,6 +4,7 @@
 
 Take a look at some of my favourite publicly listed projects :)
 
+- [ember: embeddable native-JIT scripting language, with Ember Pocket, a live-coding handheld that runs it in the browser](https://github.com/ConnorBP/ember-lang)  ( [LIVE DEMO](https://ember.segfault.site) )
 - [pixel intelligence: Retro art image editor with advanced K-Means image processing and stable diffusion image generation FOR FREE](https://github.com/ConnorBP/pixel-intelligence)  ( [LIVE DEMO](https://229-pixelai.netlify.app) )
 - [lychee: advanced GPU shader based DMA hacking software](https://github.com/ConnorBP/lychee)
 - [wasm-battle-arena: rustlang p2p WASM game with ghosties and lasers!](https://github.com/ConnorBP/wasm_battle_arena) ( [LIVE DEMO](/ghost) )
@@ -29,6 +30,12 @@ Take a look at some of my favourite publicly listed projects :)
 ### Refresh project metadata
 
 Project descriptions, repository stats/file previews, and suitable README images are committed for deterministic GitHub Pages builds. Refresh them explicitly with `python bin/refresh_projects` (set `GITHUB_TOKEN` to avoid anonymous API limits). Use `--no-screenshots` to skip website screenshot fallbacks. Normal Jekyll builds never perform network requests.
+
+### Live thumbnail embeds
+
+A project card can show a live, scaled-down view of a web page instead of a still image. Add `thumbnail_embed: https://…` to the project in `_data/projects.yml`. `assets/js/embeds.js` loads it as an inert iframe once the card nears the viewport, renders it at 1280×720 and scales it to fit the card. Phones, reduced-motion users, data-saver mode and visitors without JavaScript see the poster image instead. `bin/refresh_projects` captures that poster from the same URL as `assets/images/projects/<slug>/embed-preview.png`.
+
+Hand-written project page copy (lede, overview, highlight stats, live-demo heading) lives in `_data/project_notes.yml` and overrides the generated text in `_data/project_details.yml`. A `fullscreen:` URL in a project page's front matter embeds the demo on that page.
 
 ### Some things I like
 

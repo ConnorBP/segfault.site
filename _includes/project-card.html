@@ -1,14 +1,31 @@
 {% assign details = site.data.project_details[include.project.slug] %}
 {% assign artwork = details.thumbnail %}
 {% unless artwork %}{% assign artwork = '/assets/images/projects/' | append: include.project.slug | append: '.svg' %}{% endunless %}
-<article class="project-card{% if include.featured %} featured{% endif %}">
-  <a class="project-image" href="{{ include.project.page }}" aria-label="View {{ include.project.title }} project overview">
-    <img src="{{ artwork | relative_url }}" alt="" width="800" height="450" loading="lazy">
-    {% if details.gallery.size > 0 %}
-      <span class="project-image-tags">{{ include.project.tags | join: ' · ' }}</span>
-      <span class="project-image-name">{{ include.project.title }}</span>
+{% assign embed = include.project.thumbnail_embed %}
+{% assign show_labels = false %}
+{% if details.gallery.size > 0 or embed %}{% assign show_labels = true %}{% endif %}
+<article class="project-card{% if include.featured %} featured{% endif %}{% if embed %} has-embed{% endif %}">
+  <div class="project-media">
+    <a class="project-image" href="{{ include.project.page }}" aria-label="View {{ include.project.title }} project overview">
+      <img src="{{ artwork | relative_url }}" alt="" width="800" height="450" loading="lazy">
+      {% if show_labels %}
+        {% unless embed %}<span class="project-image-tags">{{ include.project.tags | join: ' · ' }}</span>{% endunless %}
+        <span class="project-image-name">{{ include.project.title }}</span>
+      {% endif %}
+    </a>
+    {% if embed %}
+      {%- comment -%}
+        A live, scaled-down view of the demo layered over the poster image above.
+        assets/js/embeds.js sets its src once the card is near the viewport; without
+        JavaScript, on small screens or with reduced motion only the poster shows.
+        It is inert so clicks, focus and keys stay with the card link.
+      {%- endcomment -%}
+      <div class="project-embed" inert>
+        <iframe title="Live preview of {{ include.project.title }}" data-src="{{ embed }}" tabindex="-1" aria-hidden="true" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>
+      </div>
     {% endif %}
-  </a>
+    {% if include.project.demo %}<span class="live-badge" aria-hidden="true"><i></i>Live demo</span>{% endif %}
+  </div>
   <div class="project-content">
     <div class="project-kicker"><span>PROJECT_{{ include.index | prepend: '0' | slice: -2, 2 }}</span><span aria-hidden="true">//</span></div>
     <h3><a href="{{ include.project.page }}">{{ include.project.title }}</a></h3>

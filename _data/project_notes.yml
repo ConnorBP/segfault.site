@@ -1,0 +1,26 @@
+# Hand-written project copy. bin/refresh_projects never touches this file.
+#
+# Optional keys per project slug (each one overrides the generated value in
+# project_details.yml when present):
+#   lede:       one-sentence summary under the project page title
+#   overview:   list of paragraphs for the Overview section
+#   highlights: list of { value, label } stats shown under the overview
+#   embed_heading / embed_title: heading and iframe title for the live demo
+
+"ember-lang":
+  lede: "An embeddable scripting language that compiles to native machine code at runtime, with a sandbox, hot reload and an optimizing IR backend. It also runs in your browser inside Ember Pocket, a tiny handheld you program live."
+  overview:
+    - "Ember compiles scripts straight to native machine code at runtime: no bytecode VM and no interpreter dispatch loop. It targets x86-64 on Windows and AArch64 on Apple Silicon, and on compute-heavy benchmarks it runs 6–7× faster than AngelScript's bytecode interpreter."
+    - "It is designed to live inside a host such as a game engine, a modding layer, an audio plugin or a data pipeline. Around the JIT it ships a sandbox (instruction budgets, stack-depth guards, traps the host can recover from), hot reload of live modules through stable dispatch slots, signed .em native-code bundles, and a VST3 wrapper for writing audio plugins entirely in Ember."
+    - "Ember Pocket brings it to the browser: a 160×144, 16-colour handheld with a built-in code editor. Its carts are written in Ember and run on Ember's ThinIR interpreter compiled to WebAssembly. Edit a line and the game recompiles as you type, without stopping."
+  highlights:
+    - value: "6–7×"
+      label: "faster than AngelScript's bytecode interpreter on compute-heavy loops"
+    - value: "2"
+      label: "native backends: x86-64 (Win64) and AArch64 (Apple Silicon)"
+    - value: "23"
+      label: "IR passes: 16 optimization and 7 obfuscation"
+    - value: "WASM"
+      label: "ThinIR interpreter powering the live Ember Pocket demo"
+  embed_heading: "Try Ember Pocket"
+  embed_title: "Ember Pocket, a live-coding handheld running Ember in the browser"

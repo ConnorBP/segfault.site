@@ -1,3 +1,13 @@
+- slug: ember-lang
+  title: Ember
+  description: An embeddable native-JIT scripting language — sandboxed, hot-reloadable, and running live in your browser on the Ember Pocket handheld.
+  tags: [C++, JIT Compiler, WASM]
+  repo: https://github.com/ConnorBP/ember-lang
+  page: /projects/ember-lang
+  demo: https://ember.segfault.site
+  thumbnail_embed: https://ember.segfault.site
+  featured: true
+
 - slug: crossy-cars
   title: Crossy Cars
   description: An isometric arcade driving game built with Rust, Bevy, and WebAssembly.
@@ -7,20 +17,13 @@
   demo: https://car.segfault.site
   featured: true
 
-- slug: ember-lang
-  title: Ember Language
-  description: A sandboxed, hot-reloadable scripting language that JIT-compiles to native x86-64.
-  tags: [C++, JIT, Compilers]
-  repo: https://github.com/ConnorBP/ember-lang
-  page: /projects/ember-lang
-  featured: true
-
-- slug: swarm-pi
-  title: Swarm for Pi
-  description: Async sub-agent orchestration, workflows, and autonomous task decomposition for Pi.
-  tags: [TypeScript, Agents, Tooling]
-  repo: https://github.com/ConnorBP/swarm-pi
-  page: /projects/swarm-pi
+- slug: wasm-battle-arena
+  title: WASM Battle Arena
+  description: A peer-to-peer Rust and WebAssembly arena game with ghosties and lasers.
+  tags: [Rust, WebRTC, WASM]
+  repo: https://github.com/ConnorBP/wasm_battle_arena
+  page: /ghost
+  demo: https://ghost.segfault.site
   featured: true
 
 - slug: pixel-intelligence
@@ -32,21 +35,20 @@
   demo: https://229-pixelai.netlify.app
   featured: true
 
+- slug: swarm-pi
+  title: Swarm for Pi
+  description: Async sub-agent orchestration, workflows, and autonomous task decomposition for Pi.
+  tags: [TypeScript, Agents, Tooling]
+  repo: https://github.com/ConnorBP/swarm-pi
+  page: /projects/swarm-pi
+  featured: true
+
 - slug: lychee
   title: Lychee
   description: A GPU-accelerated DMA memory trainer and game telemetry overlay.
   tags: [Rust, DMA, GPU]
   repo: https://github.com/ConnorBP/lychee
   page: /projects/lychee
-  featured: true
-
-- slug: wasm-battle-arena
-  title: WASM Battle Arena
-  description: A peer-to-peer Rust and WebAssembly arena game with ghosties and lasers.
-  tags: [Rust, WebRTC, WASM]
-  repo: https://github.com/ConnorBP/wasm_battle_arena
-  page: /ghost
-  demo: https://ghost.segfault.site
   featured: true
 
 - slug: angular-shop

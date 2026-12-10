@@ -10,7 +10,7 @@ const artifacts = resolve("tmp/browser/results");
 const chromeCandidates = process.platform === "win32" ? [
   "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-] : ["google-chrome", "chromium", "chromium-browser"];
+] : ["google-chrome", "chromium", "chromium-browser", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"];
 async function findBrowser() {
   if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
   for (const candidate of chromeCandidates) {
@@ -19,7 +19,7 @@ async function findBrowser() {
   throw new Error(`No supported browser found. Set CHROME_PATH; checked: ${chromeCandidates.join(", ")}`);
 }
 const chrome = await findBrowser();
-const mime = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" };
+const mime = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png" };
 const sleep = ms => new Promise(resolvePromise => setTimeout(resolvePromise, ms));
 
 function assert(condition, message) {
@@ -143,6 +143,13 @@ try {
   assert(desktop.featured === 6 && desktop.archived === 18, "desktop project counts are wrong");
   assert(desktop.featuredColumns === 2 && desktop.archiveColumns === 3, "desktop grid columns are wrong");
   assert(desktop.brokenImages.length === 0, `broken desktop images: ${desktop.brokenImages.join(", ")}`);
+  const embed = await evaluate(`(() => {
+    const wrapper = document.querySelector('.project-embed');
+    const frame = wrapper && wrapper.querySelector('iframe');
+    return { present: Boolean(frame), src: frame ? frame.getAttribute('src') : null, scale: wrapper ? Number(wrapper.style.getPropertyValue('--embed-scale')) : 0, width: frame ? frame.getBoundingClientRect().width : 0, card: wrapper ? wrapper.clientWidth : 0 };
+  })()`);
+  assert(embed.present && embed.src && embed.src.startsWith("https://"), "desktop thumbnail embed did not start loading");
+  assert(embed.scale > 0 && Math.abs(embed.width - embed.card) <= 2, `thumbnail embed is not scaled to its card: ${JSON.stringify(embed)}`);
   await screenshot("desktop-full.png");
 
   await navigate("/", 390, 844);
@@ -162,6 +169,8 @@ try {
   assert(mobile.featuredColumns === 1 && mobile.archiveColumns === 1, "mobile grids did not collapse");
   assert(mobile.meme[0] <= 56 && mobile.meme[1] <= 72, `meme too large: ${mobile.meme.join("x")}`);
   assert(mobile.brokenImages.length === 0, `broken mobile images: ${mobile.brokenImages.join(", ")}`);
+  const mobileEmbed = await evaluate(`[...document.querySelectorAll('.project-embed iframe')].map(f => f.getAttribute('src'))`);
+  assert(mobileEmbed.length > 0 && mobileEmbed.every(src => !src), "thumbnail embeds must not load on phones");
   await screenshot("mobile-full.png");
 
   await navigate("/ghost.html", 1280, 900);
@@ -170,9 +179,15 @@ try {
   assert(ghost.iframe && ghost.width <= 1280, "ghost page iframe or layout failed");
   await screenshot("ghost-full.png");
 
+  await navigate("/projects/ember-lang.html", 1280, 900);
+  const ember = await evaluate(`(() => ({ h1: document.querySelector('h1')?.textContent.trim(), iframe: document.querySelector('iframe.game-frame')?.getAttribute('src'), highlights: document.querySelectorAll('.highlight-list > div').length, width: document.documentElement.scrollWidth }))()`);
+  assert(ember.h1 === "Ember" && (ember.iframe || "").includes("ember.segfault.site"), "Ember project page did not render its live demo");
+  assert(ember.highlights === 4 && ember.width <= 1280, "Ember highlights or layout failed");
+  await screenshot("ember-full.png");
+
   const localFailures = failures.filter(failure => failure.includes(siteUrl) || failure.startsWith("exception:") || failure.startsWith("console:"));
   assert(localFailures.length === 0, `browser failures:\n${localFailures.join("\n")}`);
-  console.log("Browser validation passed: desktop, mobile, ghost page, images, grids, overflow, console/network.");
+  console.log("Browser validation passed: desktop, mobile, embeds, ghost and Ember pages, images, grids, overflow, console/network.");
 } finally {
   try { socket?.close(); } catch {}
   browser.kill();

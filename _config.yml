@@ -3,7 +3,7 @@ repository: ConnorBP/segfault.site
 url: https://segfault.site
 baseurl: ""
 exclude: [bin, tests, tmp, vendor]
-description: Software engineer and security researcher building systems, games, and developer tools.
+description: Software engineer and security researcher building compilers, games, and low-level tools.
 show_downloads: false
 google_analytics:
 plugins:

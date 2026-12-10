@@ -189,7 +189,11 @@ class BuildOutputTests(unittest.TestCase):
                 self.assertTrue(any(attrs.get("aria-label") == "Repository files" for tag, attrs in doc.tags if tag == "ul"), f"gallery must retain repository files in {path}")
 
     def test_regression_game_pages_combine_overview_and_demo(self) -> None:
-        for page, title, host in (("car.html", "Crossy Cars", "car.segfault.site"), ("ghost.html", "WASM Battle Arena", "ghost.segfault.site")):
+        for page, title, host in (
+            ("car.html", "Crossy Cars", "car.segfault.site"),
+            ("ghost.html", "WASM Battle Arena", "ghost.segfault.site"),
+            ("projects/ember-lang.html", "Ember", "ember.segfault.site"),
+        ):
             path = SITE / page
             doc = self.docs[path]
             self.assertEqual(len(doc.iframes), 1, str(path))
@@ -215,6 +219,40 @@ class BuildOutputTests(unittest.TestCase):
         for repo in ("crossy_cars", "ember-lang", "swarm-pi"):
             self.assertIn(f"https://github.com/ConnorBP/{repo}", featured_source)
 
+    def test_regression_thumbnail_embeds_are_lazy_inert_and_postered(self) -> None:
+        projects = (ROOT / "_data" / "projects.yml").read_text(encoding="utf-8")
+        configured = re.findall(r"^  thumbnail_embed:\s*(\S+)\s*$", projects, re.M)
+        self.assertIn("https://ember.segfault.site", configured)
+        index_path = SITE / "index.html"
+        doc = self.docs[index_path]
+        cards = [attrs for tag, attrs in doc.tags if tag == "article" and "has-embed" in (attrs.get("class") or "").split()]
+        self.assertEqual(len(cards), len(configured), "every thumbnail_embed renders exactly one embed card")
+        wrappers = [attrs for tag, attrs in doc.tags if tag == "div" and "project-embed" in (attrs.get("class") or "").split()]
+        self.assertEqual(len(wrappers), len(configured))
+        self.assertTrue(all("inert" in attrs for attrs in wrappers), "embeds must be inert so the card link keeps clicks and focus")
+        frames = [frame for frame in doc.iframes if frame.get("data-src")]
+        self.assertEqual(sorted(frame.get("data-src") for frame in frames), sorted(configured))
+        for frame in frames:
+            self.assertNotIn("src", frame, "embeds load from JavaScript only, never eagerly")
+            self.assertEqual(frame.get("tabindex"), "-1")
+            self.assertEqual(frame.get("sandbox"), "allow-scripts allow-same-origin")
+            self.assertTrue((frame.get("title") or "").strip())
+        scripts = [attrs.get("src") for tag, attrs in doc.tags if tag == "script"]
+        self.assertIn("/assets/js/embeds.js", scripts)
+        self.assertTrue((SITE / "assets/js/embeds.js").is_file())
+        poster = [img for img in doc.images if (img.get("src") or "").endswith("/ember-lang/embed-preview.png")]
+        self.assertEqual(len(poster), 1, "embed cards keep a poster image under the live view")
+
+    def test_regression_project_notes_override_generated_copy(self) -> None:
+        doc = self.docs[SITE / "projects/ember-lang.html"]
+        text = " ".join(doc.text_parts)
+        self.assertIn("Ember Pocket", text)
+        self.assertIn("x86_64", text, "underscores in identifiers must survive metadata cleanup")
+        self.assertNotIn("x8664", text)
+        highlights = [attrs for tag, attrs in doc.tags if tag == "dl" and "highlight-list" in (attrs.get("class") or "").split()]
+        self.assertEqual(len(highlights), 1)
+        self.assertIn("clipboard-write", doc.iframes[0].get("allow") or "")
+
     def test_regression_svg_catalog_is_safe_and_complete(self) -> None:
         svgs = sorted(PROJECT_ART.glob("*.svg"))
         self.assertEqual(len(svgs), 24)
@@ -234,10 +272,11 @@ class BuildOutputTests(unittest.TestCase):
 
     def test_regression_responsive_and_accessible_css(self) -> None:
         css = (SITE / "assets/css/style.css").read_text(encoding="utf-8")
-        for token in ("@media (max-width: 900px)", "@media (max-width: 620px)", "prefers-reduced-motion", ":focus-visible", ".featured-grid", ".archive-grid", ".meme-signoff img"):
+        for token in ("@media (max-width: 900px)", "@media (max-width: 620px)", "prefers-reduced-motion", ":focus-visible", ".featured-grid", ".archive-grid", ".meme-signoff img", ".project-embed"):
             self.assertIn(token, css)
         self.assertRegex(css, r"(?s)@media \(max-width: 620px\).*?\.featured-grid,\s*\.archive-grid\s*\{\s*grid-template-columns:\s*1fr", "mobile grids must collapse to one column")
         self.assertRegex(css, r"\.meme-signoff img\s*\{[^}]*width:\s*56px;[^}]*height:\s*72px", "meme image must remain compact")
+        self.assertRegex(css, r"(?s)@media \(max-width: 620px\).*?\.project-embed\s*\{\s*display:\s*none", "embeds must fall back to the poster on phones")
 
 
 if __name__ == "__main__":
