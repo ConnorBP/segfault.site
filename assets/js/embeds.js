@@ -2,8 +2,10 @@
 //
 // Each .project-embed holds an iframe whose page URL waits in data-src. Once the
 // card nears the viewport the iframe loads at a desktop-sized viewport and is
-// scaled down to the card, then fades in over the poster image. Small screens,
-// reduced motion and data-saver keep the poster only, so nothing heavy loads.
+// scaled down to the card, then fades in over the poster image and becomes
+// playable (pointer input reaches the demo; the card title and Overview link
+// still go to the project page). Small screens, reduced motion and data-saver
+// keep the poster only, so nothing heavy loads.
 (() => {
   const VIEWPORT_WIDTH = 1280; // keep in step with EMBED_VIEWPORT in bin/refresh_projects
   const VIEWPORT_HEIGHT = 720;
