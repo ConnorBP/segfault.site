@@ -1,17 +1,25 @@
 {% capture project_slug %}{{ page.project }}{% endcapture %}
 {% assign project = site.data.projects | where: 'slug', project_slug | first %}
 {% assign details = site.data.project_details[project_slug] %}
+{% assign notes = site.data.project_notes[project_slug] %}
+{% assign lede = notes.lede | default: details.about | default: project.description %}
+{% assign overview = notes.overview | default: details.overview %}
+{% assign live_url = page.fullscreen | default: project.demo %}
+{% capture default_embed_title %}{{ project.title }} game{% endcapture %}
+{% assign embed_title = notes.embed_title | default: default_embed_title %}
 <article class="project-page">
   <header class="project-hero">
     <p class="eyebrow"><span aria-hidden="true">PROJECT.</span> {{ project.tags | join: ' · ' | upcase }}</p>
     <h1>{{ project.title }}</h1>
-    <p class="project-lede">{{ details.about | default: project.description }}</p>
+    <p class="project-lede">{{ lede }}</p>
     <div class="demo-actions">
-      <a class="button button-primary source-link" href="{{ project.repo }}">Source code <span aria-hidden="true">↗</span></a>
       {% if page.fullscreen %}
+        <a class="button button-primary" href="#demo-title">Try it here <span aria-hidden="true">↓</span></a>
         <a class="button button-quiet fullscreen-link" href="{{ page.fullscreen }}">Open full screen <span aria-hidden="true">↗</span></a>
-      {% elsif project.demo %}
-        <a class="button button-quiet" href="{{ project.demo }}">Live demo <span aria-hidden="true">↗</span></a>
+        <a class="button button-quiet source-link" href="{{ project.repo }}">Source code <span aria-hidden="true">↗</span></a>
+      {% else %}
+        <a class="button button-primary source-link" href="{{ project.repo }}">Source code <span aria-hidden="true">↗</span></a>
+        {% if live_url %}<a class="button button-quiet" href="{{ live_url }}">Live demo <span aria-hidden="true">↗</span></a>{% endif %}
       {% endif %}
     </div>
   </header>
@@ -22,16 +30,32 @@
       <h2 id="overview-title">Overview</h2>
     </div>
     <div class="project-overview">
-      {% for paragraph in details.overview %}<p>{{ paragraph }}</p>{% endfor %}
+      {% for paragraph in overview %}<p>{{ paragraph }}</p>{% endfor %}
+      {% if notes.highlights.size > 0 %}
+        <dl class="highlight-list">
+          {% for highlight in notes.highlights %}<div><dt>{{ highlight.value }}</dt><dd>{{ highlight.label }}</dd></div>{% endfor %}
+        </dl>
+      {% endif %}
       <ul class="tag-list" aria-label="Technologies">
         {% for tag in project.tags %}<li>{{ tag }}</li>{% endfor %}
       </ul>
     </div>
   </section>
 
+  {% if page.fullscreen %}
+    <section class="project-demo" aria-labelledby="demo-title">
+      <p class="eyebrow"><span aria-hidden="true">02.</span> LIVE BUILD</p>
+      <div class="project-demo-head">
+        <h2 id="demo-title">{{ notes.embed_heading | default: 'Play in browser' }}</h2>
+        <p>Runs right here in the page. Click into it to play; <a href="{{ page.fullscreen }}">open it full screen</a> for more room.</p>
+      </div>
+      <iframe class="game-frame{% if page.embed_size %} game-frame-{{ page.embed_size }}{% endif %}" title="{{ embed_title }}" src="{{ page.fullscreen }}" loading="lazy" allow="clipboard-write; fullscreen" allowfullscreen></iframe>
+    </section>
+  {% endif %}
+
   <section class="project-section project-visuals" aria-labelledby="visuals-title">
     <div class="project-section-label">
-      <p class="eyebrow"><span aria-hidden="true">02.</span> VISUALS</p>
+      <p class="eyebrow"><span aria-hidden="true">{% if page.fullscreen %}03.{% else %}02.{% endif %}</span> SOURCE</p>
       <h2 id="visuals-title">Project files</h2>
     </div>
     <div class="project-visual-content">
@@ -50,16 +74,8 @@
         {% else %}
           <p class="repo-unavailable">{% if details.available == false %}Repository is no longer public; this archived overview remains available.{% else %}Repository preview unavailable.{% endif %}</p>
         {% endif %}
-        <div class="repo-card-foot"><span>{{ details.language }}</span><span>branch: {{ details.branch }}</span></div>
+        <div class="repo-card-foot"><span>{{ details.language }}</span><span>branch: {{ details.branch }}</span><a href="{{ project.repo }}">View on GitHub <span aria-hidden="true">↗</span></a></div>
       </div>
     </div>
   </section>
-
-  {% if page.fullscreen %}
-    <section class="project-demo" aria-labelledby="demo-title">
-      <p class="eyebrow"><span aria-hidden="true">03.</span> LIVE BUILD</p>
-      <h2 id="demo-title">Play in browser</h2>
-      <iframe class="game-frame" title="{{ project.title }} game" src="{{ page.fullscreen }}" loading="lazy" allowfullscreen></iframe>
-    </section>
-  {% endif %}
 </article>

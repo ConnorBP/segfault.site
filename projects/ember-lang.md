@@ -1,6 +1,8 @@
 ---
 layout: project
 project: ember-lang
-title: Ember Language
-description: A sandboxed, hot-reloadable scripting language that JIT-compiles to native x86-64.
+title: Ember
+description: Ember is an embeddable native-JIT scripting language with a sandbox, hot reload and a live-coding handheld you can play in the browser.
+fullscreen: https://ember.segfault.site
+embed_size: tall
 ---

@@ -37,6 +37,9 @@ ALLOWED_IMAGE_TYPES = {
     "image/gif": ".gif",
     "image/webp": ".webp",
 }
+# Thumbnail embeds render at this viewport (it must match assets/js/embeds.js).
+EMBED_VIEWPORT = "1280,720"
+EMBED_POSTER = "embed-preview.png"
 SKIP_IMAGE_WORDS = ("badge", "shield", "deploy-status", "travis", "leaderboard.svg")
 
 
@@ -104,7 +107,9 @@ def clean_text(value: str, limit: int = 1200) -> str:
     value = re.sub(r"!\[[^]]*\]\([^)]*\)", "", value)
     value = re.sub(r"\[([^]]+)\]\([^)]*\)", r"\1", value)
     value = re.sub(r"<[^>]+>", " ", value)
-    value = re.sub(r"[`*_~]", "", value)
+    value = re.sub(r"[`*~]", "", value)
+    # Drop markdown emphasis underscores but keep identifiers such as x86_64.
+    value = re.sub(r"(?<![A-Za-z0-9])_+|_+(?![A-Za-z0-9])", "", value)
     value = re.sub(r"\s+", " ", value).strip(" #>|-")
     return value[:limit].rstrip()
 
@@ -268,14 +273,14 @@ def find_browser() -> str | None:
             r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
         ]
     else:
-        candidates += ["google-chrome", "chromium", "chromium-browser"]
+        candidates += ["google-chrome", "chromium", "chromium-browser", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
     for candidate in candidates:
         if candidate and (Path(candidate).is_file() or shutil.which(candidate)):
             return candidate
     return None
 
 
-def website_preview(url: str, slug: str) -> str | None:
+def website_preview(url: str, slug: str, filename: str = "website-preview.png", size: str = "1400,900") -> str | None:
     parsed = urllib.parse.urlsplit(url)
     if parsed.scheme != "https" or not parsed.hostname or parsed.hostname.endswith("github.com"):
         return None
@@ -283,20 +288,27 @@ def website_preview(url: str, slug: str) -> str | None:
     if not browser:
         print(f"warning: no browser available for {url}", file=sys.stderr)
         return None
-    target = ART_ROOT / slug / "website-preview.png"
+    target = ART_ROOT / slug / filename
     target.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as profile:
+    # Capture to a scratch file and only replace the committed image on success,
+    # so a failed or slow capture never deletes an existing poster.
+    with tempfile.TemporaryDirectory() as scratch:
+        capture = Path(scratch) / "capture.png"
         command = [
             browser, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
-            "--disable-background-networking", "--window-size=1400,900", "--virtual-time-budget=7000",
-            f"--user-data-dir={profile}", f"--screenshot={target.resolve()}", url,
+            "--disable-background-networking", f"--window-size={size}", "--virtual-time-budget=9000",
+            f"--user-data-dir={Path(scratch) / 'profile'}", f"--screenshot={capture}", url,
         ]
-        result = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=45, check=False)
-    if result.returncode or not target.is_file() or target.stat().st_size > MAX_IMAGE_BYTES:
-        target.unlink(missing_ok=True)
-        print(f"warning: screenshot failed for {url}", file=sys.stderr)
-        return None
-    return f"/assets/images/projects/{slug}/website-preview.png"
+        try:
+            result = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=45, check=False)
+            ok = not result.returncode and capture.is_file() and 0 < capture.stat().st_size <= MAX_IMAGE_BYTES
+        except subprocess.TimeoutExpired:
+            ok = False
+        if not ok:
+            print(f"warning: screenshot failed for {url}", file=sys.stderr)
+            return None
+        shutil.move(str(capture), target)
+    return f"/assets/images/projects/{slug}/{filename}"
 
 
 def load_previous() -> dict[str, object]:
@@ -378,6 +390,16 @@ def main() -> int:
         if not gallery and isinstance(old.get("gallery"), list):
             gallery = [str(item) for item in old["gallery"] if (ROOT / str(item).lstrip("/")).is_file()]
 
+        # A live thumbnail embed gets a still frame of the same page as its poster:
+        # it shows before the embed loads and wherever the embed is skipped.
+        thumbnail = gallery[0] if gallery else f"/assets/images/projects/{slug}.svg"
+        embed = str(project.get("thumbnail_embed") or "")
+        if embed:
+            poster = ART_ROOT / slug / EMBED_POSTER
+            captured = None if args.no_screenshots else website_preview(embed, slug, EMBED_POSTER, EMBED_VIEWPORT)
+            if captured or poster.is_file():
+                thumbnail = f"/assets/images/projects/{slug}/{EMBED_POSTER}"
+
         files = repository_files(repo, branch, repo_source) if not unavailable else []
         if not files and isinstance(old.get("files"), list):
             files = [str(item) for item in old["files"]]
@@ -390,7 +412,7 @@ def main() -> int:
             "language": str(metadata.get("language") or old.get("language") or (project.get("tags") or [""])[0]),
             "overview": overview,
             "stars": int(metadata.get("stargazers_count") or old.get("stars") or 0),
-            "thumbnail": gallery[0] if gallery else f"/assets/images/projects/{slug}.svg",
+            "thumbnail": thumbnail,
         }
 
     DETAILS_FILE.parent.mkdir(parents=True, exist_ok=True)

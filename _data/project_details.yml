@@ -135,12 +135,12 @@
   overview:
     - "This is a simple dropper program that can dress whatever file it drops up with some tasty Caserean cypher. From the cyphered bytes created by my encoder program, it will then write to disk those bytes (in this case a cute little png dude), and then open it (on mac at least. Command to open files may vary on another OS.)"
 "ember-lang":
-  about: "Ember JIT scripting language for native x8664 execution"
+  about: "Ember JIT scripting language for native x86_64 execution"
   available: true
   branch: "master"
   language: "C++"
   stars: 2
-  thumbnail: "/assets/images/projects/ember-lang/gallery-1.png"
+  thumbnail: "/assets/images/projects/ember-lang/embed-preview.png"
   files:
     - ".github"
     - "ai-skills"
@@ -155,7 +155,7 @@
   gallery:
     - "/assets/images/projects/ember-lang/gallery-1.png"
   overview:
-    - "A native-JIT embedded scripting language. Ember compiles scripts to x86-64 machine code at runtime — no interpreter dispatch loop, no bytecode VM. A hot loop runs as real native instructions, not a switch-on-opcode interpreter, so it posts 6-7x faster than AngelScript's bytecode interpreter on compute- heavy workloads (fib, tightloop, nestedcalls) and within 1.04x of g++-O2 on integer division (the one path where ember's tree-walker codegen is already near-optimal). Around that core it ships a real sandbox (per-frame byte budget, stack-depth guard, recoverable traps — a fault unwinds to your host, it doesn't kill the process), hot-reload of live modules with stable dispatch slots, .em module bundling (signed, native-code bundles with a relocation contract, plus a v5 IR-on-disk variant that is re-emitted to x64 at load time), a VST3 audio plugin wrapper (write VST plugins fully in ember with hot-reload DSP), and a Rust-like syntax built for game-engine / modding embedding."
+    - "A native-JIT embedded scripting language. Ember compiles scripts to native machine code (x86-64 on Windows/MinGW, AArch64 on macOS Apple Silicon) at runtime — no interpreter dispatch loop, no bytecode VM. A hot loop runs as real native instructions, not a switch-on-opcode interpreter, so it posts 6-7x faster than AngelScript's bytecode interpreter on compute- heavy workloads (fib, tight_loop, nested_calls) and within 1.04x of g++-O2 on integer division (the one path where ember's tree-walker codegen is already near-optimal). Around that core it ships a real sandbox (per-frame byte budget, stack-depth guard, recoverable traps — a fault unwinds to your host, it doesn't kill the process), hot-reload of live modules with stable dispatch slots, .em module bundling (signed, native-code bundles with a relocation contract, plus a v5 IR-on-disk variant that is re-emitted to x64 at load time), a VST3 audio plugin wrapper (write VST plugins fully in ember with hot-reload DSP), and a Rust-like syntax built for game-engine / modding embedding."
 "go-webapi-utils":
   about: "utils for a golang lambda webapi"
   available: true
