@@ -15,13 +15,14 @@
     </a>
     {% if embed %}
       {%- comment -%}
-        A live, scaled-down view of the demo layered over the poster image above.
-        assets/js/embeds.js sets its src once the card is near the viewport; without
-        JavaScript, on small screens or with reduced motion only the poster shows.
-        It is inert so clicks, focus and keys stay with the card link.
+        A live, scaled-down copy of the demo layered over the poster image above.
+        assets/js/embeds.js sets its src once the card is near the viewport and
+        makes it clickable once it has loaded; until then (and without JavaScript,
+        on small screens or with reduced motion) the poster links to the project
+        page. It stays out of the Tab order so keyboard users move past it.
       {%- endcomment -%}
-      <div class="project-embed" inert>
-        <iframe title="Live preview of {{ include.project.title }}" data-src="{{ embed }}" tabindex="-1" aria-hidden="true" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>
+      <div class="project-embed">
+        <iframe title="Live demo of {{ include.project.title }}" data-src="{{ embed }}" tabindex="-1" sandbox="allow-scripts allow-same-origin" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
       </div>
     {% endif %}
     {% if include.project.demo %}<span class="live-badge" aria-hidden="true"><i></i>Live demo</span>{% endif %}
@@ -36,7 +37,7 @@
     <div class="project-links">
       <a href="{{ include.project.page }}">Overview <span aria-hidden="true">→</span></a>
       <a href="{{ include.project.repo }}">Source <span aria-hidden="true">↗</span></a>
-      {% if include.project.demo %}<a href="{{ include.project.demo }}">Live demo <span aria-hidden="true">↗</span></a>{% endif %}
+      {% if include.project.demo %}<a href="{{ include.project.demo }}" target="_blank" rel="noopener">Live demo <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
     </div>
   </div>
 </article>

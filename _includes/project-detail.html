@@ -15,18 +15,29 @@
     <div class="demo-actions">
       {% if page.fullscreen %}
         <a class="button button-primary" href="#demo-title">Try it here <span aria-hidden="true">↓</span></a>
-        <a class="button button-quiet fullscreen-link" href="{{ page.fullscreen }}">Open full screen <span aria-hidden="true">↗</span></a>
+        <a class="button button-quiet fullscreen-link" href="{{ page.fullscreen }}" target="_blank" rel="noopener">Open full screen <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
         <a class="button button-quiet source-link" href="{{ project.repo }}">Source code <span aria-hidden="true">↗</span></a>
       {% else %}
         <a class="button button-primary source-link" href="{{ project.repo }}">Source code <span aria-hidden="true">↗</span></a>
-        {% if live_url %}<a class="button button-quiet" href="{{ live_url }}">Live demo <span aria-hidden="true">↗</span></a>{% endif %}
+        {% if live_url %}<a class="button button-quiet demo-link" href="{{ live_url }}" target="_blank" rel="noopener">Live demo <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
       {% endif %}
     </div>
   </header>
 
+  {% if page.fullscreen %}
+    <section class="project-demo" aria-labelledby="demo-title">
+      <p class="eyebrow"><span aria-hidden="true">01.</span> LIVE BUILD</p>
+      <div class="project-demo-head">
+        <h2 id="demo-title">{{ notes.embed_heading | default: 'Play in browser' }}</h2>
+        <p>Runs right here in the page. Click into it to play, or <a href="{{ page.fullscreen }}" target="_blank" rel="noopener">open it full screen<span class="sr-only"> (opens in a new tab)</span></a> for more room.</p>
+      </div>
+      <iframe class="game-frame{% if page.embed_size %} game-frame-{{ page.embed_size }}{% endif %}" title="{{ embed_title }}" src="{{ page.fullscreen }}" loading="lazy" allow="clipboard-write; fullscreen" allowfullscreen></iframe>
+    </section>
+  {% endif %}
+
   <section class="project-section" aria-labelledby="overview-title">
     <div class="project-section-label">
-      <p class="eyebrow"><span aria-hidden="true">01.</span> README</p>
+      <p class="eyebrow"><span aria-hidden="true">{% if page.fullscreen %}02.{% else %}01.{% endif %}</span> README</p>
       <h2 id="overview-title">Overview</h2>
     </div>
     <div class="project-overview">
@@ -42,16 +53,6 @@
     </div>
   </section>
 
-  {% if page.fullscreen %}
-    <section class="project-demo" aria-labelledby="demo-title">
-      <p class="eyebrow"><span aria-hidden="true">02.</span> LIVE BUILD</p>
-      <div class="project-demo-head">
-        <h2 id="demo-title">{{ notes.embed_heading | default: 'Play in browser' }}</h2>
-        <p>Runs right here in the page. Click into it to play; <a href="{{ page.fullscreen }}">open it full screen</a> for more room.</p>
-      </div>
-      <iframe class="game-frame{% if page.embed_size %} game-frame-{{ page.embed_size }}{% endif %}" title="{{ embed_title }}" src="{{ page.fullscreen }}" loading="lazy" allow="clipboard-write; fullscreen" allowfullscreen></iframe>
-    </section>
-  {% endif %}
 
   <section class="project-section project-visuals" aria-labelledby="visuals-title">
     <div class="project-section-label">
