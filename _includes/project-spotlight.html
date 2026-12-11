@@ -1,0 +1,28 @@
+{%- comment -%}
+  The flagship card (projects.yml: spotlight: true): spans the featured grid,
+  with a larger live view, headline stats from project_notes.yml and links to
+  the projects built with it (part_of).
+{%- endcomment -%}
+{% assign notes = site.data.project_notes[include.project.slug] %}
+{% assign family = site.data.projects | where: 'part_of', include.project.slug %}
+<article class="project-card project-spotlight featured{% if include.project.thumbnail_embed %} has-embed{% endif %}">
+  {% include project-media.html project=include.project %}
+  <div class="project-content">
+    <div class="project-kicker"><span>FLAGSHIP // PROJECT_{{ include.index | prepend: '0' | slice: -2, 2 }}</span><span aria-hidden="true">//</span></div>
+    <h3><a href="{{ include.project.page }}">{{ include.project.title }}</a></h3>
+    <p>{{ include.project.description }}</p>
+    {% if notes.highlights.size > 0 %}
+      <dl class="spotlight-stats">
+        {% for highlight in notes.highlights limit: 3 %}<div><dt>{{ highlight.value }}</dt><dd>{{ highlight.label }}</dd></div>{% endfor %}
+      </dl>
+    {% endif %}
+    {% if family.size > 0 %}
+      <p class="spotlight-family"><span>Games built with it</span>{% for child in family %}<a href="{{ child.page | relative_url }}">{{ child.title }} <span aria-hidden="true">→</span></a>{% endfor %}</p>
+    {% endif %}
+    <div class="project-links">
+      <a href="{{ include.project.page | append: '#demo-title' }}">Try it live <span aria-hidden="true">→</span></a>
+      <a href="{{ include.project.page }}">Overview <span aria-hidden="true">→</span></a>
+      <a href="{{ include.project.repo }}">Source <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</article>

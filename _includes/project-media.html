@@ -1,0 +1,29 @@
+{%- comment -%} The card image, its optional live embed and the live badge. Expects include.project. {%- endcomment -%}
+{% assign details = site.data.project_details[include.project.slug] %}
+{% assign artwork = details.thumbnail %}
+{% unless artwork %}{% assign artwork = '/assets/images/projects/' | append: include.project.slug | append: '.svg' %}{% endunless %}
+{% assign embed = include.project.thumbnail_embed %}
+{% assign show_labels = false %}
+{% if details.gallery.size > 0 or embed %}{% assign show_labels = true %}{% endif %}
+<div class="project-media">
+  <a class="project-image" href="{{ include.project.page }}" aria-label="View {{ include.project.title }} project overview">
+    <img src="{{ artwork | relative_url }}" alt="" width="800" height="450" loading="lazy">
+    {% if show_labels %}
+      {% unless embed %}<span class="project-image-tags">{{ include.project.tags | join: ' · ' }}</span>{% endunless %}
+      <span class="project-image-name">{{ include.project.title }}</span>
+    {% endif %}
+  </a>
+  {% if embed %}
+    {%- comment -%}
+      A live, scaled-down copy of the demo layered over the poster image above.
+      assets/js/embeds.js sets its src once the card is near the viewport and
+      makes it clickable once it has loaded; until then (and without JavaScript,
+      on small screens or with reduced motion) the poster links to the project
+      page. It stays out of the Tab order so keyboard users move past it.
+    {%- endcomment -%}
+    <div class="project-embed"{% if include.project.thumbnail_viewport %} data-viewport="{{ include.project.thumbnail_viewport }}"{% endif %}>
+      <iframe title="Live demo of {{ include.project.title }}" data-src="{{ embed }}" tabindex="-1" sandbox="allow-scripts allow-same-origin" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
+    </div>
+  {% endif %}
+  {% if include.project.demo %}<span class="live-badge" aria-hidden="true"><i></i>Live demo</span>{% endif %}
+</div>

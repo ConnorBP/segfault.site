@@ -6,6 +6,8 @@
 #   overview:   list of paragraphs for the Overview section
 #   highlights: list of { value, label } stats shown under the overview
 #   embed_heading / embed_title: heading and iframe title for the live demo
+#   case_study: list of { label, text } steps (challenge, what was built,
+#               result) shown as a short case study after the live demo
 
 "ember-lang":
   lede: "An embeddable scripting language that compiles to native machine code at runtime, with a sandbox, hot reload and an optimizing IR backend. It also runs in your browser inside Ember Pocket, a tiny handheld you program live."
@@ -22,6 +24,13 @@
       label: "IR passes: 16 optimization and 7 obfuscation"
     - value: "WASM"
       label: "ThinIR interpreter powering the live Ember Pocket demo"
+  case_study:
+    - label: "Challenge"
+      text: "Embedded scripting languages usually run a bytecode interpreter. That is safe and easy to reload, but slow in hot loops. Native code is fast, but hard to sandbox and to swap out while the host keeps running."
+    - label: "What I built"
+      text: "A JIT that compiles scripts straight to x86-64 and AArch64 machine code through an IR with 23 passes. Around it: a sandbox with instruction budgets, stack guards and recoverable traps, hot reload through stable dispatch slots, signed native bundles and a VST3 wrapper."
+    - label: "Result"
+      text: "6–7× faster than AngelScript's bytecode interpreter on compute-heavy benchmarks, and within 1.04× of g++ -O2 on integer division. It also runs in the browser as Ember Pocket, with two complete games written in it."
   embed_heading: "Try Ember Pocket"
   embed_title: "Ember Pocket, a live-coding handheld running Ember in the browser"
 
@@ -59,3 +68,30 @@
       label: "pixels and 16 colours on the Ember Pocket screen"
   embed_heading: "Play Last Ember"
   embed_title: "Last Ember running on Ember Pocket, with its live code editor"
+
+"crossy-cars":
+  case_study:
+    - label: "Challenge"
+      text: "Ship one arcade game that plays well natively and in a phone browser, with keyboard and touch controls, and a live leaderboard that costs almost nothing to serve."
+    - label: "What I built"
+      text: "An isometric driving game in Rust and Bevy, compiled to WebAssembly and WebGL2. 60-second rounds with a combo multiplier up to 5×, five road conditions, timed traffic surges and power-ups, plus a floating analog touch scheme. The leaderboard is an image rendered from live scores and cached at the edge."
+    - label: "Result"
+      text: "The same codebase runs as a desktop app and at car.segfault.site, playable with a keyboard or a touchscreen."
+
+"wasm-battle-arena":
+  case_study:
+    - label: "Challenge"
+      text: "Real-time multiplayer in the browser without running a game server, while every player's machine agrees on exactly the same game state."
+    - label: "What I built"
+      text: "A Rust and Bevy arena game with GGRS rollback netcode over WebRTC, deterministic seeded map generation, and a custom Bevy WebRTC plugin. Matchmaking runs on a Cloudflare Worker with a Durable Object, which replaced a dedicated signalling server. Modes: one-on-one Duel, or Last Ghost Standing for 3 to 8 players."
+    - label: "Result"
+      text: "Peer-to-peer matches on desktop, mobile and web, released by a CI pipeline that size-optimises the WASM build with Binaryen and runs browser smoke tests before it publishes."
+
+"pixel-intelligence":
+  case_study:
+    - label: "Challenge"
+      text: "Make pixel art approachable: turn any picture, or just a text prompt, into a small sprite you can keep editing."
+    - label: "What I built"
+      text: "With a team: a React pixel editor with the usual drawing tools, image import that downscales with k-means colour clustering, and AI generation through Stable Horde tuned for pixel-art output. Behind it, a Node and Express API that also runs as Netlify functions, MongoDB for the gallery and JWT sessions."
+    - label: "Result"
+      text: "A complete editor and a shared, paginated gallery, live on Netlify."

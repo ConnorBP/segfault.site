@@ -16,18 +16,39 @@ description: Connor Postma is a software engineer and security researcher buildi
   </div>
   <div class="terminal" aria-label="Developer profile summary">
     <div class="terminal-bar"><span></span><span></span><span></span><b>profile.sh</b></div>
+    {%- comment -%}
+      Each command "types" itself: .type animates its width over the real text in
+      steps (--n characters, starting at --d), and each output line fades in once
+      its command is done. The full text is always in the page, so screen readers
+      and reduced-motion visitors get it at once.
+    {%- endcomment -%}
     <div class="terminal-body">
-      <p><span class="prompt">❯</span> whoami</p>
-      <p class="output">Connor Postma</p>
-      <p><span class="prompt">❯</span> cat focus.txt</p>
-      <p class="output">compilers · JIT codegen<br>games · Rust · WebAssembly<br>security research · systems</p>
-      <p><span class="prompt">❯</span> ls ~/live</p>
-      <p class="output terminal-links">{% assign live_projects = site.data.projects | where_exp: 'project', 'project.demo' | where_exp: 'project', 'project.part_of == nil' %}{% for project in live_projects limit: 3 %}<a href="{{ project.page | relative_url }}">{{ project.demo | remove: 'https://' }}</a>{% endfor %}</p>
-      <p><span class="prompt">❯</span> uptime</p>
-      <p class="output">always shipping<span class="cursor" aria-hidden="true"></span></p>
+      <p><span class="prompt">❯</span> <span class="type" style="--n: 6; --d: .3s">whoami</span></p>
+      <p class="output term-line" style="--d: .8s">Connor Postma</p>
+      <p class="term-line" style="--d: 1s"><span class="prompt">❯</span> <span class="type" style="--n: 13; --d: 1.1s">cat focus.txt</span></p>
+      <p class="output term-line" style="--d: 1.95s">compilers · JIT codegen<br>games · Rust · WebAssembly<br>security research · systems</p>
+      <p class="term-line" style="--d: 2.2s"><span class="prompt">❯</span> <span class="type" style="--n: 9; --d: 2.3s">ls ~/live</span></p>
+      <p class="output terminal-links term-line" style="--d: 2.95s">{% assign live_projects = site.data.projects | where_exp: 'project', 'project.demo' | where_exp: 'project', 'project.part_of == nil' %}{% for project in live_projects limit: 3 %}<a href="{{ project.page | relative_url }}">{{ project.demo | remove: 'https://' }}</a>{% endfor %}</p>
+      {% assign now = site.data.now %}
+      {% if now.message %}
+        <p class="term-line" style="--d: 3.2s"><span class="prompt">❯</span> <span class="type" style="--n: 10; --d: 3.3s">git log -1</span></p>
+        <p class="output now-building term-line" style="--d: 4s"><a href="{{ now.url }}">{{ now.message | truncate: 58 }}</a><span>{{ now.repo }} · {{ now.date | date: '%b %-d, %Y' }}</span></p>
+      {% endif %}
+      <p class="term-line" style="--d: 4.25s"><span class="prompt">❯</span> <span class="type" style="--n: 6; --d: 4.35s">uptime</span></p>
+      <p class="output term-line" style="--d: 4.8s">always shipping<span class="cursor" aria-hidden="true"></span></p>
     </div>
   </div>
 </header>
+
+{%- comment -%} Headline numbers; motion.js counts the plain integers up when the strip scrolls into view. {%- endcomment -%}
+{% assign all_live = site.data.projects | where_exp: 'project', 'project.demo' %}
+{% assign years = 'now' | date: '%Y' | minus: 2013 %}
+<section class="proof-strip" aria-label="Highlights">
+  <a class="proof-item" href="https://github.com/ConnorBP"><strong><span data-count="{{ years }}">{{ years }}</span>+</strong><span>years I’ve been writing and shipping my own open source on GitHub</span></a>
+  <a class="proof-item" href="#archive-title"><strong><span data-count="{{ site.data.projects.size }}">{{ site.data.projects.size }}</span></strong><span>projects of mine here, from JIT compilers to DMA tools</span></a>
+  <a class="proof-item" href="#projects"><strong><span data-count="{{ all_live.size }}">{{ all_live.size }}</span></strong><span>games and tools you can run live in your browser</span></a>
+  <a class="proof-item" href="{{ '/projects/ember-lang' | relative_url }}"><strong>6–7×</strong><span>Ember, my newest project: its native JIT runs faster than AngelScript’s interpreter</span></a>
+</section>
 
 <section class="section" id="projects" aria-labelledby="featured-title">
   <div class="section-heading">
@@ -42,7 +63,11 @@ description: Connor Postma is a software engineer and security researcher buildi
 
   <div class="project-grid featured-grid">
     {% for project in featured %}
-      {% include project-card.html project=project featured=true index=forloop.index %}
+      {% if project.spotlight %}
+        {% include project-spotlight.html project=project index=forloop.index %}
+      {% else %}
+        {% include project-card.html project=project featured=true index=forloop.index %}
+      {% endif %}
     {% endfor %}
   </div>
 </section>

@@ -9,6 +9,7 @@
 {% if project.part_of %}{% assign parent = site.data.projects | where: 'slug', project.part_of | first %}{% endif %}
 {% capture default_embed_title %}{{ project.title }} game{% endcapture %}
 {% assign embed_title = notes.embed_title | default: default_embed_title %}
+{% assign section_number = 0 %}
 <article class="project-page">
   <header class="project-hero">
     <p class="eyebrow"><span aria-hidden="true">PROJECT.</span> {{ project.tags | join: ' · ' | upcase }}</p>
@@ -29,7 +30,8 @@
 
   {% if page.fullscreen %}
     <section class="project-demo" aria-labelledby="demo-title">
-      <p class="eyebrow"><span aria-hidden="true">01.</span> LIVE BUILD</p>
+      {% assign section_number = section_number | plus: 1 %}
+      <p class="eyebrow"><span aria-hidden="true">0{{ section_number }}.</span> LIVE BUILD</p>
       <div class="project-demo-head">
         <h2 id="demo-title">{{ notes.embed_heading | default: 'Play in browser' }}</h2>
         <p>Runs right here in the page. Click into it to play, or <a href="{{ page.fullscreen }}" target="_blank" rel="noopener">open it full screen<span class="sr-only"> (opens in a new tab)</span></a> for more room.</p>
@@ -38,9 +40,23 @@
     </section>
   {% endif %}
 
+  {% if notes.case_study.size > 0 %}
+    {% assign section_number = section_number | plus: 1 %}
+    <section class="project-section case-study" aria-labelledby="case-study-title">
+      <div class="project-section-label">
+        <p class="eyebrow"><span aria-hidden="true">0{{ section_number }}.</span> CASE STUDY</p>
+        <h2 id="case-study-title">Why it matters</h2>
+      </div>
+      <ol class="case-steps">
+        {% for step in notes.case_study %}<li class="case-step"><h3><span aria-hidden="true">{{ forloop.index | prepend: '0' }}</span> {{ step.label }}</h3><p>{{ step.text }}</p></li>{% endfor %}
+      </ol>
+    </section>
+  {% endif %}
+
+  {% assign section_number = section_number | plus: 1 %}
   <section class="project-section" aria-labelledby="overview-title">
     <div class="project-section-label">
-      <p class="eyebrow"><span aria-hidden="true">{% if page.fullscreen %}02.{% else %}01.{% endif %}</span> README</p>
+      <p class="eyebrow"><span aria-hidden="true">0{{ section_number }}.</span> README</p>
       <h2 id="overview-title">Overview</h2>
     </div>
     <div class="project-overview">
@@ -59,7 +75,8 @@
 
   <section class="project-section project-visuals" aria-labelledby="visuals-title">
     <div class="project-section-label">
-      <p class="eyebrow"><span aria-hidden="true">{% if page.fullscreen %}03.{% else %}02.{% endif %}</span> SOURCE</p>
+      {% assign section_number = section_number | plus: 1 %}
+      <p class="eyebrow"><span aria-hidden="true">0{{ section_number }}.</span> SOURCE</p>
       <h2 id="visuals-title">Project files</h2>
     </div>
     <div class="project-visual-content">
