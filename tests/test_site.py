@@ -297,7 +297,10 @@ class BuildOutputTests(unittest.TestCase):
         ember = self.docs[SITE / "projects/ember-lang.html"]
         fullscreen = [a for a in ember.links if "fullscreen-link" in (a.get("class") or "").split()]
         self.assertEqual(fullscreen[0].get("href"), "https://ember.segfault.site", "Ember's full-screen link opens the whole Ember Pocket app")
-        for page in ("projects/homefire.html", "projects/last-ember.html"):
+        for page, cart in (("projects/homefire.html", "homefire"), ("projects/last-ember.html", "last_ember")):
+            links = self.docs[SITE / page].links
+            fullscreen = [a.get("href") for a in links if "fullscreen-link" in (a.get("class") or "").split()]
+            self.assertEqual(fullscreen, [f"https://ember.segfault.site/?cart={cart}"], f"full screen opens the cart in the full app: {page}")
             parent = [a for a in self.docs[SITE / page].links if "parent-link" in (a.get("class") or "").split()]
             self.assertEqual([a.get("href") for a in parent], ["/projects/ember-lang"], page)
         terminal = (SITE / "index.html").read_text(encoding="utf-8").split('class="output terminal-links"')[1].split("</p>")[0]

@@ -38,7 +38,7 @@ A project card can show a live, scaled-down view of a web page instead of a stil
 
 Hand-written project page copy (lede, overview, highlight stats, live-demo heading) lives in `_data/project_notes.yml` and overrides the generated text in `_data/project_details.yml`. A `fullscreen:` URL in a project page's front matter embeds the demo on that page and is the target of its "Open full screen" link; add `embed:` when the page should frame a different URL, such as an embed-mode link.
 
-Ember Pocket has an embed mode: `https://ember.segfault.site/?embed=1&cart=<hello|homefire|last_ember>` shows one cart, `view=code` adds the live editor, and `link=0` hides its "Open in Ember Pocket" link (card frames cannot open new tabs). An entry with `part_of: <slug>` shares that project's repository: its page links back to the parent, and `bin/refresh_projects` skips the shared README's images for it.
+Ember Pocket has an embed mode: `https://ember.segfault.site/?embed=1&cart=<hello|homefire|last_ember>` shows one cart, `view=code` adds the live editor, and `link=0` hides its "Open in Ember Pocket" link (card frames cannot open new tabs). Without `embed=1`, `?cart=<name>` opens that cart in the full app, which is where the cart pages' full-screen and demo links go. An entry with `part_of: <slug>` shares that project's repository: its page links back to the parent, and `bin/refresh_projects` skips the shared README's images for it.
 
 ### Some things I like
 
