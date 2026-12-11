@@ -44,10 +44,10 @@ description: Connor Postma is a software engineer and security researcher buildi
 {% assign all_live = site.data.projects | where_exp: 'project', 'project.demo' %}
 {% assign years = 'now' | date: '%Y' | minus: 2013 %}
 <section class="proof-strip" aria-label="Highlights">
-  <a class="proof-item" href="{{ '/projects/ember-lang' | relative_url }}"><strong>6–7×</strong><span>faster than AngelScript's interpreter, with Ember's native JIT</span></a>
+  <a class="proof-item" href="https://github.com/ConnorBP"><strong><span data-count="{{ years }}">{{ years }}</span>+</strong><span>years I’ve been writing and shipping my own open source on GitHub</span></a>
+  <a class="proof-item" href="#archive-title"><strong><span data-count="{{ site.data.projects.size }}">{{ site.data.projects.size }}</span></strong><span>projects of mine here, from JIT compilers to DMA tools</span></a>
   <a class="proof-item" href="#projects"><strong><span data-count="{{ all_live.size }}">{{ all_live.size }}</span></strong><span>games and tools you can run live in your browser</span></a>
-  <a class="proof-item" href="https://github.com/ConnorBP"><strong><span data-count="{{ years }}">{{ years }}</span>+</strong><span>years building in public on GitHub</span></a>
-  <a class="proof-item" href="#archive-title"><strong><span data-count="{{ site.data.projects.size }}">{{ site.data.projects.size }}</span></strong><span>open-source builds, from JIT compilers to DMA tools</span></a>
+  <a class="proof-item" href="{{ '/projects/ember-lang' | relative_url }}"><strong>6–7×</strong><span>Ember, my newest project: its native JIT runs faster than AngelScript’s interpreter</span></a>
 </section>
 
 <section class="section" id="projects" aria-labelledby="featured-title">

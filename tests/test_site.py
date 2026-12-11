@@ -321,6 +321,8 @@ class BuildOutputTests(unittest.TestCase):
             self.assertRegex(value[0], r"^\d+$", "count-up targets are whole numbers")
             self.assertEqual(value[0], value[1], "the real number is in the page before any animation")
         self.assertLess(index.index('class="proof-strip"'), index.index('id="projects"'), "proof strip sits between the hero and the work")
+        years = re.search(r'data-count="\d+">\d+</span>\+</strong><span>([^<]*)</span>', proof)
+        self.assertTrue(years and "my own" in years.group(1) and "Ember" not in years.group(1), "the years stat is about Connor's own work, not Ember")
         for page in ("projects/ember-lang.html", "car.html", "ghost.html", "projects/pixel-intelligence.html"):
             source = (SITE / page).read_text(encoding="utf-8")
             self.assertEqual(source.count('class="case-step"'), 3, page)
