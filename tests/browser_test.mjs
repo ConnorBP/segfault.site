@@ -223,7 +223,7 @@ try {
   for (const [slug, title] of [["homefire", "HOMEFIRE"], ["last-ember", "Last Ember"]]) {
     await navigate(`/projects/${slug}.html`, 1280, 900);
     const cart = await evaluate(`(() => ({ h1: document.querySelector('h1')?.textContent.trim(), iframe: document.querySelector('iframe.game-frame')?.getAttribute('src'), parent: document.querySelector('.parent-link')?.getAttribute('href'), demoFirst: document.querySelector('#demo-title').compareDocumentPosition(document.querySelector('#overview-title')) & Node.DOCUMENT_POSITION_FOLLOWING, width: document.documentElement.scrollWidth }))()`);
-    assert(cart.h1 === title && (cart.iframe || "").includes("embed=1") && cart.parent === "/projects/ember-lang", `${slug} page did not render: ${JSON.stringify(cart)}`);
+    assert(cart.h1 === title && (cart.iframe || "").includes("?cart=") && !(cart.iframe || "").includes("embed=") && cart.parent === "/projects/ember-lang", `${slug} page did not render: ${JSON.stringify(cart)}`);
     assert(cart.demoFirst && cart.width <= 1280, `${slug} demo order or layout failed`);
     await screenshot(`${slug}-full.png`);
   }
