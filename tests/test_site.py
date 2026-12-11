@@ -227,13 +227,14 @@ class BuildOutputTests(unittest.TestCase):
     def test_regression_thumbnail_embeds_are_lazy_inert_and_postered(self) -> None:
         projects = (ROOT / "_data" / "projects.yml").read_text(encoding="utf-8")
         configured = re.findall(r"^  thumbnail_embed:\s*(\S+)\s*$", projects, re.M)
-        self.assertIn("https://ember.segfault.site/?embed=1&cart=hello&view=code&link=0", configured)
+        self.assertIn("https://ember.segfault.site/?embed=1&cart=hello&view=code&link=0&muted=1", configured)
         for url in configured:
             query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
             if urllib.parse.urlsplit(url).netloc == "ember.segfault.site":
                 self.assertEqual(query.get("embed"), ["1"], f"Ember Pocket cards use embed mode: {url}")
                 self.assertEqual(query.get("link"), ["0"], f"card frames cannot open tabs, so hide the open link: {url}")
                 self.assertTrue(query.get("cart"), f"Ember Pocket cards pick a cart: {url}")
+                self.assertEqual(query.get("muted"), ["1"], f"Ember Pocket embeds play sound by default, so cards ask for silence: {url}")
         index_path = SITE / "index.html"
         doc = self.docs[index_path]
         cards = [attrs for tag, attrs in doc.tags if tag == "article" and "has-embed" in (attrs.get("class") or "").split()]
