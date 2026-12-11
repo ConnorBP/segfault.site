@@ -227,13 +227,14 @@ class BuildOutputTests(unittest.TestCase):
     def test_regression_thumbnail_embeds_are_lazy_inert_and_postered(self) -> None:
         projects = (ROOT / "_data" / "projects.yml").read_text(encoding="utf-8")
         configured = re.findall(r"^  thumbnail_embed:\s*(\S+)\s*$", projects, re.M)
-        self.assertIn("https://ember.segfault.site/?embed=1&cart=hello&view=code&link=0", configured)
+        self.assertIn("https://ember.segfault.site/?embed=1&cart=hello&view=code&link=0&muted=1", configured)
         for url in configured:
             query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
             if urllib.parse.urlsplit(url).netloc == "ember.segfault.site":
                 self.assertEqual(query.get("embed"), ["1"], f"Ember Pocket cards use embed mode: {url}")
                 self.assertEqual(query.get("link"), ["0"], f"card frames cannot open tabs, so hide the open link: {url}")
                 self.assertTrue(query.get("cart"), f"Ember Pocket cards pick a cart: {url}")
+                self.assertEqual(query.get("muted"), ["1"], f"Ember Pocket embeds play sound by default, so cards ask for silence: {url}")
         index_path = SITE / "index.html"
         doc = self.docs[index_path]
         cards = [attrs for tag, attrs in doc.tags if tag == "article" and "has-embed" in (attrs.get("class") or "").split()]
@@ -293,10 +294,12 @@ class BuildOutputTests(unittest.TestCase):
         for page, cart in (("projects/ember-lang.html", "hello"), ("projects/homefire.html", "homefire"), ("projects/last-ember.html", "last_ember")):
             doc = self.docs[SITE / page]
             query = urllib.parse.parse_qs(urllib.parse.urlsplit(html.unescape(doc.iframes[0].get("src") or "")).query)
-            # Project pages frame the full console (editor, controls, sound on); embed mode is screen-only and muted, for thumbnails.
-            self.assertNotIn("embed", query, f"project pages frame the full console, not embed mode: {page}")
-            self.assertNotIn("muted", query, page)
+            # Project pages frame embed mode with the full console, the editor and sound on; card thumbnails ask for muted=1 instead.
+            self.assertEqual(query.get("embed"), ["1"], page)
             self.assertEqual(query.get("cart"), [cart], page)
+            self.assertEqual(query.get("shell"), ["1"], f"project pages show the full console, not the bare screen: {page}")
+            self.assertEqual(query.get("view"), ["code"], page)
+            self.assertEqual(query.get("muted"), ["0"], f"project pages play sound: {page}")
             self.assertIn("autoplay", doc.iframes[0].get("allow") or "", page)
         ember = self.docs[SITE / "projects/ember-lang.html"]
         fullscreen = [a for a in ember.links if "fullscreen-link" in (a.get("class") or "").split()]
