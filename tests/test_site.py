@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import datetime
 import html
 import re
 import sys
@@ -22,6 +23,7 @@ EXPECTED_REPOS = {
     "go-webapi-utils", "benchme", "pokemon-git-tracker", "segfault-ranks",
     "segfault_database", "Bob-OS", "biobox", "NerdSimulator", "rocket-web-service",
     "Rusted-Teensy-Base", "SuperMarbleBattle", "crossy_cars", "ember-lang", "swarm-pi",
+    "segfault_license_auth",
 }
 
 
@@ -175,8 +177,8 @@ class BuildOutputTests(unittest.TestCase):
         index = self.docs[index_path]
         card_images = [a for a in index.links if "project-image" in (a.get("class") or "").split()]
         project_pages = sorted(SITE.glob("projects/*.html")) + [SITE / "car.html", SITE / "ghost.html"]
-        self.assertEqual(len(project_pages), 26)
-        self.assertEqual(len(card_images), 26)
+        self.assertEqual(len(project_pages), 27)
+        self.assertEqual(len(card_images), 27)
         self.assertTrue(all((a.get("href") or "").startswith(("/projects/", "/car", "/ghost")) for a in card_images))
         for path in project_pages:
             doc = self.docs[path]
@@ -213,9 +215,9 @@ class BuildOutputTests(unittest.TestCase):
         cards = [attrs for tag, attrs in doc.tags if tag == "article" and "project-card" in (attrs.get("class") or "").split()]
         artwork_urls = [img.get("src") for img in doc.images if "/projects/" in (img.get("src") or "")]
         repo_names = set(re.findall(r'https://github\.com/ConnorBP/([^"/#?]+)', source))
-        self.assertEqual(len(cards), 26)
-        self.assertEqual(len(artwork_urls), 26)
-        self.assertEqual(len(set(artwork_urls)), 26)
+        self.assertEqual(len(cards), 27)
+        self.assertEqual(len(artwork_urls), 27)
+        self.assertEqual(len(set(artwork_urls)), 27)
         self.assertEqual(repo_names, EXPECTED_REPOS)
         featured_end = source.index('<section class="section archive"')
         featured_source = source[:featured_end]
@@ -323,6 +325,17 @@ class BuildOutputTests(unittest.TestCase):
         self.assertLess(index.index('class="proof-strip"'), index.index('id="projects"'), "proof strip sits between the hero and the work")
         years = re.search(r'data-count="\d+">\d+</span>\+</strong><span>([^<]*)</span>', proof)
         self.assertTrue(years and "my own" in years.group(1) and "Ember" not in years.group(1), "the years stat is about Connor's own work, not Ember")
+        page_title = index.split("<title>")[1].split("</title>")[0]
+        lede = index.split('class="hero-lede">')[1].split("</p>")[0]
+        for role in ("Software Engineer", "Security Researcher", "IT Technician"):
+            self.assertIn(role, page_title, f"the page title lists every role: {role}")
+            self.assertIn(role.lower(), lede.lower(), f"the hero lists every role: {role}")
+        config = (ROOT / "_config.yml").read_text(encoding="utf-8")
+        coding_since = int(re.search(r"^coding_since:\s*(\d{4})", config, re.M).group(1))
+        github_since = int(re.search(r"^github_since:\s*(\d{4})", config, re.M).group(1))
+        built = int(re.search(r'data-count="(\d+)">\d+</span>\+</strong><span>years coding', proof).group(1))
+        self.assertEqual(built, datetime.date.today().year - coding_since, "years coding comes from coding_since in _config.yml")
+        self.assertIn(f"{datetime.date.today().year - github_since}+ of them", years.group(1), "the GitHub years come from github_since")
         for page in ("projects/ember-lang.html", "car.html", "ghost.html", "projects/pixel-intelligence.html"):
             source = (SITE / page).read_text(encoding="utf-8")
             self.assertEqual(source.count('class="case-step"'), 3, page)
@@ -349,12 +362,21 @@ class BuildOutputTests(unittest.TestCase):
         self.assertIn(".type", reduced)
         self.assertIn(".term-line", reduced)
 
+    def test_regression_linkedin_in_hero_and_community_is_labelled(self) -> None:
+        index = (SITE / "index.html").read_text(encoding="utf-8")
+        hero = index.split('class="hero-actions"')[1].split("</div>")[0]
+        self.assertIn("https://www.linkedin.com/in/connor-postma/", hero, "LinkedIn is reachable from the hero")
+        community = index.split('id="community-title"')[1].split("</ul>")[0]
+        self.assertIn("Not my projects", community, "third-party projects must not read as Connor's own")
+        for name, role in (("memflow", "Contributor"), ("Godot", "Fan"), ("Bevy", "Fan")):
+            self.assertRegex(community, rf"{name} <small>{role}</small>", f"{name} is labelled {role}")
+
     def test_regression_svg_catalog_is_safe_and_complete(self) -> None:
         svgs = sorted(PROJECT_ART.glob("*.svg"))
-        self.assertEqual(len(svgs), 26)
+        self.assertEqual(len(svgs), 27)
         rendered = [img for img in self.docs[SITE / "index.html"].images if "/projects/" in (img.get("src") or "")]
-        self.assertEqual(len(rendered), 26)
-        self.assertEqual(len({img.get("src") for img in rendered}), 26)
+        self.assertEqual(len(rendered), 27)
+        self.assertEqual(len({img.get("src") for img in rendered}), 27)
         for image in rendered:
             self.assertTrue(local_target(SITE / "index.html", image.get("src") or "")[0].is_file())
         for path in svgs:

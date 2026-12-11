@@ -59,6 +59,14 @@
   demo: https://229-pixelai.netlify.app
   featured: true
 
+- slug: segfault-license-auth
+  title: License Auth Platform
+  description: A multi-service software licensing platform with Cloudflare Workers APIs, a Rust onboarding service and a C++ auth client.
+  tags: [TypeScript, Rust, Cloudflare]
+  repo: https://github.com/ConnorBP/segfault_license_auth
+  page: /projects/segfault-license-auth
+  featured: true
+
 - slug: swarm-pi
   title: Swarm for Pi
   description: Async sub-agent orchestration, workflows, and autonomous task decomposition for Pi.

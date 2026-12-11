@@ -7,6 +7,7 @@ Take a look at some of my favourite publicly listed projects :)
 - [ember: embeddable native-JIT scripting language, with Ember Pocket, a live-coding handheld that runs it in the browser](https://github.com/ConnorBP/ember-lang)  ( [LIVE DEMO](https://ember.segfault.site) )
   - [HOMEFIRE: a cozy isometric life sim written in Ember](/projects/homefire) and [Last Ember: an endless runner written in Ember](/projects/last-ember), both playable and editable live on Ember Pocket
 - [pixel intelligence: Retro art image editor with advanced K-Means image processing and stable diffusion image generation FOR FREE](https://github.com/ConnorBP/pixel-intelligence)  ( [LIVE DEMO](https://229-pixelai.netlify.app) )
+- [segfault license auth: a multi-service software licensing platform, with Cloudflare Workers APIs, a Rust onboarding service and a C++ auth client](https://github.com/ConnorBP/segfault_license_auth)
 - [lychee: advanced GPU shader based DMA hacking software](https://github.com/ConnorBP/lychee)
 - [wasm-battle-arena: rustlang p2p WASM game with ghosties and lasers!](https://github.com/ConnorBP/wasm_battle_arena) ( [LIVE DEMO](/ghost) )
 - [angular 17 web-store demo](https://github.com/ConnorBP/angular_shop) ( [LIVE DEMO](https://angular.segfault.site) )
@@ -47,8 +48,14 @@ Ember Pocket has an embed mode: `https://ember.segfault.site/?embed=1&cart=<hell
 ### Some things I like
 
 - [Shadertoy](https://www.shadertoy.com/view/WdSSRd) little ray-marching shader I made on shadertoy
-- [Godot](https://github.com/godotengine/godot) _an open source game engine_
-- [memflow-rs](https://memflow.io/) memory introspection plugin framework
+
+### Open source I back
+
+Not my projects, but community tools I contribute to or build with and cheer on:
+
+- [memflow](https://memflow.io/) memory introspection plugin framework, **contributor**
+- [Godot](https://github.com/godotengine/godot) _an open source game engine_, fan
+- [Bevy](https://bevyengine.org/) _a data-driven game engine in Rust_, fan
 
 ### Contact
 

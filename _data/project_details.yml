@@ -400,6 +400,27 @@
   overview:
     - "This is the middleman between applications using my servers for say storing stats and whatnot or checking if users are subscribed to vip, and the backend databases actually storing said information, or the rest api for the donation platoform itself. Goals of this are to be efficient and async, secured with seperate auth tokens for each server contacting this service for info, and ideally this should also be stateless to allow for later use of something like kubernetes."
     - "TODO - Implement connection to database - connect with paddle rest api - create rest api for applications using my service - stats access api - additional stats endpoints for index-based or discord - endpoint for getting top ranked players - vip check api - secure tokens identifying each server/app that can access my service for authentication - admin accounts associated with specific server tokens - Secure and Lock down the api with either NGINX or inside actix - discord bot functionality - start a bot - connect bot to api - add functions for linking accounts - [ ] create service config for running app on our server - [ ] create nginx forwarding configuration"
+"segfault-license-auth":
+  about: "A custom app licensing system I designed and am now deciding to share"
+  available: true
+  branch: "master"
+  language: "TypeScript"
+  stars: 2
+  thumbnail: "/assets/images/projects/segfault-license-auth.svg"
+  files:
+    - "apps"
+    - "sdk"
+    - "services"
+    - "tests"
+    - "workers"
+    - ".env.example"
+    - ".gitignore"
+    - "AUTH_END_TO_END.md"
+    - "DEPLOYMENT.md"
+    - "PORT_MANIFEST.md"
+  gallery: []
+  overview:
+    - "A sanitized, multi-service starter for a licensed SaaS product: marketing and account UI, public and administrative APIs, file entitlements, an onboarding/email service, a status page, and a portable C++ authentication client."
 "segfault-ranks":
   about: "An RWS Ranking System for CSGO Community Servers"
   available: true

@@ -95,3 +95,17 @@
       text: "With a team: a React pixel editor with the usual drawing tools, image import that downscales with k-means colour clustering, and AI generation through Stable Horde tuned for pixel-art output. Behind it, a Node and Express API that also runs as Netlify functions, MongoDB for the gallery and JWT sessions."
     - label: "Result"
       text: "A complete editor and a shared, paginated gallery, live on Netlify."
+
+"segfault-license-auth":
+  lede: "A licensing platform I designed for selling desktop software: accounts, licenses, device authorization and entitled downloads, checked from a native C++ client. I've published it as a sanitized, multi-service starter."
+  overview:
+    - "Customers sign up and manage their account on a Next.js site, and a small Vite page reports service status; both deploy to Cloudflare Pages. Behind them, a public Cloudflare Worker handles authentication, registration, licenses, per-user configuration and the downloads each license entitles, served from R2. A separate, bearer-protected admin Worker resets device authorizations."
+    - "Subscriptions and onboarding email run in a Rust service built on Actix Web and PostgreSQL, with reviewed SQLx migrations, packaged with Docker. Desktop apps sign in and validate their session through a portable C++17 client that works with whatever HTTPS transport the application already has."
+    - "The public repository is an allowlisted port of the original, not a dump of it. A repository audit checks for secrets, private keys, likely credentials and unsafe binaries, and the C++ client, the Rust service and the audit each have their own tests."
+  case_study:
+    - label: "Challenge"
+      text: "Sell and license desktop software: customer accounts, licenses tied to devices, downloads only for entitled users, and a native app that can confirm a session is valid."
+    - label: "What I built"
+      text: "Next.js and Vite front ends on Cloudflare Pages; public and admin Cloudflare Workers for auth, licenses, configuration and R2 file entitlements; a Rust, Actix Web and PostgreSQL onboarding service; and a C++17 authentication client."
+    - label: "Result"
+      text: "A complete multi-service design, published as an open starter with an automated audit that keeps secrets, keys and binaries out of the public code."

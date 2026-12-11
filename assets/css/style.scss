@@ -202,6 +202,11 @@ h1 em, h2 em { color: transparent; font-style: normal; -webkit-text-stroke: 1px 
 .interest-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin: 2rem 0 0; padding: 0; list-style: none; }
 .interest-list a { display: flex; justify-content: space-between; padding: .8rem; border: 1px solid var(--line); color: var(--green); font-size: .7rem; text-decoration: none; text-transform: uppercase; }
 .interest-list a:hover { border-color: var(--pink); color: var(--pink); }
+.interest-heading { margin: 2.2rem 0 .3rem; color: var(--text); font-size: 1rem; letter-spacing: -.01em; }
+.interest-note { margin: 0; color: var(--muted); font-size: .72rem; }
+.interest-heading + .interest-note + .interest-list { margin-top: 1rem; }
+.interest-list small { display: block; margin-top: .25rem; color: var(--muted); font-size: .58rem; letter-spacing: .1em; }
+.about-copy a:not(.button) { color: var(--green); }
 
 .contact-section { padding-block: clamp(6rem, 14vw, 11rem); text-align: center; }
 .contact-section .eyebrow { margin-bottom: 1rem; }
