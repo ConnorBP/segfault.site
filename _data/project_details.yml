@@ -177,6 +177,28 @@
   gallery: []
   overview:
     - "utils for a golang lambda webapi"
+"homefire":
+  about: "Ember JIT scripting language for native x86_64 execution"
+  available: true
+  branch: "master"
+  language: "C++"
+  stars: 2
+  thumbnail: "/assets/images/projects/homefire/embed-preview.png"
+  files:
+    - ".github"
+    - "ai-skills"
+    - "bench"
+    - "demo"
+    - "docs"
+    - "editors"
+    - "examples"
+    - "extensions"
+    - "img"
+    - "scripts"
+  gallery:
+    - "/assets/images/projects/homefire/website-preview.png"
+  overview:
+    - "A cozy isometric life sim in Ember. Look after Wick, a little candle creature, and rewrite the game while it runs."
 "inputflow":
   about: "User Input Device abstract plugin API."
   available: true
@@ -198,6 +220,28 @@
   gallery: []
   overview:
     - "User Input Device abstract plugin API. Enables users to access one set of apis for sending mouse and keyboard input, then allowing the actual method of input to be swapped out at runtime. One such method may be WinAPI for example. Now supports the popular KMBox device as well for controlling user input. Heavily inspired by my favourite memory introspection crate memflow-rs."
+"last-ember":
+  about: "Ember JIT scripting language for native x86_64 execution"
+  available: true
+  branch: "master"
+  language: "C++"
+  stars: 2
+  thumbnail: "/assets/images/projects/last-ember/embed-preview.png"
+  files:
+    - ".github"
+    - "ai-skills"
+    - "bench"
+    - "demo"
+    - "docs"
+    - "editors"
+    - "examples"
+    - "extensions"
+    - "img"
+    - "scripts"
+  gallery:
+    - "/assets/images/projects/last-ember/website-preview.png"
+  overview:
+    - "An endless runner in Ember. A small flame dodges a rainy night, and every line is live code you can edit mid-run."
 "lychee":
   about: "DMA Memory Trainer for CSGO (legacy)"
   available: true

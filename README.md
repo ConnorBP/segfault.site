@@ -5,6 +5,7 @@
 Take a look at some of my favourite publicly listed projects :)
 
 - [ember: embeddable native-JIT scripting language, with Ember Pocket, a live-coding handheld that runs it in the browser](https://github.com/ConnorBP/ember-lang)  ( [LIVE DEMO](https://ember.segfault.site) )
+  - [HOMEFIRE: a cozy isometric life sim written in Ember](/projects/homefire) and [Last Ember: an endless runner written in Ember](/projects/last-ember), both playable and editable live on Ember Pocket
 - [pixel intelligence: Retro art image editor with advanced K-Means image processing and stable diffusion image generation FOR FREE](https://github.com/ConnorBP/pixel-intelligence)  ( [LIVE DEMO](https://229-pixelai.netlify.app) )
 - [lychee: advanced GPU shader based DMA hacking software](https://github.com/ConnorBP/lychee)
 - [wasm-battle-arena: rustlang p2p WASM game with ghosties and lasers!](https://github.com/ConnorBP/wasm_battle_arena) ( [LIVE DEMO](/ghost) )
@@ -33,9 +34,11 @@ Project descriptions, repository stats/file previews, and suitable README images
 
 ### Live thumbnail embeds
 
-A project card can show a live, scaled-down view of a web page instead of a still image. Add `thumbnail_embed: https://…` to the project in `_data/projects.yml`. `assets/js/embeds.js` loads it as an inert iframe once the card nears the viewport, renders it at 1280×720 and scales it to fit the card. Phones, reduced-motion users, data-saver mode and visitors without JavaScript see the poster image instead. `bin/refresh_projects` captures that poster from the same URL as `assets/images/projects/<slug>/embed-preview.png`.
+A project card can show a live, scaled-down view of a web page instead of a still image. Add `thumbnail_embed: https://…` to the project in `_data/projects.yml`. `assets/js/embeds.js` loads it once the card nears the viewport, renders it at 1280×720 (or at `thumbnail_viewport: WxH`, for pages with small text such as a code view) and scales it to fit the card. Once loaded, the embed is playable right in the card. Phones, reduced-motion users, data-saver mode and visitors without JavaScript see the poster image instead. `bin/refresh_projects` captures that poster from the same URL as `assets/images/projects/<slug>/embed-preview.png`.
 
-Hand-written project page copy (lede, overview, highlight stats, live-demo heading) lives in `_data/project_notes.yml` and overrides the generated text in `_data/project_details.yml`. A `fullscreen:` URL in a project page's front matter embeds the demo on that page.
+Hand-written project page copy (lede, overview, highlight stats, live-demo heading) lives in `_data/project_notes.yml` and overrides the generated text in `_data/project_details.yml`. A `fullscreen:` URL in a project page's front matter embeds the demo on that page and is the target of its "Open full screen" link; add `embed:` when the page should frame a different URL, such as an embed-mode link.
+
+Ember Pocket has an embed mode: `https://ember.segfault.site/?embed=1&cart=<hello|homefire|last_ember>` shows one cart, `view=code` adds the live editor, and `link=0` hides its "Open in Ember Pocket" link (card frames cannot open new tabs). Without `embed=1`, `?cart=<name>` opens that cart in the full app, which is where the cart pages' full-screen and demo links go. An entry with `part_of: <slug>` shares that project's repository: its page links back to the parent, and `bin/refresh_projects` skips the shared README's images for it.
 
 ### Some things I like
 

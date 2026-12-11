@@ -117,7 +117,7 @@ try {
     await send("Runtime.evaluate", { expression: "scrollTo(0, 0)" });
   }
   async function evaluate(expression) {
-    const result = await send("Runtime.evaluate", { expression: `JSON.stringify(${expression})`, returnByValue: true });
+    const result = await send("Runtime.evaluate", { expression: `(async () => JSON.stringify(await (${expression})))()`, awaitPromise: true, returnByValue: true });
     return JSON.parse(result.result.value);
   }
   async function screenshot(name) {
@@ -140,16 +140,30 @@ try {
   }))()`);
   assert(desktop.title.includes("Software Engineer"), `wrong desktop page: ${desktop.title}`);
   assert(desktop.width <= 1440, `desktop horizontal overflow: ${desktop.width}px`);
-  assert(desktop.featured === 6 && desktop.archived === 18, "desktop project counts are wrong");
+  assert(desktop.featured === 8 && desktop.archived === 18, "desktop project counts are wrong");
   assert(desktop.featuredColumns === 2 && desktop.archiveColumns === 3, "desktop grid columns are wrong");
   assert(desktop.brokenImages.length === 0, `broken desktop images: ${desktop.brokenImages.join(", ")}`);
   const embed = await evaluate(`(() => {
     const wrapper = document.querySelector('.project-embed');
     const frame = wrapper && wrapper.querySelector('iframe');
-    return { present: Boolean(frame), src: frame ? frame.getAttribute('src') : null, scale: wrapper ? Number(wrapper.style.getPropertyValue('--embed-scale')) : 0, width: frame ? frame.getBoundingClientRect().width : 0, card: wrapper ? wrapper.clientWidth : 0 };
+    return { present: Boolean(frame), src: frame ? frame.getAttribute('src') : null, viewport: frame ? frame.getAttribute('width') + 'x' + frame.getAttribute('height') : null, scale: wrapper ? Number(wrapper.style.getPropertyValue('--embed-scale')) : 0, width: frame ? frame.getBoundingClientRect().width : 0, card: wrapper ? wrapper.clientWidth : 0 };
   })()`);
   assert(embed.present && embed.src && embed.src.startsWith("https://"), "desktop thumbnail embed did not start loading");
+  assert(embed.viewport === "960x540", `the code-view thumbnail should render at its own viewport: ${JSON.stringify(embed)}`);
   assert(embed.scale > 0 && Math.abs(embed.width - embed.card) <= 2, `thumbnail embed is not scaled to its card: ${JSON.stringify(embed)}`);
+  const centre = await evaluate(`(async () => {
+    const wrapper = document.querySelector('.project-embed');
+    wrapper.scrollIntoView({ block: "center", behavior: "instant" });
+    for (let i = 0; i < 100 && !wrapper.classList.contains('is-live'); i++) await new Promise(r => setTimeout(r, 100));
+    const r = wrapper.getBoundingClientRect();
+    return [r.x + r.width / 2, r.y + r.height / 2, wrapper.classList.contains('is-live')];
+  })()`);
+  assert(centre[2], "the desktop thumbnail embed never became live");
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: centre[0], y: centre[1] });
+  await new Promise(resolvePromise => setTimeout(resolvePromise, 400));
+  const badgeOpacity = await evaluate(`Number(getComputedStyle(document.querySelector('.project-embed').parentElement.querySelector('.live-badge')).opacity)`);
+  assert(badgeOpacity < 0.1, `the live badge must step aside over a live embed so it does not hide the demo's controls (opacity ${badgeOpacity})`);
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 2, y: 2 });
   await screenshot("desktop-full.png");
 
   await navigate("/", 390, 844);
@@ -185,9 +199,17 @@ try {
   assert(ember.highlights === 4 && ember.width <= 1280, "Ember highlights or layout failed");
   await screenshot("ember-full.png");
 
+  for (const [slug, title] of [["homefire", "HOMEFIRE"], ["last-ember", "Last Ember"]]) {
+    await navigate(`/projects/${slug}.html`, 1280, 900);
+    const cart = await evaluate(`(() => ({ h1: document.querySelector('h1')?.textContent.trim(), iframe: document.querySelector('iframe.game-frame')?.getAttribute('src'), parent: document.querySelector('.parent-link')?.getAttribute('href'), demoFirst: document.querySelector('#demo-title').compareDocumentPosition(document.querySelector('#overview-title')) & Node.DOCUMENT_POSITION_FOLLOWING, width: document.documentElement.scrollWidth }))()`);
+    assert(cart.h1 === title && (cart.iframe || "").includes("embed=1") && cart.parent === "/projects/ember-lang", `${slug} page did not render: ${JSON.stringify(cart)}`);
+    assert(cart.demoFirst && cart.width <= 1280, `${slug} demo order or layout failed`);
+    await screenshot(`${slug}-full.png`);
+  }
+
   const localFailures = failures.filter(failure => failure.includes(siteUrl) || failure.startsWith("exception:") || failure.startsWith("console:"));
   assert(localFailures.length === 0, `browser failures:\n${localFailures.join("\n")}`);
-  console.log("Browser validation passed: desktop, mobile, embeds, ghost and Ember pages, images, grids, overflow, console/network.");
+  console.log("Browser validation passed: desktop, mobile, embeds, ghost, Ember, HOMEFIRE and Last Ember pages, images, grids, overflow, console/network.");
 } finally {
   try { socket?.close(); } catch {}
   browser.kill();

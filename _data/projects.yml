@@ -5,7 +5,19 @@
   repo: https://github.com/ConnorBP/ember-lang
   page: /projects/ember-lang
   demo: https://ember.segfault.site
-  thumbnail_embed: https://ember.segfault.site
+  thumbnail_embed: https://ember.segfault.site/?embed=1&cart=hello&view=code&link=0
+  thumbnail_viewport: 960x540
+  featured: true
+
+- slug: homefire
+  title: HOMEFIRE
+  description: A cozy isometric life sim in Ember. Look after Wick, a little candle creature, and rewrite the game while it runs.
+  tags: [Ember, Life Sim, Live Code]
+  repo: https://github.com/ConnorBP/ember-lang
+  page: /projects/homefire
+  demo: https://ember.segfault.site/?cart=homefire
+  thumbnail_embed: https://ember.segfault.site/?embed=1&cart=homefire&link=0
+  part_of: ember-lang
   featured: true
 
 - slug: crossy-cars
@@ -15,6 +27,17 @@
   repo: https://github.com/ConnorBP/crossy_cars
   page: /car
   demo: https://car.segfault.site
+  featured: true
+
+- slug: last-ember
+  title: Last Ember
+  description: An endless runner in Ember. A small flame dodges a rainy night, and every line is live code you can edit mid-run.
+  tags: [Ember, Endless Runner, Live Code]
+  repo: https://github.com/ConnorBP/ember-lang
+  page: /projects/last-ember
+  demo: https://ember.segfault.site/?cart=last_ember
+  thumbnail_embed: https://ember.segfault.site/?embed=1&cart=last_ember&link=0
+  part_of: ember-lang
   featured: true
 
 - slug: wasm-battle-arena
