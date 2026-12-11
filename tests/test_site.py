@@ -361,6 +361,15 @@ class BuildOutputTests(unittest.TestCase):
         self.assertIn(".type", reduced)
         self.assertIn(".term-line", reduced)
 
+    def test_regression_linkedin_in_hero_and_community_is_labelled(self) -> None:
+        index = (SITE / "index.html").read_text(encoding="utf-8")
+        hero = index.split('class="hero-actions"')[1].split("</div>")[0]
+        self.assertIn("https://www.linkedin.com/in/connor-postma/", hero, "LinkedIn is reachable from the hero")
+        community = index.split('id="community-title"')[1].split("</ul>")[0]
+        self.assertIn("Not my projects", community, "third-party projects must not read as Connor's own")
+        for name, role in (("memflow", "Contributor"), ("Godot", "Fan"), ("Bevy", "Fan")):
+            self.assertRegex(community, rf"{name} <small>{role}</small>", f"{name} is labelled {role}")
+
     def test_regression_svg_catalog_is_safe_and_complete(self) -> None:
         svgs = sorted(PROJECT_ART.glob("*.svg"))
         self.assertEqual(len(svgs), 26)

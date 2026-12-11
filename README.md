@@ -47,8 +47,14 @@ Ember Pocket has an embed mode: `https://ember.segfault.site/?embed=1&cart=<hell
 ### Some things I like
 
 - [Shadertoy](https://www.shadertoy.com/view/WdSSRd) little ray-marching shader I made on shadertoy
-- [Godot](https://github.com/godotengine/godot) _an open source game engine_
-- [memflow-rs](https://memflow.io/) memory introspection plugin framework
+
+### Open source I back
+
+Not my projects, but community tools I contribute to or build with and cheer on:
+
+- [memflow](https://memflow.io/) memory introspection plugin framework, **contributor**
+- [Godot](https://github.com/godotengine/godot) _an open source game engine_, fan
+- [Bevy](https://bevyengine.org/) _a data-driven game engine in Rust_, fan
 
 ### Contact
 
