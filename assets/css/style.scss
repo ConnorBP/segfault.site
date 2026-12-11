@@ -169,6 +169,9 @@ h1 em, h2 em { color: transparent; font-style: normal; -webkit-text-stroke: 1px 
 .project-media:has(.project-embed.is-live) .project-image-name { opacity: 0; }
 .project-embed iframe { display: block; width: 1280px; height: 720px; border: 0; transform: scale(var(--embed-scale, .5)); transform-origin: 0 0; }
 .live-badge { position: absolute; top: .7rem; right: .8rem; z-index: 5; display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .55rem; border: 1px solid rgba(105, 255, 180, .45); background: rgba(7, 8, 13, .82); color: var(--green); font-size: .56rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; pointer-events: none; }
+/* The badge lets clicks through; it also steps aside while the pointer is over a live embed, so it never hides the demo's own controls. */
+.live-badge { transition: opacity .2s ease; }
+.project-embed.is-live:hover ~ .live-badge { opacity: 0; }
 .live-badge i { width: .42rem; height: .42rem; border-radius: 50%; background: var(--pink); box-shadow: 0 0 10px var(--pink); animation: pulse 1.8s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .35; } }
 .project-image-name { bottom: .9rem; color: var(--text); font: 700 clamp(.8rem, 1.7vw, 1.2rem)/1.1 var(--display); letter-spacing: .05em; }

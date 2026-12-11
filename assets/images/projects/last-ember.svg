@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 562">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0c111a"/><stop offset="1" stop-color="#08090f"/></linearGradient><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" fill="none" stroke="#26303b" opacity=".42"/></pattern><filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="1000" height="562" fill="url(#bg)"/><rect width="1000" height="562" fill="url(#grid)"/><path d="M0 42h1000M42 0v562M958 0v562M0 520h1000" stroke="#9d7bff" opacity=".25"/>
+<g stroke="#57e6ff" stroke-width="2" opacity=".45"><path d="M120 80l-14 34"/><path d="M220 130l-14 34"/><path d="M340 70l-14 34"/><path d="M610 100l-14 34"/><path d="M720 60l-14 34"/><path d="M860 150l-14 34"/><path d="M450 160l-14 34"/><path d="M180 230l-14 34"/><path d="M790 250l-14 34"/></g>
+<path d="M60 380H940" stroke="#9d7bff" stroke-width="3" opacity=".72" filter="url(#glow)"/>
+<g fill="#090c12" stroke="#57e6ff" stroke-width="3" filter="url(#glow)"><path d="M610 380l18-52l18 52z"/><path d="M800 380l14-38l14 38z"/><ellipse cx="300" cy="384" rx="56" ry="7"/></g>
+<path d="M200 330q100-150 230-40" fill="none" stroke="#9d7bff" stroke-dasharray="6 10" opacity=".6"/>
+<g filter="url(#glow)"><path d="M440 220c34 30 40 74 0 98c-40-24-34-68 0-98z" fill="#ff6b3d"/><path d="M440 252c18 18 20 42 0 54c-20-12-18-36 0-54z" fill="#ffb347"/><path d="M440 276c8 9 8 20 0 26c-8-6-8-17 0-26z" fill="#ffe08a"/></g>
+<g fill="#ffb347"><rect x="520" y="300" width="6" height="6"/><rect x="540" y="288" width="4" height="4"/><rect x="505" y="278" width="4" height="4"/></g>
+<rect x="42" y="42" width="10" height="10" fill="#57e6ff"/><text x="68" y="53" fill="#9d7bff" font-family="monospace" font-size="15" letter-spacing="3">EMBER · ENDLESS RUNNER · LIVE CODE</text>
+<text x="42" y="488" fill="#edf8f2" font-family="monospace" font-size="35" font-weight="700" letter-spacing="2">LAST EMBER</text><text x="42" y="524" fill="#57e6ff" font-family="monospace" font-size="13" letter-spacing="4">CONNORBP // CART_850</text><path d="M810 488h148v36H810z" fill="none" stroke="#9d7bff"/><text x="884" y="511" text-anchor="middle" fill="#9d7bff" font-family="monospace" font-size="12">EMBER_CART</text></svg>

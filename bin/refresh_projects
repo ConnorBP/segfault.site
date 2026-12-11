@@ -37,7 +37,8 @@ ALLOWED_IMAGE_TYPES = {
     "image/gif": ".gif",
     "image/webp": ".webp",
 }
-# Thumbnail embeds render at this viewport (it must match assets/js/embeds.js).
+# Thumbnail embeds render at this viewport unless a project sets
+# thumbnail_viewport (WxH); the default must match assets/js/embeds.js.
 EMBED_VIEWPORT = "1280,720"
 EMBED_POSTER = "embed-preview.png"
 SKIP_IMAGE_WORDS = ("badge", "shield", "deploy-status", "travis", "leaderboard.svg")
@@ -378,7 +379,10 @@ def main() -> int:
                 break
 
         overview = readme_overview(markdown, str(project.get("description") or about))
-        gallery = download_gallery(markdown, repo, branch, slug) if markdown else []
+        # An entry that is part_of another project shares its repository, so that
+        # README's images belong to the parent project, not to this one.
+        part_of = bool(project.get("part_of"))
+        gallery = download_gallery(markdown, repo, branch, slug) if markdown and not part_of else []
         website = str(metadata.get("homepage") or "")
         demo = str(project.get("demo") or "")
         if not website and demo.startswith("https://"):
@@ -396,7 +400,9 @@ def main() -> int:
         embed = str(project.get("thumbnail_embed") or "")
         if embed:
             poster = ART_ROOT / slug / EMBED_POSTER
-            captured = None if args.no_screenshots else website_preview(embed, slug, EMBED_POSTER, EMBED_VIEWPORT)
+            viewport = str(project.get("thumbnail_viewport") or "").lower()
+            size = viewport.replace("x", ",") if re.fullmatch(r"\d{3,4}x\d{3,4}", viewport) else EMBED_VIEWPORT
+            captured = None if args.no_screenshots else website_preview(embed, slug, EMBED_POSTER, size)
             if captured or poster.is_file():
                 thumbnail = f"/assets/images/projects/{slug}/{EMBED_POSTER}"
 

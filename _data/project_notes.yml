@@ -24,3 +24,38 @@
       label: "ThinIR interpreter powering the live Ember Pocket demo"
   embed_heading: "Try Ember Pocket"
   embed_title: "Ember Pocket, a live-coding handheld running Ember in the browser"
+
+"homefire":
+  lede: "A cozy isometric life sim for the Ember Pocket handheld. You look after Wick, a little candle creature, turn his empty cottage into a home, and can rewrite any part of the game while he keeps living."
+  overview:
+    - "Wick is a wickling: a small candle creature who has moved into an empty cottage at the edge of a cold wood. You keep his five needs up (fuel, rest, joy, tidiness and coziness), earn beads, and spend them on furniture. His head flame shows his mood, and if his fuel runs out he dims to a coal until you relight him."
+    - "In live mode he walks the room on his own and takes your orders. Design mode pauses the clock so you can pick furniture up, turn it, sell it, restyle the floor and walls, or extend the house. A daily letter sets three goals, whittling is a timing mini-game, and at night he dreams."
+    - "The whole game is one Ember source file, about 5,400 lines, running on Ember's ThinIR interpreter in WebAssembly. The editor sits next to the screen, and every edit is hot-swapped while Wick keeps going. Try a blue flame: fill in tint_wick() with pal(BLAZE, TIDE); pal(AMBER, MIST)."
+  highlights:
+    - value: "~5,400"
+      label: "lines of Ember in a single cart"
+    - value: "5"
+      label: "needs to balance: fuel, rest, joy, tidiness and coziness"
+    - value: "2"
+      label: "modes: live play and a paused design mode for furnishing"
+    - value: "160×144"
+      label: "pixels and 16 colours on the Ember Pocket screen"
+  embed_heading: "Play HOMEFIRE"
+  embed_title: "HOMEFIRE running on Ember Pocket, with its live code editor"
+
+"last-ember":
+  lede: "An endless runner for the Ember Pocket handheld. You are the last ember of a campfire, blown into a rainy night, and the game recompiles as you edit it without stopping the run."
+  overview:
+    - "Hop puddles and ice shards, dodge rain and sleet, and eat kindling to burn brighter. Your flame's size is both your health and your score multiplier: a bigger flame scores more, but it is also a bigger target. Hold jump for height and press again in the air to flare."
+    - "It is written in Ember, about 850 lines in one cart, and runs on Ember's ThinIR interpreter in WebAssembly. The editor sits beside the screen: lower SPEED_CAP to 400 and the night calms at once, recolour the flame in tint_flame(), or redraw the ice shard, whose pixels are hex digits right in the source."
+  highlights:
+    - value: "~850"
+      label: "lines of Ember, editable while the run continues"
+    - value: "3"
+      label: "heat levels: your flame is your health and your multiplier"
+    - value: "1"
+      label: "source file holds the whole game, sprites included as hex art"
+    - value: "160×144"
+      label: "pixels and 16 colours on the Ember Pocket screen"
+  embed_heading: "Play Last Ember"
+  embed_title: "Last Ember running on Ember Pocket, with its live code editor"

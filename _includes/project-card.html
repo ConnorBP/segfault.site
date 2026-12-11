@@ -21,7 +21,7 @@
         on small screens or with reduced motion) the poster links to the project
         page. It stays out of the Tab order so keyboard users move past it.
       {%- endcomment -%}
-      <div class="project-embed">
+      <div class="project-embed"{% if include.project.thumbnail_viewport %} data-viewport="{{ include.project.thumbnail_viewport }}"{% endif %}>
         <iframe title="Live demo of {{ include.project.title }}" data-src="{{ embed }}" tabindex="-1" sandbox="allow-scripts allow-same-origin" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
       </div>
     {% endif %}

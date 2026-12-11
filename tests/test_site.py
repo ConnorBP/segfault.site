@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import html
 import re
 import sys
 import unittest
@@ -174,8 +175,8 @@ class BuildOutputTests(unittest.TestCase):
         index = self.docs[index_path]
         card_images = [a for a in index.links if "project-image" in (a.get("class") or "").split()]
         project_pages = sorted(SITE.glob("projects/*.html")) + [SITE / "car.html", SITE / "ghost.html"]
-        self.assertEqual(len(project_pages), 24)
-        self.assertEqual(len(card_images), 24)
+        self.assertEqual(len(project_pages), 26)
+        self.assertEqual(len(card_images), 26)
         self.assertTrue(all((a.get("href") or "").startswith(("/projects/", "/car", "/ghost")) for a in card_images))
         for path in project_pages:
             doc = self.docs[path]
@@ -193,6 +194,8 @@ class BuildOutputTests(unittest.TestCase):
             ("car.html", "Crossy Cars", "car.segfault.site"),
             ("ghost.html", "WASM Battle Arena", "ghost.segfault.site"),
             ("projects/ember-lang.html", "Ember", "ember.segfault.site"),
+            ("projects/homefire.html", "HOMEFIRE", "ember.segfault.site"),
+            ("projects/last-ember.html", "Last Ember", "ember.segfault.site"),
         ):
             path = SITE / page
             doc = self.docs[path]
@@ -210,9 +213,9 @@ class BuildOutputTests(unittest.TestCase):
         cards = [attrs for tag, attrs in doc.tags if tag == "article" and "project-card" in (attrs.get("class") or "").split()]
         artwork_urls = [img.get("src") for img in doc.images if "/projects/" in (img.get("src") or "")]
         repo_names = set(re.findall(r'https://github\.com/ConnorBP/([^"/#?]+)', source))
-        self.assertEqual(len(cards), 24)
-        self.assertEqual(len(artwork_urls), 24)
-        self.assertEqual(len(set(artwork_urls)), 24)
+        self.assertEqual(len(cards), 26)
+        self.assertEqual(len(artwork_urls), 26)
+        self.assertEqual(len(set(artwork_urls)), 26)
         self.assertEqual(repo_names, EXPECTED_REPOS)
         featured_end = source.index('<section class="section archive"')
         featured_source = source[:featured_end]
@@ -222,7 +225,13 @@ class BuildOutputTests(unittest.TestCase):
     def test_regression_thumbnail_embeds_are_lazy_inert_and_postered(self) -> None:
         projects = (ROOT / "_data" / "projects.yml").read_text(encoding="utf-8")
         configured = re.findall(r"^  thumbnail_embed:\s*(\S+)\s*$", projects, re.M)
-        self.assertIn("https://ember.segfault.site", configured)
+        self.assertIn("https://ember.segfault.site/?embed=1&cart=hello&view=code&link=0", configured)
+        for url in configured:
+            query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+            if urllib.parse.urlsplit(url).netloc == "ember.segfault.site":
+                self.assertEqual(query.get("embed"), ["1"], f"Ember Pocket cards use embed mode: {url}")
+                self.assertEqual(query.get("link"), ["0"], f"card frames cannot open tabs, so hide the open link: {url}")
+                self.assertTrue(query.get("cart"), f"Ember Pocket cards pick a cart: {url}")
         index_path = SITE / "index.html"
         doc = self.docs[index_path]
         cards = [attrs for tag, attrs in doc.tags if tag == "article" and "has-embed" in (attrs.get("class") or "").split()]
@@ -231,7 +240,9 @@ class BuildOutputTests(unittest.TestCase):
         self.assertEqual(len(wrappers), len(configured))
         self.assertFalse(any("inert" in attrs for attrs in wrappers), "live embeds must stay playable")
         frames = [frame for frame in doc.iframes if frame.get("data-src")]
-        self.assertEqual(sorted(frame.get("data-src") for frame in frames), sorted(configured))
+        self.assertEqual(sorted(html.unescape(frame.get("data-src") or "") for frame in frames), sorted(configured))
+        viewports = [attrs.get("data-viewport") for attrs in wrappers if attrs.get("data-viewport")]
+        self.assertEqual(viewports, ["960x540"], "the code-view thumbnail renders at a smaller viewport so its text stays legible")
         for frame in frames:
             self.assertNotIn("src", frame, "embeds load from JavaScript only, never eagerly")
             self.assertEqual(frame.get("tabindex"), "-1")
@@ -241,8 +252,9 @@ class BuildOutputTests(unittest.TestCase):
         scripts = [attrs.get("src") for tag, attrs in doc.tags if tag == "script"]
         self.assertIn("/assets/js/embeds.js", scripts)
         self.assertTrue((SITE / "assets/js/embeds.js").is_file())
-        poster = [img for img in doc.images if (img.get("src") or "").endswith("/ember-lang/embed-preview.png")]
-        self.assertEqual(len(poster), 1, "embed cards keep a poster image under the live view")
+        for slug in ("ember-lang", "homefire", "last-ember"):
+            poster = [img for img in doc.images if (img.get("src") or "").endswith(f"/{slug}/embed-preview.png")]
+            self.assertEqual(len(poster), 1, f"embed card {slug} keeps a poster image under the live view")
 
     def test_regression_external_demo_links_open_in_new_tab(self) -> None:
         projects = (ROOT / "_data" / "projects.yml").read_text(encoding="utf-8")
@@ -261,7 +273,7 @@ class BuildOutputTests(unittest.TestCase):
         self.assertIn("https://www.linkedin.com/in/connor-postma/", [a.get("href") for a in index.links])
 
     def test_regression_live_demo_sits_above_overview(self) -> None:
-        for page in ("car.html", "ghost.html", "projects/ember-lang.html"):
+        for page in ("car.html", "ghost.html", "projects/ember-lang.html", "projects/homefire.html", "projects/last-ember.html"):
             source = (SITE / page).read_text(encoding="utf-8")
             self.assertLess(source.index('id="demo-title"'), source.index('id="overview-title"'), f"demo must come before the overview in {page}")
 
@@ -275,12 +287,28 @@ class BuildOutputTests(unittest.TestCase):
         self.assertEqual(len(highlights), 1)
         self.assertIn("clipboard-write", doc.iframes[0].get("allow") or "")
 
+    def test_regression_ember_carts_embed_their_own_cart(self) -> None:
+        for page, cart in (("projects/ember-lang.html", "hello"), ("projects/homefire.html", "homefire"), ("projects/last-ember.html", "last_ember")):
+            doc = self.docs[SITE / page]
+            query = urllib.parse.parse_qs(urllib.parse.urlsplit(html.unescape(doc.iframes[0].get("src") or "")).query)
+            self.assertEqual(query.get("embed"), ["1"], page)
+            self.assertEqual(query.get("cart"), [cart], page)
+            self.assertEqual(query.get("view"), ["code"], page)
+        ember = self.docs[SITE / "projects/ember-lang.html"]
+        fullscreen = [a for a in ember.links if "fullscreen-link" in (a.get("class") or "").split()]
+        self.assertEqual(fullscreen[0].get("href"), "https://ember.segfault.site", "Ember's full-screen link opens the whole Ember Pocket app")
+        for page in ("projects/homefire.html", "projects/last-ember.html"):
+            parent = [a for a in self.docs[SITE / page].links if "parent-link" in (a.get("class") or "").split()]
+            self.assertEqual([a.get("href") for a in parent], ["/projects/ember-lang"], page)
+        terminal = (SITE / "index.html").read_text(encoding="utf-8").split('class="output terminal-links"')[1].split("</p>")[0]
+        self.assertNotIn("embed=1", terminal, "the terminal lists sites, not cart embeds")
+
     def test_regression_svg_catalog_is_safe_and_complete(self) -> None:
         svgs = sorted(PROJECT_ART.glob("*.svg"))
-        self.assertEqual(len(svgs), 24)
+        self.assertEqual(len(svgs), 26)
         rendered = [img for img in self.docs[SITE / "index.html"].images if "/projects/" in (img.get("src") or "")]
-        self.assertEqual(len(rendered), 24)
-        self.assertEqual(len({img.get("src") for img in rendered}), 24)
+        self.assertEqual(len(rendered), 26)
+        self.assertEqual(len({img.get("src") for img in rendered}), 26)
         for image in rendered:
             self.assertTrue(local_target(SITE / "index.html", image.get("src") or "")[0].is_file())
         for path in svgs:
