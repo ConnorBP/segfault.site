@@ -229,19 +229,41 @@ class BuildOutputTests(unittest.TestCase):
         self.assertEqual(len(cards), len(configured), "every thumbnail_embed renders exactly one embed card")
         wrappers = [attrs for tag, attrs in doc.tags if tag == "div" and "project-embed" in (attrs.get("class") or "").split()]
         self.assertEqual(len(wrappers), len(configured))
-        self.assertTrue(all("inert" in attrs for attrs in wrappers), "embeds must be inert so the card link keeps clicks and focus")
+        self.assertFalse(any("inert" in attrs for attrs in wrappers), "live embeds must stay playable")
         frames = [frame for frame in doc.iframes if frame.get("data-src")]
         self.assertEqual(sorted(frame.get("data-src") for frame in frames), sorted(configured))
         for frame in frames:
             self.assertNotIn("src", frame, "embeds load from JavaScript only, never eagerly")
             self.assertEqual(frame.get("tabindex"), "-1")
             self.assertEqual(frame.get("sandbox"), "allow-scripts allow-same-origin")
+            self.assertNotIn("aria-hidden", frame, "an interactive embed must not be hidden from assistive tech")
             self.assertTrue((frame.get("title") or "").strip())
         scripts = [attrs.get("src") for tag, attrs in doc.tags if tag == "script"]
         self.assertIn("/assets/js/embeds.js", scripts)
         self.assertTrue((SITE / "assets/js/embeds.js").is_file())
         poster = [img for img in doc.images if (img.get("src") or "").endswith("/ember-lang/embed-preview.png")]
         self.assertEqual(len(poster), 1, "embed cards keep a poster image under the live view")
+
+    def test_regression_external_demo_links_open_in_new_tab(self) -> None:
+        projects = (ROOT / "_data" / "projects.yml").read_text(encoding="utf-8")
+        demo_hosts = {urllib.parse.urlsplit(url).netloc for url in re.findall(r"^  demo:\s*(\S+)\s*$", projects, re.M)}
+        self.assertIn("ember.segfault.site", demo_hosts)
+        checked = 0
+        for path, doc in self.docs.items():
+            for link in doc.links:
+                href = link.get("href") or ""
+                if urllib.parse.urlsplit(href).netloc in demo_hosts:
+                    checked += 1
+                    self.assertEqual(link.get("target"), "_blank", f"demo link must open a new tab in {path}: {href}")
+                    self.assertIn("noopener", (link.get("rel") or "").split(), f"new-tab link needs rel=noopener in {path}: {href}")
+        self.assertGreater(checked, 0)
+        index = self.docs[SITE / "index.html"]
+        self.assertIn("https://www.linkedin.com/in/connor-postma/", [a.get("href") for a in index.links])
+
+    def test_regression_live_demo_sits_above_overview(self) -> None:
+        for page in ("car.html", "ghost.html", "projects/ember-lang.html"):
+            source = (SITE / page).read_text(encoding="utf-8")
+            self.assertLess(source.index('id="demo-title"'), source.index('id="overview-title"'), f"demo must come before the overview in {page}")
 
     def test_regression_project_notes_override_generated_copy(self) -> None:
         doc = self.docs[SITE / "projects/ember-lang.html"]

@@ -49,6 +49,7 @@ hmmmmmmmmmmm... how _shooould_ people contact me?
 
 I can usually be found in one of these places:
 
+- **LinkedIn** [connor-postma](https://www.linkedin.com/in/connor-postma/)
 - **Discord** `@segfault1337`
 - **Email** [connor.postma@gmail.com](mailto:connor.postma@gmail.com)
 - Taking the last cup of coffee
