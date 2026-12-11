@@ -293,9 +293,11 @@ class BuildOutputTests(unittest.TestCase):
         for page, cart in (("projects/ember-lang.html", "hello"), ("projects/homefire.html", "homefire"), ("projects/last-ember.html", "last_ember")):
             doc = self.docs[SITE / page]
             query = urllib.parse.parse_qs(urllib.parse.urlsplit(html.unescape(doc.iframes[0].get("src") or "")).query)
-            self.assertEqual(query.get("embed"), ["1"], page)
+            # Project pages frame the full console (editor, controls, sound on); embed mode is screen-only and muted, for thumbnails.
+            self.assertNotIn("embed", query, f"project pages frame the full console, not embed mode: {page}")
+            self.assertNotIn("muted", query, page)
             self.assertEqual(query.get("cart"), [cart], page)
-            self.assertEqual(query.get("view"), ["code"], page)
+            self.assertIn("autoplay", doc.iframes[0].get("allow") or "", page)
         ember = self.docs[SITE / "projects/ember-lang.html"]
         fullscreen = [a for a in ember.links if "fullscreen-link" in (a.get("class") or "").split()]
         self.assertEqual(fullscreen[0].get("href"), "https://ember.segfault.site", "Ember's full-screen link opens the whole Ember Pocket app")

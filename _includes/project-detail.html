@@ -36,7 +36,7 @@
         <h2 id="demo-title">{{ notes.embed_heading | default: 'Play in browser' }}</h2>
         <p>Runs right here in the page. Click into it to play, or <a href="{{ page.fullscreen }}" target="_blank" rel="noopener">open it full screen<span class="sr-only"> (opens in a new tab)</span></a> for more room.</p>
       </div>
-      <iframe class="game-frame{% if page.embed_size %} game-frame-{{ page.embed_size }}{% endif %}" title="{{ embed_title }}" src="{{ embed_url }}" loading="lazy" allow="clipboard-write; fullscreen" allowfullscreen></iframe>
+      <iframe class="game-frame{% if page.embed_size %} game-frame-{{ page.embed_size }}{% endif %}" title="{{ embed_title }}" src="{{ embed_url }}" loading="lazy" allow="autoplay; clipboard-write; fullscreen" allowfullscreen></iframe>
     </section>
   {% endif %}
 
