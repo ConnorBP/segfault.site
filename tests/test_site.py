@@ -294,9 +294,10 @@ class BuildOutputTests(unittest.TestCase):
         for page, cart in (("projects/ember-lang.html", "hello"), ("projects/homefire.html", "homefire"), ("projects/last-ember.html", "last_ember")):
             doc = self.docs[SITE / page]
             query = urllib.parse.parse_qs(urllib.parse.urlsplit(html.unescape(doc.iframes[0].get("src") or "")).query)
-            # Project pages frame embed mode with the editor and sound on; card thumbnails ask for muted=1 instead.
+            # Project pages frame embed mode with the full console, the editor and sound on; card thumbnails ask for muted=1 instead.
             self.assertEqual(query.get("embed"), ["1"], page)
             self.assertEqual(query.get("cart"), [cart], page)
+            self.assertEqual(query.get("shell"), ["1"], f"project pages show the full console, not the bare screen: {page}")
             self.assertEqual(query.get("view"), ["code"], page)
             self.assertEqual(query.get("muted"), ["0"], f"project pages play sound: {page}")
             self.assertIn("autoplay", doc.iframes[0].get("allow") or "", page)
