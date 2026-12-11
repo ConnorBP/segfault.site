@@ -3,8 +3,11 @@ repository: ConnorBP/segfault.site
 url: https://segfault.site
 baseurl: ""
 exclude: [bin, tests, tmp, vendor]
-description: Software engineer and security researcher building compilers, games, and low-level tools.
+description: Software engineer, security researcher and IT technician building compilers, games, and low-level tools.
 show_downloads: false
+# Start years for the home page's proof strip; the site counts the years up to the current one at each build.
+coding_since: 2010  # when I started coding
+github_since: 2013  # when my GitHub account was created
 google_analytics:
 plugins:
 - github-pages

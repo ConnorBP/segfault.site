@@ -1,13 +1,13 @@
 ---
 layout: default
-title: Software Engineer & Security Researcher
-description: Connor Postma is a software engineer and security researcher building a native-JIT scripting language, Rust and WebAssembly games, and low-level tools.
+title: Software Engineer, Security Researcher & IT Technician
+description: Connor Postma is a software engineer, security researcher and IT technician building a native-JIT scripting language, Rust and WebAssembly games, and low-level tools.
 ---
 <header class="hero">
   <div class="hero-copy">
     <p class="eyebrow"><span aria-hidden="true">01.</span> HELLO, WORLD</p>
     <h1>Compilers, games<br><em>&amp; low-level chaos.</em></h1>
-    <p class="hero-lede">I’m Connor Postma, a software engineer and security researcher. I build things like a native-code JIT compiler, a peer-to-peer game in Rust and WebAssembly, and tools that reach into memory, hardware and the machinery underneath.</p>
+    <p class="hero-lede">I’m Connor Postma, a software engineer, security researcher and IT technician. I build things like a native-code JIT compiler, a peer-to-peer game in Rust and WebAssembly, and tools that reach into memory, hardware and the machinery underneath.</p>
     <div class="hero-actions">
       <a class="button button-primary" href="#projects">See the work <span aria-hidden="true">↓</span></a>
       <a class="button button-quiet" href="{{ '/projects/ember-lang#demo-title' | relative_url }}">Try Ember live <span aria-hidden="true">→</span></a>
@@ -42,9 +42,11 @@ description: Connor Postma is a software engineer and security researcher buildi
 
 {%- comment -%} Headline numbers; motion.js counts the plain integers up when the strip scrolls into view. {%- endcomment -%}
 {% assign all_live = site.data.projects | where_exp: 'project', 'project.demo' %}
-{% assign years = 'now' | date: '%Y' | minus: 2013 %}
+{% assign this_year = 'now' | date: '%Y' | plus: 0 %}
+{% assign coding_years = this_year | minus: site.coding_since %}
+{% assign github_years = this_year | minus: site.github_since %}
 <section class="proof-strip" aria-label="Highlights">
-  <a class="proof-item" href="https://github.com/ConnorBP"><strong><span data-count="{{ years }}">{{ years }}</span>+</strong><span>years I’ve been writing and shipping my own open source on GitHub</span></a>
+  <a class="proof-item" href="https://github.com/ConnorBP"><strong><span data-count="{{ coding_years }}">{{ coding_years }}</span>+</strong><span>years coding, {{ github_years }}+ of them shipping my own open source on GitHub</span></a>
   <a class="proof-item" href="#archive-title"><strong><span data-count="{{ site.data.projects.size }}">{{ site.data.projects.size }}</span></strong><span>projects of mine here, from JIT compilers to DMA tools</span></a>
   <a class="proof-item" href="#projects"><strong><span data-count="{{ all_live.size }}">{{ all_live.size }}</span></strong><span>games and tools you can run live in your browser</span></a>
   <a class="proof-item" href="{{ '/projects/ember-lang' | relative_url }}"><strong>6–7×</strong><span>Ember, my newest project: its native JIT runs faster than AngelScript’s interpreter</span></a>

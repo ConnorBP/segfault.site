@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import datetime
 import html
 import re
 import sys
@@ -323,6 +324,17 @@ class BuildOutputTests(unittest.TestCase):
         self.assertLess(index.index('class="proof-strip"'), index.index('id="projects"'), "proof strip sits between the hero and the work")
         years = re.search(r'data-count="\d+">\d+</span>\+</strong><span>([^<]*)</span>', proof)
         self.assertTrue(years and "my own" in years.group(1) and "Ember" not in years.group(1), "the years stat is about Connor's own work, not Ember")
+        page_title = index.split("<title>")[1].split("</title>")[0]
+        lede = index.split('class="hero-lede">')[1].split("</p>")[0]
+        for role in ("Software Engineer", "Security Researcher", "IT Technician"):
+            self.assertIn(role, page_title, f"the page title lists every role: {role}")
+            self.assertIn(role.lower(), lede.lower(), f"the hero lists every role: {role}")
+        config = (ROOT / "_config.yml").read_text(encoding="utf-8")
+        coding_since = int(re.search(r"^coding_since:\s*(\d{4})", config, re.M).group(1))
+        github_since = int(re.search(r"^github_since:\s*(\d{4})", config, re.M).group(1))
+        built = int(re.search(r'data-count="(\d+)">\d+</span>\+</strong><span>years coding', proof).group(1))
+        self.assertEqual(built, datetime.date.today().year - coding_since, "years coding comes from coding_since in _config.yml")
+        self.assertIn(f"{datetime.date.today().year - github_since}+ of them", years.group(1), "the GitHub years come from github_since")
         for page in ("projects/ember-lang.html", "car.html", "ghost.html", "projects/pixel-intelligence.html"):
             source = (SITE / page).read_text(encoding="utf-8")
             self.assertEqual(source.count('class="case-step"'), 3, page)
