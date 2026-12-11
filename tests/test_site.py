@@ -303,8 +303,49 @@ class BuildOutputTests(unittest.TestCase):
             self.assertEqual(fullscreen, [f"https://ember.segfault.site/?cart={cart}"], f"full screen opens the cart in the full app: {page}")
             parent = [a for a in self.docs[SITE / page].links if "parent-link" in (a.get("class") or "").split()]
             self.assertEqual([a.get("href") for a in parent], ["/projects/ember-lang"], page)
-        terminal = (SITE / "index.html").read_text(encoding="utf-8").split('class="output terminal-links"')[1].split("</p>")[0]
+        terminal = (SITE / "index.html").read_text(encoding="utf-8").split('terminal-links')[1].split("</p>")[0]
         self.assertNotIn("embed=1", terminal, "the terminal lists sites, not cart embeds")
+
+    def test_regression_spotlight_proof_and_case_studies(self) -> None:
+        index = (SITE / "index.html").read_text(encoding="utf-8")
+        doc = self.docs[SITE / "index.html"]
+        spotlights = [attrs for tag, attrs in doc.tags if tag == "article" and "project-spotlight" in (attrs.get("class") or "").split()]
+        self.assertEqual(len(spotlights), 1, "exactly one flagship spotlight")
+        featured = index[index.index('featured-grid'):index.index('<section class="section archive"')]
+        self.assertLess(featured.index("project-spotlight"), featured.index('class="project-card featured'), "the spotlight leads the featured grid")
+        self.assertIn('href="/projects/homefire"', featured.split("spotlight-family")[1].split("</p>")[0], "the spotlight links the games built with Ember")
+        self.assertIn('class="spotlight-stats"', featured)
+        proof = index[index.index('class="proof-strip"'):index.index('id="projects"')]
+        self.assertEqual(proof.count('class="proof-item"'), 4)
+        for value in re.findall(r'data-count="([^"]*)">([^<]*)<', proof):
+            self.assertRegex(value[0], r"^\d+$", "count-up targets are whole numbers")
+            self.assertEqual(value[0], value[1], "the real number is in the page before any animation")
+        self.assertLess(index.index('class="proof-strip"'), index.index('id="projects"'), "proof strip sits between the hero and the work")
+        for page in ("projects/ember-lang.html", "car.html", "ghost.html", "projects/pixel-intelligence.html"):
+            source = (SITE / page).read_text(encoding="utf-8")
+            self.assertEqual(source.count('class="case-step"'), 3, page)
+            if 'id="demo-title"' in source:
+                self.assertLess(source.index('id="demo-title"'), source.index('id="case-study-title"'), f"the demo stays first in {page}")
+            self.assertLess(source.index('id="case-study-title"'), source.index('id="overview-title"'), page)
+            numbers = re.findall(r'<p class="eyebrow"><span aria-hidden="true">(\d+)\.</span>', source)
+            self.assertEqual(numbers, [f"{n:02d}" for n in range(1, len(numbers) + 1)], f"section numbers count up in {page}")
+
+    def test_regression_motion_is_optional_and_terminal_is_complete(self) -> None:
+        doc = self.docs[SITE / "index.html"]
+        scripts = [attrs.get("src") for tag, attrs in doc.tags if tag == "script" and attrs.get("src")]
+        self.assertIn("/assets/js/motion.js", scripts)
+        head = (SITE / "index.html").read_text(encoding="utf-8").split("</head>")[0]
+        self.assertIn("prefers-reduced-motion: no-preference", head, "motion is opt-in from the head")
+        self.assertIn("motionReady", head, "a failed motion script must not leave content hidden")
+        text = " ".join(doc.text_parts)
+        for command in ("whoami", "cat focus.txt", "ls ~/live", "git log -1", "uptime"):
+            self.assertIn(command, text, "typed commands are real text in the page")
+        now = [a for a in doc.links if (a.get("href") or "").startswith("https://github.com/ConnorBP/ember-lang/commit/")]
+        self.assertEqual(len(now), 1, "the terminal links the latest Ember commit")
+        css = (SITE / "assets/css/style.css").read_text(encoding="utf-8")
+        reduced = css.split("@media (prefers-reduced-motion: reduce)")[1]
+        self.assertIn(".type", reduced)
+        self.assertIn(".term-line", reduced)
 
     def test_regression_svg_catalog_is_safe_and_complete(self) -> None:
         svgs = sorted(PROJECT_ART.glob("*.svg"))

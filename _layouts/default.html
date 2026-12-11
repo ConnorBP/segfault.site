@@ -11,6 +11,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+    <script>
+      // Opt in to scroll motion (assets/js/motion.js) before first paint; undo it if that script never runs.
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: no-preference)").matches && "IntersectionObserver" in window) {
+        document.documentElement.classList.add("js-motion");
+        setTimeout(function () { if (!window.motionReady) document.documentElement.classList.remove("js-motion"); }, 4000);
+      }
+    </script>
+    <script src="{{ '/assets/js/motion.js' | relative_url }}" defer></script>
     {% if page.url == '/' %}<script src="{{ '/assets/js/embeds.js' | relative_url }}" defer></script>{% endif %}
   </head>
   <body>

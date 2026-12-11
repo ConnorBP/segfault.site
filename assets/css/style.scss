@@ -169,7 +169,8 @@ h1 em, h2 em { color: transparent; font-style: normal; -webkit-text-stroke: 1px 
 .project-media:has(.project-embed.is-live) .project-image-name { opacity: 0; }
 .project-embed iframe { display: block; width: 1280px; height: 720px; border: 0; transform: scale(var(--embed-scale, .5)); transform-origin: 0 0; }
 .live-badge { position: absolute; top: .7rem; right: .8rem; z-index: 5; display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .55rem; border: 1px solid rgba(105, 255, 180, .45); background: rgba(7, 8, 13, .82); color: var(--green); font-size: .56rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; pointer-events: none; }
-/* The badge lets clicks through; it also steps aside while the pointer is over a live embed, so it never hides the demo's own controls. */
+/* On embed cards the badge sits bottom-right, clear of the demo's toolbar; it lets clicks through and also fades while the pointer is over a live embed. */
+.project-card.has-embed .live-badge { top: auto; bottom: .7rem; }
 .live-badge { transition: opacity .2s ease; }
 .project-embed.is-live:hover ~ .live-badge { opacity: 0; }
 .live-badge i { width: .42rem; height: .42rem; border-radius: 50%; background: var(--pink); box-shadow: 0 0 10px var(--pink); animation: pulse 1.8s ease-in-out infinite; }
@@ -253,7 +254,73 @@ h1 em, h2 em { color: transparent; font-style: normal; -webkit-text-stroke: 1px 
 .game-frame { display: block; width: 100%; height: 65vh; min-height: 420px; margin-top: 2.5rem; border: 1px solid var(--line); background: #000; box-shadow: 12px 12px 0 rgba(141, 107, 255, .08); }
 .game-frame-tall { height: min(82vh, 860px); min-height: 560px; }
 
+
+/* ---- Flagship spotlight: spans the featured grid ---- */
+.project-spotlight { position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); background: linear-gradient(135deg, rgba(141, 107, 255, .1), transparent 55%), var(--panel); }
+.project-spotlight::before { position: absolute; inset: 0 0 auto; z-index: 6; height: 2px; content: ""; background: linear-gradient(90deg, var(--green), var(--cyan), var(--pink), var(--green)); background-size: 200% 100%; animation: sheen 6s linear infinite; pointer-events: none; }
+@keyframes sheen { to { background-position: -200% 0; } }
+.project-spotlight .project-content { justify-content: center; padding: clamp(1.4rem, 3vw, 2.6rem); }
+.project-spotlight .project-kicker span:first-child { color: var(--green); }
+.project-spotlight h3 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
+.project-spotlight .project-content > p { flex: none; font-size: .82rem; }
+.spotlight-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 0 0 1.3rem; border: 1px solid var(--line); background: var(--line); }
+.spotlight-stats div { padding: .85rem .9rem; background: var(--ink); }
+.spotlight-stats dt { color: var(--green); font: 700 clamp(1.3rem, 2.2vw, 1.8rem)/1 var(--display); letter-spacing: -.04em; }
+.spotlight-stats dd { margin: .45rem 0 0; color: var(--muted); font-size: .6rem; line-height: 1.45; }
+.project-card .spotlight-family { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: .5rem 1.1rem; margin: 0 0 1.3rem; font-size: .72rem; }
+.spotlight-family > span { color: var(--muted); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; }
+.spotlight-family a { color: var(--cyan); text-decoration: none; border-bottom: 1px dashed rgba(87, 230, 255, .45); }
+.spotlight-family a:hover { color: var(--green); border-color: var(--green); }
+/* An odd card left over at the end of the featured grid spans it, laid out sideways. */
+.featured-grid > .project-card:not(.project-spotlight):last-child:nth-child(even) { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.featured-grid > .project-card:not(.project-spotlight):last-child:nth-child(even) .project-content { justify-content: center; }
+.featured-grid > .project-card:not(.project-spotlight):last-child:nth-child(even) .project-content > p { flex: none; }
+
+/* ---- Proof strip under the hero ---- */
+.proof-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; border-bottom: 1px solid var(--line); background: var(--line); }
+.proof-item { position: relative; display: flex; flex-direction: column; gap: .6rem; padding: clamp(1.5rem, 3vw, 2.3rem) clamp(1rem, 2vw, 1.6rem); overflow: hidden; background: var(--ink); text-decoration: none; transition: background .2s; }
+.proof-item:hover { background: var(--panel); }
+.proof-item::after { position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; content: ""; background: linear-gradient(90deg, var(--green), var(--cyan), var(--pink)); transform: scaleX(0); transform-origin: left; transition: transform .35s ease; }
+.proof-item:hover::after, .proof-item:focus-visible::after { transform: scaleX(1); }
+.proof-item strong { width: fit-content; background: linear-gradient(90deg, var(--green), var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; font: 700 clamp(2.3rem, 4.6vw, 3.7rem)/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.05em; }
+.proof-item:nth-child(even) strong { background-image: linear-gradient(90deg, var(--cyan), var(--pink)); }
+.proof-item > span { max-width: 24ch; color: var(--muted); font-size: .7rem; line-height: 1.5; }
+
+/* ---- Case study on project pages ---- */
+.project-section.case-study { grid-template-columns: 1fr; gap: clamp(1.5rem, 3vw, 2.5rem); }
+.case-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 0; padding: 0; border: 1px solid var(--line); background: var(--line); list-style: none; }
+.case-step { padding: clamp(1.2rem, 2.4vw, 1.8rem); background: var(--panel); }
+.case-step h3 { display: flex; align-items: baseline; gap: .6rem; margin: 0 0 .8rem; color: var(--text); font-size: 1.15rem; letter-spacing: -.02em; }
+.case-step h3 span { color: var(--pink); font: 600 .7rem var(--mono); letter-spacing: .1em; }
+.case-step:last-child { background: linear-gradient(160deg, rgba(105, 255, 180, .08), transparent 60%), var(--panel); }
+.case-step:last-child h3 { color: var(--green); }
+.case-step p { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.65; }
+
+/* ---- Motion: a typing terminal, scroll reveals and a hover glitch ---- */
+.type { display: inline-block; max-width: calc(var(--n) * 1ch + .1ch); overflow: hidden; vertical-align: bottom; white-space: nowrap; animation: type calc(var(--n) * 55ms) steps(var(--n), end) var(--d, 0s) both; }
+@keyframes type { from { max-width: 0; } }
+.term-line { animation: line-in .3s ease var(--d, 0s) both; }
+@keyframes line-in { from { opacity: 0; transform: translateY(4px); } }
+.now-building a { color: var(--cyan); text-decoration: none; }
+.now-building a:hover { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+.now-building span { display: block; color: var(--muted); font-size: .85em; }
+.project-card:hover h3 a, .project-card h3 a:focus-visible { animation: glitch .45s steps(1) both; }
+@keyframes glitch {
+  0% { text-shadow: 2px 0 var(--pink), -2px 0 var(--cyan); transform: translateX(1px); }
+  25% { text-shadow: -2px -1px var(--pink), 2px 1px var(--cyan); transform: translateX(-1px); }
+  50% { text-shadow: 1px 1px var(--pink), -1px -1px var(--cyan); transform: none; }
+  75% { text-shadow: -1px 0 var(--pink), 1px 0 var(--cyan); }
+  100% { text-shadow: none; }
+}
+.project-card h3 a { display: inline-block; }
+/* html.js-motion is set in the page head only when motion is welcome; assets/js/motion.js adds .is-in as each block scrolls into view. */
+.js-motion :is(.project-card, .section-heading, .proof-item, .case-step) { transition: opacity .7s ease var(--stagger, 0s), transform .7s cubic-bezier(.2, .7, .2, 1) var(--stagger, 0s), background .2s; }
+.js-motion :is(.project-card, .section-heading, .proof-item, .case-step):not(.is-in) { opacity: 0; transform: translateY(28px); }
+
 @media (max-width: 900px) {
+  .project-spotlight { grid-template-columns: 1fr; }
+  .proof-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .case-steps { grid-template-columns: 1fr; }
   .hero { grid-template-columns: 1fr; min-height: auto; }
   .hero h1 { font-size: clamp(3rem, 8.5vw, 5.6rem); }
   .terminal { max-width: 570px; transform: none; }
@@ -280,8 +347,11 @@ h1 em, h2 em { color: transparent; font-style: normal; -webkit-text-stroke: 1px 
   .game-frame-tall { min-height: 480px; height: 75vh; }
   .project-embed { display: none; }
   .highlight-list { grid-template-columns: 1fr; }
+  .spotlight-stats { grid-template-columns: 1fr; }
+  .featured-grid > .project-card:not(.project-spotlight):last-child:nth-child(even) { display: flex; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .type, .term-line, .project-spotlight::before { animation: none !important; }
 }

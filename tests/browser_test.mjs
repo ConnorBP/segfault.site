@@ -151,19 +151,34 @@ try {
   assert(embed.present && embed.src && embed.src.startsWith("https://"), "desktop thumbnail embed did not start loading");
   assert(embed.viewport === "960x540", `the code-view thumbnail should render at its own viewport: ${JSON.stringify(embed)}`);
   assert(embed.scale > 0 && Math.abs(embed.width - embed.card) <= 2, `thumbnail embed is not scaled to its card: ${JSON.stringify(embed)}`);
-  const centre = await evaluate(`(async () => {
-    const wrapper = document.querySelector('.project-embed');
+  const badge = await evaluate(`(() => {
+    const media = document.querySelector('.project-embed').parentElement.getBoundingClientRect();
+    const badge = document.querySelector('.project-embed').parentElement.querySelector('.live-badge').getBoundingClientRect();
+    return { top: badge.top - media.top, bottom: media.bottom - badge.bottom, right: media.right - badge.right, height: media.height };
+  })()`);
+  assert(badge.top > badge.height / 2 && badge.bottom < 30 && badge.right < 30, `the live badge on an embed card must sit bottom-right, clear of the demo's toolbar: ${JSON.stringify(badge)}`);
+  // A loaded card embed is playable: a click lands in the demo instead of opening the project page.
+  const clickTarget = await evaluate(`(async () => {
+    const wrapper = document.querySelector('.project-spotlight .project-embed');
     wrapper.scrollIntoView({ block: "center", behavior: "instant" });
     for (let i = 0; i < 100 && !wrapper.classList.contains('is-live'); i++) await new Promise(r => setTimeout(r, 100));
+    wrapper.scrollIntoView({ block: "center", behavior: "instant" });
+    await new Promise(r => setTimeout(r, 1000));
     const r = wrapper.getBoundingClientRect();
-    return [r.x + r.width / 2, r.y + r.height / 2, wrapper.classList.contains('is-live')];
+    return [r.x + r.width / 2, r.y + r.height / 2, location.href];
   })()`);
-  assert(centre[2], "the desktop thumbnail embed never became live");
-  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: centre[0], y: centre[1] });
-  await new Promise(resolvePromise => setTimeout(resolvePromise, 400));
-  const badgeOpacity = await evaluate(`Number(getComputedStyle(document.querySelector('.project-embed').parentElement.querySelector('.live-badge')).opacity)`);
-  assert(badgeOpacity < 0.1, `the live badge must step aside over a live embed so it does not hide the demo's controls (opacity ${badgeOpacity})`);
-  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 2, y: 2 });
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", x: clickTarget[0], y: clickTarget[1], button: "left", clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: clickTarget[0], y: clickTarget[1], button: "left", clickCount: 1 });
+  await new Promise(resolvePromise => setTimeout(resolvePromise, 600));
+  const clicked = await evaluate(`[document.activeElement && document.activeElement.tagName, location.href]`);
+  assert(clicked[0] === "IFRAME" && clicked[1] === clickTarget[2], `a click on the live spotlight embed must reach the demo: ${JSON.stringify(clicked)}`);
+  // Scroll reveals must never leave content invisible: walk the page, then every block is shown.
+  const hidden = await evaluate(`(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += Math.round(innerHeight * 0.6)) { scrollTo({ top: y, behavior: "instant" }); await new Promise(r => setTimeout(r, 120)); }
+    await new Promise(r => setTimeout(r, 1200));
+    return [...document.querySelectorAll('.project-card, .proof-item, .section-heading')].filter(el => Number(getComputedStyle(el).opacity) < 0.99).map(el => el.className);
+  })()`);
+  assert(hidden.length === 0, `blocks left hidden after scrolling: ${hidden.join(", ")}`);
   await screenshot("desktop-full.png");
 
   await navigate("/", 390, 844);
@@ -197,6 +212,12 @@ try {
   const ember = await evaluate(`(() => ({ h1: document.querySelector('h1')?.textContent.trim(), iframe: document.querySelector('iframe.game-frame')?.getAttribute('src'), highlights: document.querySelectorAll('.highlight-list > div').length, width: document.documentElement.scrollWidth }))()`);
   assert(ember.h1 === "Ember" && (ember.iframe || "").includes("ember.segfault.site"), "Ember project page did not render its live demo");
   assert(ember.highlights === 4 && ember.width <= 1280, "Ember highlights or layout failed");
+  const steps = await evaluate(`(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += Math.round(innerHeight * 0.6)) { scrollTo({ top: y, behavior: "instant" }); await new Promise(r => setTimeout(r, 120)); }
+    await new Promise(r => setTimeout(r, 1200));
+    return [...document.querySelectorAll('.case-step')].map(el => Number(getComputedStyle(el).opacity));
+  })()`);
+  assert(steps.length === 3 && steps.every(opacity => opacity > 0.99), `case-study steps must be visible after scrolling: ${JSON.stringify(steps)}`);
   await screenshot("ember-full.png");
 
   for (const [slug, title] of [["homefire", "HOMEFIRE"], ["last-ember", "Last Ember"]]) {
@@ -209,7 +230,7 @@ try {
 
   const localFailures = failures.filter(failure => failure.includes(siteUrl) || failure.startsWith("exception:") || failure.startsWith("console:"));
   assert(localFailures.length === 0, `browser failures:\n${localFailures.join("\n")}`);
-  console.log("Browser validation passed: desktop, mobile, embeds, ghost, Ember, HOMEFIRE and Last Ember pages, images, grids, overflow, console/network.");
+  console.log("Browser validation passed: desktop, mobile, embeds, embed clicks, scroll reveals, ghost, Ember, HOMEFIRE and Last Ember pages, images, grids, overflow, console/network.");
 } finally {
   try { socket?.close(); } catch {}
   browser.kill();
