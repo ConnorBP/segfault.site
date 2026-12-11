@@ -23,6 +23,7 @@ EXPECTED_REPOS = {
     "go-webapi-utils", "benchme", "pokemon-git-tracker", "segfault-ranks",
     "segfault_database", "Bob-OS", "biobox", "NerdSimulator", "rocket-web-service",
     "Rusted-Teensy-Base", "SuperMarbleBattle", "crossy_cars", "ember-lang", "swarm-pi",
+    "segfault_license_auth",
 }
 
 
@@ -176,8 +177,8 @@ class BuildOutputTests(unittest.TestCase):
         index = self.docs[index_path]
         card_images = [a for a in index.links if "project-image" in (a.get("class") or "").split()]
         project_pages = sorted(SITE.glob("projects/*.html")) + [SITE / "car.html", SITE / "ghost.html"]
-        self.assertEqual(len(project_pages), 26)
-        self.assertEqual(len(card_images), 26)
+        self.assertEqual(len(project_pages), 27)
+        self.assertEqual(len(card_images), 27)
         self.assertTrue(all((a.get("href") or "").startswith(("/projects/", "/car", "/ghost")) for a in card_images))
         for path in project_pages:
             doc = self.docs[path]
@@ -214,9 +215,9 @@ class BuildOutputTests(unittest.TestCase):
         cards = [attrs for tag, attrs in doc.tags if tag == "article" and "project-card" in (attrs.get("class") or "").split()]
         artwork_urls = [img.get("src") for img in doc.images if "/projects/" in (img.get("src") or "")]
         repo_names = set(re.findall(r'https://github\.com/ConnorBP/([^"/#?]+)', source))
-        self.assertEqual(len(cards), 26)
-        self.assertEqual(len(artwork_urls), 26)
-        self.assertEqual(len(set(artwork_urls)), 26)
+        self.assertEqual(len(cards), 27)
+        self.assertEqual(len(artwork_urls), 27)
+        self.assertEqual(len(set(artwork_urls)), 27)
         self.assertEqual(repo_names, EXPECTED_REPOS)
         featured_end = source.index('<section class="section archive"')
         featured_source = source[:featured_end]
@@ -372,10 +373,10 @@ class BuildOutputTests(unittest.TestCase):
 
     def test_regression_svg_catalog_is_safe_and_complete(self) -> None:
         svgs = sorted(PROJECT_ART.glob("*.svg"))
-        self.assertEqual(len(svgs), 26)
+        self.assertEqual(len(svgs), 27)
         rendered = [img for img in self.docs[SITE / "index.html"].images if "/projects/" in (img.get("src") or "")]
-        self.assertEqual(len(rendered), 26)
-        self.assertEqual(len({img.get("src") for img in rendered}), 26)
+        self.assertEqual(len(rendered), 27)
+        self.assertEqual(len({img.get("src") for img in rendered}), 27)
         for image in rendered:
             self.assertTrue(local_target(SITE / "index.html", image.get("src") or "")[0].is_file())
         for path in svgs:

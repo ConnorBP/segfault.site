@@ -140,7 +140,7 @@ try {
   }))()`);
   assert(desktop.title.includes("Software Engineer"), `wrong desktop page: ${desktop.title}`);
   assert(desktop.width <= 1440, `desktop horizontal overflow: ${desktop.width}px`);
-  assert(desktop.featured === 8 && desktop.archived === 18, "desktop project counts are wrong");
+  assert(desktop.featured === 9 && desktop.archived === 18, "desktop project counts are wrong");
   assert(desktop.featuredColumns === 2 && desktop.archiveColumns === 3, "desktop grid columns are wrong");
   assert(desktop.brokenImages.length === 0, `broken desktop images: ${desktop.brokenImages.join(", ")}`);
   const embed = await evaluate(`(() => {
