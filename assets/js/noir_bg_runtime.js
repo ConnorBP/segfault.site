@@ -168,7 +168,13 @@
       return mountFallback2D(canvas, moods, opts);
     }
 
-    var prog = linkProgram(gl, VS_SRC, shaderData.glsl, 'NoirSinglePass');
+    var prog = null;
+    try {
+      prog = linkProgram(gl, VS_SRC, shaderData.glsl, 'NoirSinglePass');
+    } catch (err) {
+      if (typeof console !== 'undefined' && console.error) console.error(err);
+      return mountFallback2D(canvas, moods, opts);
+    }
     gl.useProgram(prog);
 
     var quadVao = gl.createVertexArray();

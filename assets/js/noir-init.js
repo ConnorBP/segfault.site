@@ -32,13 +32,14 @@
       idleAfter: 2.0,
       interactive: true,
       scrollParallax: 0.22,
-      scrim: 0.32,
-      vignette: 0.44,
+      scrim: 0.22,
+      vignette: 0.40,
       bloom: 0.28,
       grain: 0,
       onMoodChange: mood => applyThemeAttr(mood),
     });
-  } catch {
+  } catch (err) {
+    if (window.console && console.error) console.error("[EmberNoirBG]", err);
     return;
   }
 
