@@ -1,0 +1,466 @@
+#!/usr/bin/env python3
+"""Sync LinkedIn profile data into _data/linkedin.yml for deterministic Jekyll builds.
+
+Supports two official, zero-scraping workflows using Python's standard library:
+
+1. OAuth 2.0 / OpenID Connect flow (default):
+     LINKEDIN_CLIENT_ID=... LINKEDIN_CLIENT_SECRET=... python3 bin/sync_linkedin
+   Uses a loopback callback on http://127.0.0.1:<port>/callback with CSRF state
+   verification and fetches https://api.linkedin.com/v2/userinfo (scopes:
+   `openid profile email`). Note: LinkedIn reserves work experience and
+   education API scopes for vetted Partner/Enterprise apps; pass
+   --include-positions only if your app has been approved for them.
+
+2. Official LinkedIn Data Export importer (gets full Experience & Education):
+     python3 bin/sync_linkedin --from-export ~/Downloads/Basic_LinkedInDataExport.zip
+   Reads Profile.csv, Positions.csv, and Education.csv straight from the ZIP (or
+   unzipped directory) in memory without extracting files to disk.
+
+Secrets and access tokens are never written to disk or committed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime
+import hmac
+import html
+import http.server
+import io
+import json
+import os
+import secrets
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+import webbrowser
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT_FILE = ROOT / "_data" / "linkedin.yml"
+
+AUTH_URL = "https://www.linkedin.com/oauth/v2/authorization"
+TOKEN_URL = "https://www.linkedin.com/oauth/v2/accessToken"
+USERINFO_URL = "https://api.linkedin.com/v2/userinfo"
+PARTNER_ME_URL = (
+    "https://api.linkedin.com/v2/me"
+    "?projection=(id,localizedHeadline,positions,educations)"
+)
+DEFAULT_SCOPES = "openid profile email"
+PARTNER_SCOPES = "openid profile email r_basicprofile"
+USER_AGENT = "segfault.site linkedin sync"
+MAX_BYTES = 4 * 1024 * 1024
+
+
+def http_request(
+    url: str,
+    *,
+    method: str = "GET",
+    data: bytes | None = None,
+    headers: dict[str, str] | None = None,
+) -> dict[str, object]:
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "https":
+        raise ValueError(f"refusing non-HTTPS URL: {url}")
+    req_headers = {"User-Agent": USER_AGENT}
+    if headers:
+        req_headers.update(headers)
+    request = urllib.request.Request(url, data=data, headers=req_headers, method=method)
+    with urllib.request.urlopen(request, timeout=30) as response:
+        body = response.read(MAX_BYTES + 1)
+        if len(body) > MAX_BYTES:
+            raise ValueError(f"response too large from {url}")
+        return json.loads(body.decode("utf-8"))
+
+
+def run_oauth_flow(client_id: str, client_secret: str, port: int, scopes: str, no_browser: bool) -> str:
+    redirect_uri = f"http://127.0.0.1:{port}/callback"
+    expected_state = secrets.token_urlsafe(24)
+    result: dict[str, str | None] = {"code": None, "error": None}
+
+    class CallbackHandler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:  # noqa: N802
+            parsed = urllib.parse.urlsplit(self.path)
+            if parsed.path != "/callback":
+                self.send_response(404)
+                self.end_headers()
+                return
+            params = urllib.parse.parse_qs(parsed.query)
+            got_state = (params.get("state") or [""])[0]
+            if not hmac.compare_digest(got_state, expected_state):
+                result["error"] = "CSRF state mismatch — aborting."
+                self._respond(400, "Authorization rejected", "State mismatch. You can close this tab.")
+                return
+            if "error" in params:
+                err = (params.get("error_description") or params["error"])[0]
+                result["error"] = err
+                self._respond(400, "Authorization failed", html.escape(err))
+                return
+            code = (params.get("code") or [""])[0]
+            if not code:
+                result["error"] = "Missing authorization code."
+                self._respond(400, "Missing code", "LinkedIn did not return an authorization code.")
+                return
+            result["code"] = code
+            self._respond(200, "LinkedIn connected", "Authorization complete. You can close this tab and return to your terminal.")
+
+        def _respond(self, status: int, heading: str, message: str) -> None:
+            body = (
+                "<!doctype html><html lang='en'><meta charset='utf-8'>"
+                f"<title>{html.escape(heading)}</title>"
+                "<body style='font-family:system-ui,sans-serif;background:#070614;color:#fff6ea;padding:3rem'>"
+                f"<h1>{html.escape(heading)}</h1><p>{message}</p></body></html>"
+            ).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+            return
+
+    server = http.server.HTTPServer(("127.0.0.1", port), CallbackHandler)
+    query = urllib.parse.urlencode(
+        {
+            "response_type": "code",
+            "client_id": client_id,
+            "redirect_uri": redirect_uri,
+            "state": expected_state,
+            "scope": scopes,
+        }
+    )
+    auth_url = f"{AUTH_URL}?{query}"
+    print("Opening LinkedIn OAuth authorization page...")
+    print(f"Redirect URI (must match your LinkedIn app config): {redirect_uri}")
+    if no_browser:
+        print(f"Visit this URL in your browser:\n{auth_url}")
+    else:
+        print(f"If your browser does not open, visit:\n{auth_url}")
+        webbrowser.open(auth_url)
+
+    try:
+        while result["code"] is None and result["error"] is None:
+            server.handle_request()
+    finally:
+        server.server_close()
+
+    if result["error"] or not result["code"]:
+        raise RuntimeError(result["error"] or "OAuth flow aborted.")
+
+    token_body = urllib.parse.urlencode(
+        {
+            "grant_type": "authorization_code",
+            "code": result["code"],
+            "redirect_uri": redirect_uri,
+            "client_id": client_id,
+            "client_secret": client_secret,
+        }
+    ).encode("utf-8")
+    token_data = http_request(
+        TOKEN_URL,
+        method="POST",
+        data=token_body,
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    access_token = str(token_data.get("access_token") or "")
+    if not access_token:
+        raise RuntimeError("Token endpoint did not return an access_token.")
+    return access_token
+
+
+def fetch_oauth_data(access_token: str, include_positions: bool) -> dict[str, object]:
+    headers = {"Authorization": f"Bearer {access_token}"}
+    userinfo = http_request(USERINFO_URL, headers=headers)
+    profile: dict[str, object] = {}
+    for key in ("name", "given_name", "family_name", "email", "picture"):
+        if userinfo.get(key):
+            profile[key] = str(userinfo[key])
+    locale = userinfo.get("locale")
+    if isinstance(locale, dict) and locale.get("country"):
+        profile["country"] = str(locale["country"])
+
+    data: dict[str, object] = {
+        "source": "oauth_oidc",
+        "profile": profile,
+        "experience": [],
+        "education": [],
+    }
+
+    if include_positions:
+        try:
+            me = http_request(PARTNER_ME_URL, headers=headers)
+            if me.get("localizedHeadline"):
+                profile["headline"] = str(me["localizedHeadline"])
+            raw_positions = (me.get("positions") or {}).get("elements") if isinstance(me.get("positions"), dict) else None
+            if isinstance(raw_positions, list):
+                data["experience"] = [
+                    {
+                        "title": str(p.get("title") or ""),
+                        "company": str(p.get("companyName") or ""),
+                        "location": str(p.get("locationName") or ""),
+                        "started": _fmt_api_date(p.get("startDate")),
+                        "finished": _fmt_api_date(p.get("endDate")) or "Present",
+                        "description": str(p.get("description") or "").strip(),
+                    }
+                    for p in raw_positions
+                    if isinstance(p, dict)
+                ]
+            raw_edu = (me.get("educations") or {}).get("elements") if isinstance(me.get("educations"), dict) else None
+            if isinstance(raw_edu, list):
+                data["education"] = [
+                    {
+                        "school": str(e.get("schoolName") or ""),
+                        "degree": str(e.get("degreeName") or ""),
+                        "field": str(e.get("fieldOfStudy") or ""),
+                        "started": _fmt_api_date(e.get("startDate")),
+                        "finished": _fmt_api_date(e.get("endDate")),
+                        "notes": str(e.get("notes") or "").strip(),
+                    }
+                    for e in raw_edu
+                    if isinstance(e, dict)
+                ]
+            data["source"] = "oauth_partner"
+        except urllib.error.HTTPError as exc:
+            print(
+                f"note: LinkedIn returned HTTP {exc.code} for positions/educations — "
+                "self-serve OIDC apps only receive basic identity (name/email/picture). "
+                "Use `python3 bin/sync_linkedin --from-export <export.zip>` to bake "
+                "full Experience and Education from your official LinkedIn data export.",
+                file=sys.stderr,
+            )
+    else:
+        print(
+            "note: OAuth OIDC synced basic identity only (name/email/picture). "
+            "For Experience & Education, export your data in LinkedIn Settings -> Data privacy -> "
+            "Get a copy of your data, then run: python3 bin/sync_linkedin --from-export <export.zip>",
+            file=sys.stderr,
+        )
+    return data
+
+
+def _fmt_api_date(value: object) -> str:
+    if not isinstance(value, dict):
+        return ""
+    year = value.get("year")
+    month = value.get("month")
+    if not year:
+        return ""
+    if month:
+        return f"{year}-{int(month):02d}"
+    return str(year)
+
+
+def _read_csv_from_export(export_path: Path, filename: str) -> list[dict[str, str]]:
+    if export_path.is_file() and export_path.suffix.lower() == ".zip":
+        with zipfile.ZipFile(export_path, "r") as zf:
+            target = next(
+                (name for name in zf.namelist() if Path(name).name.lower() == filename.lower()),
+                None,
+            )
+            if not target:
+                return []
+            with zf.open(target, "r") as fh:
+                text = io.TextIOWrapper(fh, encoding="utf-8-sig", errors="replace").read()
+                return list(csv.DictReader(io.StringIO(text)))
+    if export_path.is_dir():
+        for candidate in export_path.rglob("*.csv"):
+            if candidate.name.lower() == filename.lower():
+                text = candidate.read_text(encoding="utf-8-sig", errors="replace")
+                return list(csv.DictReader(io.StringIO(text)))
+    return []
+
+
+def load_export_data(export_path: Path) -> dict[str, object]:
+    if not export_path.exists():
+        raise FileNotFoundError(f"Export path not found: {export_path}")
+    profile_rows = _read_csv_from_export(export_path, "Profile.csv")
+    position_rows = _read_csv_from_export(export_path, "Positions.csv")
+    edu_rows = _read_csv_from_export(export_path, "Education.csv")
+
+    if not profile_rows and not position_rows and not edu_rows:
+        raise ValueError(
+            f"No Profile.csv, Positions.csv, or Education.csv found in {export_path}"
+        )
+
+    profile: dict[str, object] = {}
+    if profile_rows:
+        row = profile_rows[0]
+        first = (row.get("First Name") or "").strip()
+        last = (row.get("Last Name") or "").strip()
+        full = f"{first} {last}".strip()
+        if full:
+            profile["name"] = full
+        if (row.get("Headline") or "").strip():
+            profile["headline"] = row["Headline"].strip()
+        if (row.get("Summary") or "").strip():
+            profile["summary"] = row["Summary"].strip()
+        if (row.get("Geo Location") or "").strip():
+            profile["location"] = row["Geo Location"].strip()
+
+    experience = []
+    for row in position_rows:
+        title = (row.get("Title") or "").strip()
+        company = (row.get("Company Name") or "").strip()
+        if not title and not company:
+            continue
+        experience.append(
+            {
+                "title": title,
+                "company": company,
+                "location": (row.get("Location") or "").strip(),
+                "started": (row.get("Started On") or "").strip(),
+                "finished": (row.get("Finished On") or "").strip() or "Present",
+                "description": (row.get("Description") or "").strip(),
+            }
+        )
+
+    education = []
+    for row in edu_rows:
+        school = (row.get("School Name") or "").strip()
+        if not school:
+            continue
+        education.append(
+            {
+                "school": school,
+                "degree": (row.get("Degree Name") or "").strip(),
+                "field": (row.get("Notes") or "").strip(),
+                "started": (row.get("Start Date") or "").strip(),
+                "finished": (row.get("End Date") or "").strip(),
+                "notes": (row.get("Activities") or "").strip(),
+            }
+        )
+
+    return {
+        "source": "linkedin_export",
+        "profile": profile,
+        "experience": experience,
+        "education": education,
+    }
+
+
+def write_yaml(data: dict[str, object]) -> None:
+    synced_at = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    lines = [
+        "# Generated by bin/sync_linkedin (never stores OAuth tokens or secrets).",
+        "# Committed so GitHub Pages builds stay deterministic with zero network calls.",
+        f"synced_at: {json.dumps(synced_at)}",
+        f"source: {json.dumps(str(data.get('source') or 'unconfigured'))}",
+    ]
+
+    profile = data.get("profile") if isinstance(data.get("profile"), dict) else {}
+    if not profile:
+        lines.append("profile: {}")
+    else:
+        lines.append("profile:")
+        for key, value in profile.items():
+            lines.append(f"  {key}: {json.dumps(str(value), ensure_ascii=False)}")
+
+    for section in ("experience", "education"):
+        items = data.get(section) if isinstance(data.get(section), list) else []
+        if not items:
+            lines.append(f"{section}: []")
+        else:
+            lines.append(f"{section}:")
+            for item in items:
+                first = True
+                for key, value in item.items():
+                    prefix = "  - " if first else "    "
+                    lines.append(f"{prefix}{key}: {json.dumps(str(value), ensure_ascii=False)}")
+                    first = False
+
+    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = OUTPUT_FILE.with_suffix(".tmp")
+    tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    tmp.replace(OUTPUT_FILE)
+
+
+def load_existing_profile() -> dict[str, object]:
+    """Best-effort load of existing profile fields so --from-export keeps OAuth fields."""
+    if not OUTPUT_FILE.exists():
+        return {}
+    profile: dict[str, object] = {}
+    in_profile = False
+    for line in OUTPUT_FILE.read_text(encoding="utf-8").splitlines():
+        if line.startswith("profile:"):
+            in_profile = not line.endswith("{}")
+            continue
+        if in_profile:
+            if line.startswith("  ") and ":" in line:
+                k, v = line.strip().split(":", 1)
+                try:
+                    profile[k.strip()] = json.loads(v.strip())
+                except json.JSONDecodeError:
+                    profile[k.strip()] = v.strip().strip("\"'")
+            else:
+                in_profile = False
+    return profile
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument(
+        "--from-export",
+        type=Path,
+        help="Path to official LinkedIn data export ZIP or unzipped folder (contains Profile.csv, Positions.csv, Education.csv).",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=8765,
+        help="Loopback port for OAuth redirect URI http://127.0.0.1:<port>/callback (default: 8765).",
+    )
+    parser.add_argument(
+        "--include-positions",
+        action="store_true",
+        help="Attempt /v2/me positions & educations fetch (requires LinkedIn Partner/Enterprise scope approval).",
+    )
+    parser.add_argument(
+        "--no-browser",
+        action="store_true",
+        help="Print the OAuth URL instead of automatically opening a browser tab.",
+    )
+    args = parser.parse_args()
+
+    try:
+        if args.from_export:
+            data = load_export_data(args.from_export.expanduser())
+            merged = load_existing_profile()
+            merged.update(data.get("profile") or {})
+            data["profile"] = merged
+            write_yaml(data)
+            print(
+                f"wrote {OUTPUT_FILE.relative_to(ROOT)} from export "
+                f"({len(data['experience'])} experience, {len(data['education'])} education)."
+            )
+            return 0
+
+        client_id = os.environ.get("LINKEDIN_CLIENT_ID", "").strip()
+        client_secret = os.environ.get("LINKEDIN_CLIENT_SECRET", "").strip()
+        if not client_id or not client_secret:
+            print(
+                "error: set LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET in your environment "
+                "(or pass --from-export <export.zip> for full Experience & Education).",
+                file=sys.stderr,
+            )
+            return 2
+
+        scopes = PARTNER_SCOPES if args.include_positions else DEFAULT_SCOPES
+        token = run_oauth_flow(client_id, client_secret, args.port, scopes, args.no_browser)
+        data = fetch_oauth_data(token, args.include_positions)
+        write_yaml(data)
+        print(
+            f"wrote {OUTPUT_FILE.relative_to(ROOT)} via LinkedIn OAuth "
+            f"({len(data['experience'])} experience, {len(data['education'])} education)."
+        )
+        return 0
+    except Exception as exc:  # noqa: BLE001
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

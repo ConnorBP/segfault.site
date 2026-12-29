@@ -33,6 +33,20 @@ Take a look at some of my favourite publicly listed projects :)
 
 Project descriptions, repository stats/file previews, creation and last-commit years (`created_year`, `last_commit_year`, `last_commit_date`), and suitable README images are committed for deterministic GitHub Pages builds. Refresh them explicitly with `python bin/refresh_projects` (set `GITHUB_TOKEN` to avoid anonymous API limits). Use `--no-screenshots` to skip website screenshot fallbacks. Normal Jekyll builds never perform network requests. On the client, `assets/js/github-stats.js` makes one cached GitHub API request (per 6 hours) to keep repo years and star counts fresh dynamically.
 
+### Sync LinkedIn data for `/resume`
+
+`bin/sync_linkedin` bakes profile data into `_data/linkedin.yml` (never storing OAuth tokens or secrets) so `/resume` renders deterministically on GitHub Pages with zero network calls:
+
+1. **OAuth 2.0 / OpenID Connect flow** (create an app at [LinkedIn Developers](https://www.linkedin.com/developers/), enable *Sign In with LinkedIn using OpenID Connect*, and add `http://127.0.0.1:8765/callback` as an Authorized Redirect URL):
+   ```bash
+   LINKEDIN_CLIENT_ID=... LINKEDIN_CLIENT_SECRET=... python3 bin/sync_linkedin
+   ```
+   *(Note: LinkedIn's self-serve OIDC scopes `openid profile email` only expose basic identity — name, email, picture. Pass `--include-positions` only if your app has been approved for restricted Partner/Enterprise scopes.)*
+2. **Official LinkedIn Data Export importer** (includes full Experience & Education): download your archive from LinkedIn **Settings → Data privacy → Get a copy of your data**, then run:
+   ```bash
+   python3 bin/sync_linkedin --from-export ~/Downloads/Basic_LinkedInDataExport.zip
+   ```
+
 ### Neo-Noir Sunset shader background
 
 The site runs the Neo-Noir Sunset WebGL2 background from `ember-lang`'s `feat/portfolio-neo-noir-sunset` branch (`assets/js/neo_noir_shader.generated.js` and `assets/js/noir_bg_runtime.js`, initialized by `assets/js/noir-init.js`). The fragment shader is compiled verbatim from `neo_noir_sunset.ember` by Ember's own GLSL `@shader` backend and includes 4 cross-fading moods (`dusk`, `rain`, `rose`, `dawn`), pointer parallax, water wake ripples, shooting stars, auto-pause when hidden, `prefers-reduced-motion` support, and a Canvas 2D fallback.
