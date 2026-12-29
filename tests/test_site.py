@@ -177,8 +177,8 @@ class BuildOutputTests(unittest.TestCase):
         index = self.docs[index_path]
         card_images = [a for a in index.links if "project-image" in (a.get("class") or "").split()]
         project_pages = sorted(SITE.glob("projects/*.html")) + [SITE / "car.html", SITE / "ghost.html"]
-        self.assertEqual(len(project_pages), 27)
-        self.assertEqual(len(card_images), 27)
+        self.assertEqual(len(project_pages), 26)
+        self.assertEqual(len(card_images), 26)
         self.assertTrue(all((a.get("href") or "").startswith(("/projects/", "/car", "/ghost")) for a in card_images))
         for path in project_pages:
             doc = self.docs[path]
@@ -196,8 +196,7 @@ class BuildOutputTests(unittest.TestCase):
             ("car.html", "Crossy Cars", "car.segfault.site"),
             ("ghost.html", "WASM Battle Arena", "ghost.segfault.site"),
             ("projects/ember-lang.html", "Ember", "ember.segfault.site"),
-            ("projects/homefire.html", "HOMEFIRE", "ember.segfault.site"),
-            ("projects/last-ember.html", "Last Ember", "ember.segfault.site"),
+            ("projects/ember-pocket.html", "Ember Pocket", "ember.segfault.site"),
         ):
             path = SITE / page
             doc = self.docs[path]
@@ -215,9 +214,9 @@ class BuildOutputTests(unittest.TestCase):
         cards = [attrs for tag, attrs in doc.tags if tag == "article" and "project-card" in (attrs.get("class") or "").split()]
         artwork_urls = [img.get("src") for img in doc.images if "/projects/" in (img.get("src") or "")]
         repo_names = set(re.findall(r'https://github\.com/ConnorBP/([^"/#?]+)', source))
-        self.assertEqual(len(cards), 27)
-        self.assertEqual(len(artwork_urls), 27)
-        self.assertEqual(len(set(artwork_urls)), 27)
+        self.assertEqual(len(cards), 26)
+        self.assertEqual(len(artwork_urls), 26)
+        self.assertEqual(len(set(artwork_urls)), 26)
         self.assertEqual(repo_names, EXPECTED_REPOS)
         featured_end = source.index('<section class="section archive"')
         featured_source = source[:featured_end]
@@ -255,7 +254,7 @@ class BuildOutputTests(unittest.TestCase):
         scripts = [attrs.get("src") for tag, attrs in doc.tags if tag == "script"]
         self.assertIn("/assets/js/embeds.js", scripts)
         self.assertTrue((SITE / "assets/js/embeds.js").is_file())
-        for slug in ("ember-lang", "homefire", "last-ember"):
+        for slug in ("ember-lang", "ember-pocket"):
             poster = [img for img in doc.images if (img.get("src") or "").endswith(f"/{slug}/embed-preview.png")]
             self.assertEqual(len(poster), 1, f"embed card {slug} keeps a poster image under the live view")
 
@@ -276,7 +275,7 @@ class BuildOutputTests(unittest.TestCase):
         self.assertIn("https://www.linkedin.com/in/connor-postma/", [a.get("href") for a in index.links])
 
     def test_regression_live_demo_sits_above_overview(self) -> None:
-        for page in ("car.html", "ghost.html", "projects/ember-lang.html", "projects/homefire.html", "projects/last-ember.html"):
+        for page in ("car.html", "ghost.html", "projects/ember-lang.html", "projects/ember-pocket.html"):
             source = (SITE / page).read_text(encoding="utf-8")
             self.assertLess(source.index('id="demo-title"'), source.index('id="overview-title"'), f"demo must come before the overview in {page}")
 
@@ -291,7 +290,7 @@ class BuildOutputTests(unittest.TestCase):
         self.assertIn("clipboard-write", doc.iframes[0].get("allow") or "")
 
     def test_regression_ember_carts_embed_their_own_cart(self) -> None:
-        for page, cart in (("projects/ember-lang.html", "hello"), ("projects/homefire.html", "homefire"), ("projects/last-ember.html", "last_ember")):
+        for page, cart in (("projects/ember-lang.html", "hello"), ("projects/ember-pocket.html", "homefire")):
             doc = self.docs[SITE / page]
             query = urllib.parse.parse_qs(urllib.parse.urlsplit(html.unescape(doc.iframes[0].get("src") or "")).query)
             # Project pages frame embed mode with the full console, the editor and sound on; card thumbnails ask for muted=1 instead.
@@ -304,12 +303,13 @@ class BuildOutputTests(unittest.TestCase):
         ember = self.docs[SITE / "projects/ember-lang.html"]
         fullscreen = [a for a in ember.links if "fullscreen-link" in (a.get("class") or "").split()]
         self.assertEqual(fullscreen[0].get("href"), "https://ember.segfault.site", "Ember's full-screen link opens the whole Ember Pocket app")
-        for page, cart in (("projects/homefire.html", "homefire"), ("projects/last-ember.html", "last_ember")):
-            links = self.docs[SITE / page].links
-            fullscreen = [a.get("href") for a in links if "fullscreen-link" in (a.get("class") or "").split()]
-            self.assertEqual(fullscreen, [f"https://ember.segfault.site/?cart={cart}"], f"full screen opens the cart in the full app: {page}")
-            parent = [a for a in self.docs[SITE / page].links if "parent-link" in (a.get("class") or "").split()]
-            self.assertEqual([a.get("href") for a in parent], ["/projects/ember-lang"], page)
+        pocket_doc = self.docs[SITE / "projects/ember-pocket.html"]
+        fullscreen = [a.get("href") for a in pocket_doc.links if "fullscreen-link" in (a.get("class") or "").split()]
+        self.assertEqual(fullscreen, ["https://ember.segfault.site/?cart=homefire"])
+        parent = [a for a in pocket_doc.links if "parent-link" in (a.get("class") or "").split()]
+        self.assertEqual([a.get("href") for a in parent], ["/projects/ember-lang"])
+        pocket_html = (SITE / "projects/ember-pocket.html").read_text(encoding="utf-8")
+        self.assertEqual(pocket_html.count("data-cart-id="), 29, "Ember Pocket page lists all 29 carts (27 games + 2 built-in tools)")
         terminal = (SITE / "index.html").read_text(encoding="utf-8").split('terminal-links')[1].split("</p>")[0]
         self.assertNotIn("embed=1", terminal, "the terminal lists sites, not cart embeds")
 
@@ -320,7 +320,7 @@ class BuildOutputTests(unittest.TestCase):
         self.assertEqual(len(spotlights), 1, "exactly one flagship spotlight")
         featured = index[index.index('featured-grid'):index.index('<section class="section archive"')]
         self.assertLess(featured.index("project-spotlight"), featured.index('class="project-card featured'), "the spotlight leads the featured grid")
-        self.assertIn('href="/projects/homefire"', featured.split("spotlight-family")[1].split("</p>")[0], "the spotlight links the games built with Ember")
+        self.assertIn('href="/projects/ember-pocket"', featured.split("spotlight-family")[1].split("</p>")[0], "the spotlight links Ember Pocket")
         self.assertIn('class="spotlight-stats"', featured)
         proof = index[index.index('class="proof-strip"'):index.index('id="projects"')]
         self.assertEqual(proof.count('class="proof-item"'), 4)
@@ -378,10 +378,10 @@ class BuildOutputTests(unittest.TestCase):
 
     def test_regression_svg_catalog_is_safe_and_complete(self) -> None:
         svgs = sorted(PROJECT_ART.glob("*.svg"))
-        self.assertEqual(len(svgs), 27)
+        self.assertEqual(len(svgs), 26)
         rendered = [img for img in self.docs[SITE / "index.html"].images if "/projects/" in (img.get("src") or "")]
-        self.assertEqual(len(rendered), 27)
-        self.assertEqual(len({img.get("src") for img in rendered}), 27)
+        self.assertEqual(len(rendered), 26)
+        self.assertEqual(len({img.get("src") for img in rendered}), 26)
         for image in rendered:
             self.assertTrue(local_target(SITE / "index.html", image.get("src") or "")[0].is_file())
         for path in svgs:
@@ -395,7 +395,7 @@ class BuildOutputTests(unittest.TestCase):
 
     def test_regression_responsive_and_accessible_css(self) -> None:
         css = (SITE / "assets/css/style.css").read_text(encoding="utf-8")
-        for token in ("@media (max-width: 900px)", "@media (max-width: 620px)", "prefers-reduced-motion", ":focus-visible", ".featured-grid", ".archive-grid", ".meme-signoff img", ".project-embed"):
+        for token in ("@media (max-width: 900px)", "@media (max-width: 620px)", "prefers-reduced-motion", ":focus-visible", ".featured-grid", ".archive-grid", ".meme-signoff img", ".project-embed", "#noir-bg", ".shader-dock", ".project-years"):
             self.assertIn(token, css)
         self.assertRegex(css, r"(?s)@media \(max-width: 620px\).*?\.featured-grid,\s*\.archive-grid\s*\{\s*grid-template-columns:\s*1fr", "mobile grids must collapse to one column")
         self.assertRegex(css, r"\.meme-signoff img\s*\{[^}]*width:\s*56px;[^}]*height:\s*72px", "meme image must remain compact")

@@ -2,6 +2,10 @@
 {% assign project = site.data.projects | where: 'slug', project_slug | first %}
 {% assign details = site.data.project_details[project_slug] %}
 {% assign notes = site.data.project_notes[project_slug] %}
+{% assign repo_name = project.repo | split: '/' | last %}
+{% assign created_year = details.created_year %}
+{% assign last_year = details.last_commit_year | default: created_year %}
+{% capture year_span %}{% if created_year and created_year > 0 %}{% if last_year and last_year > created_year %}{{ created_year }}–{{ last_year }}{% else %}{{ created_year }}{% endif %}{% endif %}{% endcapture %}
 {% assign lede = notes.lede | default: details.about | default: project.description %}
 {% assign overview = notes.overview | default: details.overview %}
 {% assign live_url = page.fullscreen | default: project.demo %}
@@ -15,17 +19,31 @@
     <p class="eyebrow"><span aria-hidden="true">PROJECT.</span> {{ project.tags | join: ' · ' | upcase }}</p>
     <h1>{{ project.title }}</h1>
     <p class="project-lede">{{ lede }}</p>
+    {% if year_span != '' %}
+      <ul class="project-meta-row" aria-label="Repository timeline and stats">
+        <li><span class="meta-label">Timeline</span><time datetime="{{ details.last_commit_date | slice: 0, 10 }}" data-repo-years="{{ repo_name }}" title="Created {{ created_year }} · Last commit {{ last_year }}">{{ year_span }}</time></li>
+        <li><span class="meta-label">Created</span><span>{{ created_year }}</span></li>
+        <li><span class="meta-label">Last commit</span><span>{{ details.last_commit_date | date: '%b %-d, %Y' | default: last_year }}</span></li>
+        <li><span class="meta-label">Stars</span><span data-repo-stars="{{ repo_name }}">{{ details.stars }} ★</span></li>
+      </ul>
+    {% endif %}
     <div class="demo-actions">
       {% if page.fullscreen %}
         <a class="button button-primary" href="#demo-title">Try it here <span aria-hidden="true">↓</span></a>
-        <a class="button button-quiet fullscreen-link" href="{{ page.fullscreen }}" target="_blank" rel="noopener">Open full screen <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-        <a class="button button-quiet source-link" href="{{ project.repo }}">Source code <span aria-hidden="true">↗</span></a>
+        <a class="button button-quiet fullscreen-link" href="{{ page.fullscreen }}" target="_blank" rel="noopener noreferrer">Open full screen <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+        <a class="button button-quiet source-link" href="{{ project.repo }}" target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
         {% if parent %}<a class="button button-quiet parent-link" href="{{ parent.page | relative_url }}">Built with {{ parent.title }} <span aria-hidden="true">→</span></a>{% endif %}
       {% else %}
-        <a class="button button-primary source-link" href="{{ project.repo }}">Source code <span aria-hidden="true">↗</span></a>
-        {% if live_url %}<a class="button button-quiet demo-link" href="{{ live_url }}" target="_blank" rel="noopener">Live demo <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
+        <a class="button button-primary source-link" href="{{ project.repo }}" target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+        {% if live_url %}<a class="button button-quiet demo-link" href="{{ live_url }}" target="_blank" rel="noopener noreferrer">Live demo <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
       {% endif %}
     </div>
+    {% if notes.disclaimer %}
+      <aside class="security-disclaimer" role="note">
+        <strong class="disclaimer-label">Research scope</strong>
+        <p>{{ notes.disclaimer }}</p>
+      </aside>
+    {% endif %}
   </header>
 
   {% if page.fullscreen %}
@@ -34,9 +52,90 @@
       <p class="eyebrow"><span aria-hidden="true">0{{ section_number }}.</span> LIVE BUILD</p>
       <div class="project-demo-head">
         <h2 id="demo-title">{{ notes.embed_heading | default: 'Play in browser' }}</h2>
-        <p>Runs right here in the page. Click into it to play, or <a href="{{ page.fullscreen }}" target="_blank" rel="noopener">open it full screen<span class="sr-only"> (opens in a new tab)</span></a> for more room.</p>
+        <p>{% if project_slug == 'ember-pocket' %}Currently loaded: <strong id="now-playing-cart">HOMEFIRE</strong>. Pick any game below to swap it live, or {% else %}Runs right here in the page. Click into it to play, or {% endif %}<a href="{{ page.fullscreen }}" target="_blank" rel="noopener noreferrer">open it full screen<span class="sr-only"> (opens in a new tab)</span></a> for more room.</p>
       </div>
       <iframe class="game-frame{% if page.embed_size %} game-frame-{{ page.embed_size }}{% endif %}" title="{{ embed_title }}" src="{{ embed_url }}" loading="lazy" allow="autoplay; clipboard-write; fullscreen" allowfullscreen></iframe>
+    </section>
+  {% endif %}
+
+  {% if project_slug == 'ember-pocket' %}
+    {% assign section_number = section_number | plus: 1 %}
+    {% assign games = site.data.ember_pocket_games %}
+    <section class="project-section ember-games-section" id="ember-game-catalog" aria-labelledby="games-title">
+      <div class="ember-games-head">
+        <div>
+          <p class="eyebrow"><span aria-hidden="true">0{{ section_number }}.</span> GAME CATALOG</p>
+          <h2 id="games-title">27 playable games + 2 built-in carts</h2>
+        </div>
+        <p class="ember-games-sub">Every cartridge is pure Ember source code — click <strong>Load in console</strong> to hot-swap it straight into the player above, or launch it full screen.</p>
+      </div>
+
+      <div class="catalog-controls">
+        <div class="filter-pills" role="group" aria-label="Filter Ember Pocket games by genre">
+          <button type="button" class="filter-pill is-active" data-cart-genre="all" aria-pressed="true">All</button>
+          <button type="button" class="filter-pill" data-cart-genre="survival" aria-pressed="false">Survival</button>
+          <button type="button" class="filter-pill" data-cart-genre="action" aria-pressed="false">Action</button>
+          <button type="button" class="filter-pill" data-cart-genre="adventure" aria-pressed="false">Adventure</button>
+          <button type="button" class="filter-pill" data-cart-genre="puzzle" aria-pressed="false">Puzzle</button>
+          <button type="button" class="filter-pill" data-cart-genre="sim" aria-pressed="false">Sim</button>
+          <button type="button" class="filter-pill" data-cart-genre="strategy" aria-pressed="false">Strategy</button>
+          <button type="button" class="filter-pill" data-cart-genre="arcade" aria-pressed="false">Arcade</button>
+          <button type="button" class="filter-pill" data-cart-genre="tool" aria-pressed="false">Tools</button>
+        </div>
+        <div class="catalog-search-wrap">
+          <label class="sr-only" for="cart-search">Search Ember Pocket games</label>
+          <input id="cart-search" class="search-input" type="search" placeholder="Search games..." autocomplete="off">
+          <span class="catalog-count" id="cart-count">{{ games.size }} of {{ games.size }} carts</span>
+        </div>
+      </div>
+
+      <div class="cart-grid">
+        {% for game in games %}
+          <article class="cart-card cart-tier-{{ game.tier }}{% if game.id == 'homefire' %} is-playing{% endif %}"
+            data-cart-id="{{ game.id }}"
+            data-cart-title="{{ game.title | escape }}"
+            data-genre="{{ game.genre | downcase }}"
+            data-search="{{ game.title | append: ' ' | append: game.genre | append: ' ' | append: game.summary | append: ' ' | append: game.shell | append: ' ' | append: game.id | downcase | escape }}">
+            <div class="cart-card-top">
+              <span class="cart-genre">{{ game.genre }}</span>
+              <span class="cart-meta">{{ game.shell }} · {{ game.lines }} LOC</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: .65rem;">
+              {% if game.image %}<img src="{{ game.image | relative_url }}" alt="" width="48" height="48" loading="lazy" style="image-rendering: pixelated; border-radius: 6px; flex-shrink: 0;">{% endif %}
+              <h3 style="margin: 0;">{{ game.title }}</h3>
+            </div>
+            <p>{{ game.summary }}</p>
+            <div class="cart-card-actions">
+              <button type="button" class="cart-load-btn" data-load-cart="{{ game.id }}" data-load-title="{{ game.title | escape }}">Load in console <span aria-hidden="true">↑</span></button>
+              <a class="cart-play-link" href="https://ember.segfault.site/?cart={{ game.id }}" target="_blank" rel="noopener noreferrer">Full screen <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if project_slug == 'ember-lang' %}
+    <section class="project-section ember-callout-section" aria-labelledby="ecosystem-title">
+      <div class="project-section-label">
+        {% assign section_number = section_number | plus: 1 %}
+        <p class="eyebrow"><span aria-hidden="true">0{{ section_number }}.</span> ECOSYSTEM</p>
+        <h2 id="ecosystem-title">Built with Ember</h2>
+      </div>
+      <div class="ecosystem-grid">
+        <a class="ecosystem-card" href="{{ '/projects/ember-pocket' | relative_url }}">
+          <span class="ecosystem-tag">Game Engine · EP-16 / EP-16+</span>
+          <h3>Ember Pocket — 27 playable games</h3>
+          <p>Browse and play the entire retro console catalog: Cairnlight, Ember Brawl, Romi's Castle, Steamworks, HOMEFIRE, Room 404, Wildfire Karts, and 20 more live-editable carts.</p>
+          <span class="ecosystem-cta">Explore the game engine <span aria-hidden="true">→</span></span>
+        </a>
+        <div class="ecosystem-card ecosystem-shader">
+          <span class="ecosystem-tag">Live @shader · Right here</span>
+          <h3>Neo-Noir Sunset Background</h3>
+          <p>The animated sunset sky, harbour reflections, ripples, and shooting stars behind this entire website are written in pure Ember (<code>neo_noir_sunset.ember</code>) and compiled straight to GLSL ES 3.00 by Ember's compiler.</p>
+          <span class="ecosystem-cta">Try the mood switcher bottom-right <span aria-hidden="true">↘</span></span>
+        </div>
+      </div>
     </section>
   {% endif %}
 
@@ -50,6 +149,30 @@
       <ol class="case-steps">
         {% for step in notes.case_study %}<li class="case-step"><h3><span aria-hidden="true">{{ forloop.index | prepend: '0' }}</span> {{ step.label }}</h3><p>{{ step.text }}</p></li>{% endfor %}
       </ol>
+    </section>
+  {% endif %}
+
+  {% capture architecture_html %}{% include project-architecture.html slug=project_slug %}{% endcapture %}
+  {% assign architecture_trimmed = architecture_html | strip %}
+  {% if architecture_trimmed != '' %}
+    {% assign section_number = section_number | plus: 1 %}
+    <section class="project-section project-architecture" aria-labelledby="architecture-title">
+      <div class="project-section-label">
+        <p class="eyebrow"><span aria-hidden="true">0{{ section_number }}.</span> ARCHITECTURE</p>
+        <h2 id="architecture-title">How it fits together</h2>
+      </div>
+      {{ architecture_trimmed }}
+    </section>
+  {% endif %}
+
+  {% if project_slug == 'ember-lang' %}
+    {% assign section_number = section_number | plus: 1 %}
+    <section class="project-section project-benchmarks" aria-labelledby="benchmarks-title">
+      <div class="project-section-label">
+        <p class="eyebrow"><span aria-hidden="true">0{{ section_number }}.</span> BENCHMARKS</p>
+        <h2 id="benchmarks-title">Performance notes</h2>
+      </div>
+      {% include ember-benchmarks.html %}
     </section>
   {% endif %}
 
@@ -72,7 +195,6 @@
     </div>
   </section>
 
-
   <section class="project-section project-visuals" aria-labelledby="visuals-title">
     <div class="project-section-label">
       {% assign section_number = section_number | plus: 1 %}
@@ -88,14 +210,29 @@
         </div>
       {% endif %}
       <div class="repo-card">
-        <div class="repo-card-head"><span aria-hidden="true">~/</span><strong>{{ project.repo | split: '/' | last }}</strong><span>{{ details.stars }} ★</span></div>
+        <div class="repo-card-head"><span aria-hidden="true">~/</span><strong>{{ repo_name }}</strong><span data-repo-stars="{{ repo_name }}">{{ details.stars }} ★</span></div>
         <p>{{ details.about | default: project.description }}</p>
         {% if details.files.size > 0 %}
-          <ul aria-label="Repository files">{% for file in details.files %}<li><span aria-hidden="true">{% if file contains: '.' %}▤{% else %}▣{% endif %}</span>{{ file }}</li>{% endfor %}</ul>
+          <ul aria-label="Repository files">{% for file in details.files %}<li><span aria-hidden="true">{% if file contains '.' %}▤{% else %}▣{% endif %}</span>{{ file }}</li>{% endfor %}</ul>
         {% else %}
           <p class="repo-unavailable">{% if details.available == false %}Repository is no longer public; this archived overview remains available.{% else %}Repository preview unavailable.{% endif %}</p>
         {% endif %}
-        <div class="repo-card-foot"><span>{{ details.language }}</span><span>branch: {{ details.branch }}</span><a href="{{ project.repo }}">View on GitHub <span aria-hidden="true">↗</span></a></div>
+        {% if notes.source_links.size > 0 %}
+          <div class="source-deeplinks">
+            <span class="source-deeplinks-label">Key files</span>
+            <ul>
+              {% for item in notes.source_links %}
+                <li><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.label | default: item.path }} <code>{{ item.path }}</code> <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+        <div class="repo-card-foot">
+          <span>{{ details.language }}</span>
+          {% if year_span != '' %}<span data-repo-years="{{ repo_name }}" title="Created {{ created_year }} · Last commit {{ last_year }}">{{ year_span }}</span>{% endif %}
+          <span>branch: {{ details.branch }}</span>
+          <a href="{{ project.repo }}" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+        </div>
       </div>
     </div>
   </section>

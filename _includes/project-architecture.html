@@ -1,0 +1,187 @@
+{%- case include.slug -%}
+{%- when 'ember-lang' -%}
+<div class="arch-diagram-wrap">
+  <svg class="arch-svg" viewBox="0 0 920 260" role="img" aria-labelledby="arch-ember-title arch-ember-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="arch-ember-title">Ember compiler and backend architecture</title>
+    <desc id="arch-ember-desc">Flow from Ember source through lexer, semantic analysis, and ThinIR with 29 passes to five backends plus GLSL shader and VST3 outputs.</desc>
+    <defs>
+      <marker id="arch-arrow-ember" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cyan)"/>
+      </marker>
+      <marker id="arch-arrow-ember-pink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--pink)"/>
+      </marker>
+    </defs>
+
+    <rect x="20" y="92" width="136" height="72" rx="10" fill="var(--panel-solid)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="88" y="122" text-anchor="middle" fill="var(--green)" font-family="var(--mono)" font-size="11" font-weight="600">SOURCE</text>
+    <text x="88" y="142" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="12">.ember / .em</text>
+
+    <line x1="156" y1="128" x2="188" y2="128" stroke="var(--cyan)" stroke-width="1.5" marker-end="url(#arch-arrow-ember)"/>
+
+    <rect x="192" y="92" width="154" height="72" rx="10" fill="var(--panel-solid)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="269" y="122" text-anchor="middle" fill="var(--cyan)" font-family="var(--mono)" font-size="11" font-weight="600">FRONTEND</text>
+    <text x="269" y="142" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="12">Lexer · AST · Sema</text>
+
+    <line x1="346" y1="128" x2="378" y2="128" stroke="var(--cyan)" stroke-width="1.5" marker-end="url(#arch-arrow-ember)"/>
+
+    <rect x="382" y="84" width="176" height="88" rx="10" fill="var(--panel-solid)" stroke="var(--green)" stroke-width="1.8"/>
+    <text x="470" y="114" text-anchor="middle" fill="var(--green)" font-family="var(--mono)" font-size="11" font-weight="600">THINIR MIDDLE-END</text>
+    <text x="470" y="135" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="12">29 unique IR passes</text>
+    <text x="470" y="153" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">SSA · opt · obfuscation</text>
+
+    <path d="M 558 112 L 594 112 L 594 74 L 626 74" fill="none" stroke="var(--cyan)" stroke-width="1.5" marker-end="url(#arch-arrow-ember)"/>
+    <path d="M 558 144 L 594 144 L 594 196 L 626 196" fill="none" stroke="var(--pink)" stroke-width="1.5" marker-end="url(#arch-arrow-ember-pink)"/>
+
+    <rect x="630" y="18" width="270" height="118" rx="10" fill="var(--panel-solid)" stroke="var(--cyan)" stroke-width="1.5"/>
+    <text x="765" y="42" text-anchor="middle" fill="var(--cyan)" font-family="var(--mono)" font-size="11" font-weight="600">5 EXECUTION BACKENDS</text>
+    <text x="765" y="64" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">Win64 x86-64 · Linux SysV x64</text>
+    <text x="765" y="84" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">AArch64 (macOS / Linux ARM64)</text>
+    <text x="765" y="104" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">ThinIR Interp · AOT WASM</text>
+    <text x="765" y="122" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">linear-scan regalloc · hot reload</text>
+
+    <rect x="630" y="156" width="270" height="82" rx="10" fill="var(--panel-solid)" stroke="var(--pink)" stroke-width="1.5"/>
+    <text x="765" y="182" text-anchor="middle" fill="var(--pink)" font-family="var(--mono)" font-size="11" font-weight="600">SPECIALIZED TARGETS</text>
+    <text x="765" y="203" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">@shader → GLSL ES 3.00 (WebGL2)</text>
+    <text x="765" y="222" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">VST3 host → hot-reloadable DSP</text>
+  </svg>
+</div>
+{%- when 'ember-pocket' -%}
+<div class="arch-diagram-wrap">
+  <svg class="arch-svg" viewBox="0 0 920 240" role="img" aria-labelledby="arch-pocket-title arch-pocket-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="arch-pocket-title">Ember Pocket virtual console runtime architecture</title>
+    <desc id="arch-pocket-desc">An Ember cartridge runs on the C++17 console/core runtime driving a 160x144 framebuffer, GPU shaders, and 8-voice audio across Web PWA and Linux handheld targets.</desc>
+    <defs>
+      <marker id="arch-arrow-pocket" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cyan)"/>
+      </marker>
+      <marker id="arch-arrow-pocket-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--green)"/>
+      </marker>
+    </defs>
+
+    <rect x="20" y="76" width="160" height="86" rx="10" fill="var(--panel-solid)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="100" y="106" text-anchor="middle" fill="var(--green)" font-family="var(--mono)" font-size="11" font-weight="600">CARTRIDGE</text>
+    <text x="100" y="128" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="12">.ember source</text>
+    <text x="100" y="146" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">27 games · hot-edit</text>
+
+    <line x1="180" y1="119" x2="216" y2="119" stroke="var(--cyan)" stroke-width="1.5" marker-end="url(#arch-arrow-pocket)"/>
+
+    <rect x="220" y="70" width="184" height="98" rx="10" fill="var(--panel-solid)" stroke="var(--green)" stroke-width="1.8"/>
+    <text x="312" y="100" text-anchor="middle" fill="var(--green)" font-family="var(--mono)" font-size="11" font-weight="600">CONSOLE / CORE</text>
+    <text x="312" y="122" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="12">C++17 · 60 Hz tick</text>
+    <text x="312" y="140" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">EP-16 / EP-16+ profiles</text>
+    <text x="312" y="156" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">budgeted sandbox · saves</text>
+
+    <line x1="404" y1="119" x2="440" y2="119" stroke="var(--cyan)" stroke-width="1.5" marker-end="url(#arch-arrow-pocket)"/>
+
+    <rect x="444" y="48" width="198" height="142" rx="10" fill="var(--panel-solid)" stroke="var(--pink)" stroke-width="1.5"/>
+    <text x="543" y="76" text-anchor="middle" fill="var(--pink)" font-family="var(--mono)" font-size="11" font-weight="600">MEDIA PIPELINE</text>
+    <text x="543" y="102" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">160×144 indexed FB</text>
+    <text x="543" y="120" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">16-color palettes</text>
+    <text x="543" y="144" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">GPU @shader lighting</text>
+    <text x="543" y="168" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">8-Voice dynamic audio</text>
+
+    <path d="M 642 96 L 672 96 L 672 68 L 700 68" fill="none" stroke="var(--cyan)" stroke-width="1.5" marker-end="url(#arch-arrow-pocket)"/>
+    <path d="M 642 142 L 672 142 L 672 172 L 700 172" fill="none" stroke="var(--green)" stroke-width="1.5" marker-end="url(#arch-arrow-pocket-amber)"/>
+
+    <rect x="704" y="28" width="196" height="80" rx="10" fill="var(--panel-solid)" stroke="var(--cyan)" stroke-width="1.5"/>
+    <text x="802" y="54" text-anchor="middle" fill="var(--cyan)" font-family="var(--mono)" font-size="11" font-weight="600">WEB PWA</text>
+    <text x="802" y="74" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">ThinIR / WASM · offline</text>
+    <text x="802" y="92" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">live IDE &amp; Cart Market</text>
+
+    <rect x="704" y="132" width="196" height="80" rx="10" fill="var(--panel-solid)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="802" y="158" text-anchor="middle" fill="var(--green)" font-family="var(--mono)" font-size="11" font-weight="600">LINUX HANDHELDS</text>
+    <text x="802" y="178" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">SDL2 / PortMaster</text>
+    <text x="802" y="196" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">R36S · RG36 · ANS13</text>
+  </svg>
+</div>
+{%- when 'wasm-battle-arena' -%}
+<div class="arch-diagram-wrap">
+  <svg class="arch-svg" viewBox="0 0 920 240" role="img" aria-labelledby="arch-wasm-title arch-wasm-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="arch-wasm-title">WASM Battle Arena peer-to-peer rollback architecture</title>
+    <desc id="arch-wasm-desc">Two or more Bevy WASM clients exchange deterministic inputs directly over WebRTC P2P using GGRS rollback netcode while a Cloudflare Worker and Durable Object handle room signalling.</desc>
+    <defs>
+      <marker id="arch-arrow-wasm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cyan)"/>
+      </marker>
+      <marker id="arch-arrow-wasm-pink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--pink)"/>
+      </marker>
+    </defs>
+
+    <rect x="30" y="34" width="230" height="96" rx="10" fill="var(--panel-solid)" stroke="var(--green)" stroke-width="1.6"/>
+    <text x="145" y="64" text-anchor="middle" fill="var(--green)" font-family="var(--mono)" font-size="11" font-weight="600">BEVY CLIENT A (WASM)</text>
+    <text x="145" y="86" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">Deterministic sim + seed</text>
+    <text x="145" y="106" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">GGRS rollback · WebRTC</text>
+
+    <rect x="660" y="34" width="230" height="96" rx="10" fill="var(--panel-solid)" stroke="var(--green)" stroke-width="1.6"/>
+    <text x="775" y="64" text-anchor="middle" fill="var(--green)" font-family="var(--mono)" font-size="11" font-weight="600">BEVY CLIENT B..N (WASM)</text>
+    <text x="775" y="86" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">Deterministic sim + seed</text>
+    <text x="775" y="106" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">GGRS rollback · WebRTC</text>
+
+    <line x1="264" y1="82" x2="656" y2="82" stroke="var(--cyan)" stroke-width="2" marker-start="url(#arch-arrow-wasm)" marker-end="url(#arch-arrow-wasm)"/>
+    <rect x="348" y="60" width="224" height="44" rx="8" fill="var(--panel-solid)" stroke="var(--cyan)" stroke-width="1.2"/>
+    <text x="460" y="79" text-anchor="middle" fill="var(--cyan)" font-family="var(--mono)" font-size="11" font-weight="600">WEBRTC P2P DATA CHANNEL</text>
+    <text x="460" y="96" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">no dedicated game server</text>
+
+    <path d="M 145 130 L 145 186 L 312 186" fill="none" stroke="var(--pink)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arch-arrow-wasm-pink)"/>
+    <path d="M 775 130 L 775 186 L 608 186" fill="none" stroke="var(--pink)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arch-arrow-wasm-pink)"/>
+
+    <rect x="316" y="148" width="288" height="74" rx="10" fill="var(--panel-solid)" stroke="var(--pink)" stroke-width="1.5"/>
+    <text x="460" y="176" text-anchor="middle" fill="var(--pink)" font-family="var(--mono)" font-size="11" font-weight="600">CF WORKER + DURABLE OBJECT</text>
+    <text x="460" y="196" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">SDP / ICE signalling &amp; room codes</text>
+    <text x="460" y="212" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">handshake only · 2–8 players</text>
+  </svg>
+</div>
+{%- when 'segfault-license-auth' -%}
+<div class="arch-diagram-wrap">
+  <svg class="arch-svg" viewBox="0 0 920 260" role="img" aria-labelledby="arch-auth-title arch-auth-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="arch-auth-title">License Auth Platform multi-service architecture</title>
+    <desc id="arch-auth-desc">Next.js and Vite front ends on Cloudflare Pages plus a portable C++17 desktop client talk to public and admin Cloudflare Workers backed by R2 storage and a Rust Actix Web and PostgreSQL onboarding service.</desc>
+    <defs>
+      <marker id="arch-arrow-auth" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cyan)"/>
+      </marker>
+      <marker id="arch-arrow-auth-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--green)"/>
+      </marker>
+    </defs>
+
+    <rect x="20" y="28" width="198" height="84" rx="10" fill="var(--panel-solid)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="119" y="56" text-anchor="middle" fill="var(--green)" font-family="var(--mono)" font-size="11" font-weight="600">WEB FRONT ENDS</text>
+    <text x="119" y="76" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">Next.js · Vite Status</text>
+    <text x="119" y="94" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">Cloudflare Pages</text>
+
+    <rect x="20" y="148" width="198" height="84" rx="10" fill="var(--panel-solid)" stroke="var(--cyan)" stroke-width="1.5"/>
+    <text x="119" y="176" text-anchor="middle" fill="var(--cyan)" font-family="var(--mono)" font-size="11" font-weight="600">DESKTOP CLIENT</text>
+    <text x="119" y="196" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">Portable C++17 SDK</text>
+    <text x="119" y="214" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">session &amp; device checks</text>
+
+    <path d="M 218 70 L 258 70 L 258 106 L 296 106" fill="none" stroke="var(--cyan)" stroke-width="1.5" marker-end="url(#arch-arrow-auth)"/>
+    <path d="M 218 190 L 258 190 L 258 134 L 296 134" fill="none" stroke="var(--cyan)" stroke-width="1.5" marker-end="url(#arch-arrow-auth)"/>
+
+    <rect x="300" y="34" width="248" height="104" rx="10" fill="var(--panel-solid)" stroke="var(--green)" stroke-width="1.8"/>
+    <text x="424" y="62" text-anchor="middle" fill="var(--green)" font-family="var(--mono)" font-size="11" font-weight="600">PUBLIC CF WORKER</text>
+    <text x="424" y="84" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">Auth · Licenses · Config</text>
+    <text x="424" y="102" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">entitled artifact downloads</text>
+    <text x="424" y="120" text-anchor="middle" fill="var(--cyan)" font-family="var(--mono)" font-size="10">Cloudflare R2 storage</text>
+
+    <rect x="300" y="156" width="248" height="72" rx="10" fill="var(--panel-solid)" stroke="var(--pink)" stroke-width="1.5"/>
+    <text x="424" y="184" text-anchor="middle" fill="var(--pink)" font-family="var(--mono)" font-size="11" font-weight="600">ADMIN CF WORKER</text>
+    <text x="424" y="204" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">Bearer-guarded device resets</text>
+
+    <line x1="548" y1="86" x2="604" y2="86" stroke="var(--green)" stroke-width="1.5" marker-end="url(#arch-arrow-auth-amber)"/>
+
+    <rect x="608" y="34" width="290" height="104" rx="10" fill="var(--panel-solid)" stroke="var(--cyan)" stroke-width="1.5"/>
+    <text x="753" y="62" text-anchor="middle" fill="var(--cyan)" font-family="var(--mono)" font-size="11" font-weight="600">ONBOARDING SERVICE</text>
+    <text x="753" y="84" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">Rust · Actix Web · Docker</text>
+    <text x="753" y="102" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">PostgreSQL + SQLx migrations</text>
+    <text x="753" y="120" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">subscriptions &amp; email</text>
+
+    <rect x="608" y="156" width="290" height="72" rx="10" fill="var(--panel-solid)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="753" y="184" text-anchor="middle" fill="var(--green)" font-family="var(--mono)" font-size="11" font-weight="600">REPO AUDIT GATE</text>
+    <text x="753" y="204" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">Allowlist · secret &amp; binary scan</text>
+  </svg>
+</div>
+{%- endcase -%}

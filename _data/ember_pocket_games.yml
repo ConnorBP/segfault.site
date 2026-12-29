@@ -1,0 +1,263 @@
+# Full cartridge catalog for the Ember Pocket game engine (EP-16 / EP-16+).
+# Line counts and shells come directly from console/carts/*.ember in ember-lang.
+
+- id: cairnlight
+  title: Cairnlight
+  genre: Survival
+  lines: 16747
+  shell: EP-16+
+  tier: flagship
+  image: "/assets/images/projects/ember-pocket/icons/cairnlight.png"
+  summary: Voxel-style block survival beneath a failing sun. Dig, craft, build fires before dusk, and explore caves, rails, and rivers with GPU @shader lighting.
+
+- id: ember_brawl
+  title: Ember Brawl
+  genre: Action
+  lines: 12578
+  shell: EP-16
+  tier: flagship
+  image: "/assets/images/projects/ember-pocket/icons/ember_brawl.png"
+  summary: A full 2D fighting game with four Ember-world fighters, light/heavy/throw combat, blocking, and a four-fight arcade ladder culminating in a king boss.
+
+- id: romis_castle
+  title: Romi's Castle
+  genre: Adventure
+  lines: 10608
+  shell: EP-16
+  tier: flagship
+  image: "/assets/images/projects/ember-pocket/icons/romis_castle.png"
+  summary: A 22-room metroidvania platformer across 8 castle zones. Unlock Flutter, Glide, Dash, and Hover wing gifts to defeat Bellmaw and reclaim the Crown.
+
+- id: steamworks
+  title: Steamworks
+  genre: Puzzle
+  lines: 7326
+  shell: EP-16
+  tier: flagship
+  image: "/assets/images/projects/ember-pocket/icons/steamworks.png"
+  summary: Real-time pixel fluid-simulation puzzler. Carve sandstone channels, toggle mechanical sluice valves, and build clay dams to route pressurized steam.
+
+- id: homefire
+  title: HOMEFIRE
+  genre: Sim
+  lines: 6519
+  shell: EP-16
+  tier: flagship
+  image: "/assets/images/projects/ember-pocket/icons/homefire.png"
+  summary: Cozy isometric life sim. Care for Wick the candle creature across 5 needs, decorate his cottage in paused design mode, whittle, and watch him dream.
+
+- id: mosskeep
+  title: Mosskeep
+  genre: Adventure
+  lines: 6036
+  shell: EP-16
+  tier: flagship
+  image: "/assets/images/projects/ember-pocket/icons/mosskeep.png"
+  summary: The Sunken Watch — an atmospheric dungeon explorer spanning six flooded chambers with lore steles, key puzzles, and snapshot-based chamber retry.
+
+- id: wildfire_karts
+  title: Wildfire Karts
+  genre: Arcade
+  lines: 5482
+  shell: EP-16
+  tier: flagship
+  image: "/assets/images/projects/ember-pocket/icons/wildfire_karts.png"
+  summary: Four-track kart racing cup featuring eight Ember-world drivers, earned drift boosts, and four throwable items.
+
+- id: room_404
+  title: Room 404
+  genre: Adventure
+  lines: 4847
+  shell: EP-16
+  tier: flagship
+  image: "/assets/images/projects/ember-pocket/icons/room_404.png"
+  summary: A 2.5D sensory mystery adventure set during a storm on Floor 4. Z-sorted side-view rooms, social skills notebook, spoons, and sensory load mechanics.
+
+- id: lantern_wall
+  title: Lantern Wall
+  genre: Strategy
+  lines: 4885
+  shell: EP-16
+  tier: featured
+  image: "/assets/images/projects/ember-pocket/icons/lantern_wall.png"
+  summary: Romi tale castle defense. Build and light defenses by dusk, then fly into battle across eight nights and three maps to shield the Great Lantern.
+
+- id: warmlings
+  title: Warmlings
+  genre: Puzzle
+  lines: 4854
+  shell: EP-16
+  tier: featured
+  image: "/assets/images/projects/ember-pocket/icons/warmlings.png"
+  summary: Cozy swap-and-merge puzzle. Match treats to wake tiny ember critters and light up the windows of a sleepy winter street.
+
+- id: spire_flight
+  title: Spire Flight
+  genre: Arcade
+  lines: 4818
+  shell: EP-16
+  tier: featured
+  image: "/assets/images/projects/ember-pocket/icons/spire_flight.png"
+  summary: Vertical fantasy shmup over moonlit castle spires. Three stages, escalating bosses, and a showdown against the Grey Lamplighter.
+
+- id: sunward
+  title: Sunward
+  genre: Strategy
+  lines: 4660
+  shell: EP-16
+  tier: featured
+  image: "/assets/images/projects/ember-pocket/icons/sunward.png"
+  summary: Deterministic highland turn-based tactics. Defend Helio-Beacons against clockwork Eclipse Automata across 8 tactical maps.
+
+- id: ridge_run
+  title: Ridge Run
+  genre: Arcade
+  lines: 4409
+  shell: EP-16
+  tier: featured
+  image: "/assets/images/projects/ember-pocket/icons/ridge_run.png"
+  summary: 2D physics hill-climb racer. Balance momentum, fuel, and an off-road buggy with a bobble-head driver across endless alpine ridges.
+
+- id: tidewatch
+  title: Tidewatch
+  genre: Adventure
+  lines: 4299
+  shell: EP-16
+  tier: featured
+  image: "/assets/images/projects/ember-pocket/icons/tidewatch.png"
+  summary: Deep-sea salvage explorer. Pilot a riveted bathysphere through four interconnected abyssal sectors with cool-palette lighting.
+
+- id: glasskey_hall
+  title: Glasskey Hall
+  genre: Arcade
+  lines: 3966
+  shell: EP-16
+  tier: featured
+  image: "/assets/images/projects/ember-pocket/icons/glasskey_hall.png"
+  summary: Four-lane rhythm game starring Romi. Strike ink keys on the beat and spare the glass across four story songs with star ratings.
+
+- id: ember_pinball
+  title: Ember Pinball
+  genre: Arcade
+  lines: 3301
+  shell: EP-16
+  tier: featured
+  image: "/assets/images/projects/ember-pocket/icons/ember_pinball.png"
+  summary: Forge Table — tactile sub-stepped 2D physics pinball with lane cycling, flippers, bumpers, and volcanic lights.
+
+- id: cinder_run
+  title: Cinder Run
+  genre: Arcade
+  lines: 3222
+  shell: EP-16
+  tier: featured
+  image: "/assets/images/projects/ember-pocket/icons/cinder_run.png"
+  summary: Pseudo-3D temple runner through a volcanic sanctuary. Bank into telegraphed turns and leap crumbling lava trenches.
+
+- id: lantern_cross
+  title: Lantern Cross
+  genre: Arcade
+  lines: 3167
+  shell: EP-16
+  tier: arcade
+  image: "/assets/images/projects/ember-pocket/icons/lantern_cross.png"
+  summary: Twilight marsh lane-crosser. Dodge traffic across four lanes and hop cedar logs and diving creatures under lantern glow.
+
+- id: prism_break
+  title: Prism Break
+  genre: Arcade
+  lines: 3073
+  shell: EP-16
+  tier: arcade
+  image: "/assets/images/projects/ember-pocket/icons/prism_break.png"
+  summary: Synth-prism brick breaker featuring refractive palettes, juicy bounces, and combo clears.
+
+- id: kiln_stack
+  title: Kiln Stack
+  genre: Puzzle
+  lines: 2975
+  shell: EP-16
+  tier: arcade
+  image: "/assets/images/projects/ember-pocket/icons/kiln_stack.png"
+  summary: Falling-block ceramic puzzler with tuned DAS/ARR controls, soft drops, and progressive speed levels.
+
+- id: blaze_maze
+  title: Blaze Maze
+  genre: Arcade
+  lines: 2949
+  shell: EP-16
+  tier: arcade
+  image: "/assets/images/projects/ember-pocket/icons/blaze_maze.png"
+  summary: Arcade maze chase across four symmetrical volcanic stone labyrinths. Devour glowing coals and outrun water ghosts.
+
+- id: wyrm_grid
+  title: Wyrm Grid
+  genre: Arcade
+  lines: 2903
+  shell: EP-16
+  tier: arcade
+  image: "/assets/images/projects/ember-pocket/icons/wyrm_grid.png"
+  summary: Jade-obsidian temple snake with portals, rival AI duel, @shader pulsing mosaic floor, and dynamic lighting.
+
+- id: updraft
+  title: Updraft
+  genre: Arcade
+  lines: 2855
+  shell: EP-16
+  tier: arcade
+  image: "/assets/images/projects/ember-pocket/icons/updraft.png"
+  summary: Endless vertical bouncer starring Flick the cinder, hopping chimney ledges toward the night stars.
+
+- id: drift_rock
+  title: Drift Rock
+  genre: Arcade
+  lines: 2788
+  shell: EP-16
+  tier: arcade
+  image: "/assets/images/projects/ember-pocket/icons/drift_rock.png"
+  summary: Vector-line arcade space shooter built around 360° analog stick thrust and crisp D-pad fallback.
+
+- id: iron_crater
+  title: Iron Crater
+  genre: Strategy
+  lines: 2595
+  shell: EP-16
+  tier: arcade
+  image: "/assets/images/projects/ember-pocket/icons/iron_crater.png"
+  summary: Destructible-terrain artillery tank duel across five volcanic battlefields, solo or 2-player hotseat.
+
+- id: ember_pong
+  title: Ember Pong
+  genre: Arcade
+  lines: 2352
+  shell: EP-16
+  tier: arcade
+  image: "/assets/images/projects/ember-pocket/icons/ember_pong.png"
+  summary: Volcanic arcade paddle duel with three escalating AI forge tiers (Spark, Flame, Inferno) and 2P mode.
+
+- id: last_ember
+  title: Last Ember
+  genre: Arcade
+  lines: 1925
+  shell: EP-16
+  tier: arcade
+  image: "/assets/images/projects/ember-pocket/icons/last_ember.png"
+  summary: Rainy-night endless runner where your flame's size is both your health and score multiplier — editable mid-run.
+
+- id: launcher
+  title: Bootloader & Market
+  genre: Tool
+  lines: 1257
+  shell: EP-16
+  tier: tool
+  image: "/assets/images/projects/ember-pocket/icons/launcher.png"
+  summary: Native game launcher and Cart Market browser that dynamically discovers installed carts, icons, and community releases.
+
+- id: hello
+  title: Hello Spark
+  genre: Tool
+  lines: 50
+  shell: EP-16
+  tier: tool
+  image: "/assets/images/projects/ember-pocket/icons/hello.png"
+  summary: A 50-line live-coding starter cart showing sprites, input, and sound — edit a number and watch it hot-swap live.

@@ -1,0 +1,57 @@
+---
+layout: default
+title: Now
+description: What Connor Postma is actively building right now across Ember, Ember Pocket, and segfault.site.
+permalink: /now
+---
+{% assign now_entry = site.data.now %}
+<article class="now-page">
+  <header class="project-hero">
+    <p class="eyebrow"><span aria-hidden="true">01.</span> NOW</p>
+    <h1>What I’m building now</h1>
+    <p class="project-lede">A short, living snapshot of active engineering work across my compiler, virtual handheld, and portfolio.</p>
+  </header>
+
+  <section class="now-grid" aria-label="Current status">
+    <div class="now-card now-card-featured">
+      <p class="eyebrow"><span aria-hidden="true">02.</span> LATEST COMMIT</p>
+      <h2>{{ now_entry.repo }} <small>{{ now_entry.branch }}</small></h2>
+      <p class="now-commit-msg">{{ now_entry.message }}</p>
+      <p class="now-commit-meta">
+        {% if now_entry.date %}<time datetime="{{ now_entry.date }}">{{ now_entry.date | date: '%b %-d, %Y' }}</time> · {% endif %}
+        <a href="{{ now_entry.url }}" target="_blank" rel="noopener noreferrer">View commit on GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+      </p>
+    </div>
+
+    <div class="now-card">
+      <p class="eyebrow"><span aria-hidden="true">03.</span> COMPILER &amp; RUNTIME</p>
+      <h2>Ember language</h2>
+      <p>Hardening security boundaries across the packager, service worker, and market origin guards while keeping the 5 compiler backends (Win64, Linux x64, ARM64, ThinIR, AOT WASM), 29 unique IR passes, and GLSL <code>@shader</code> compiler green under CTest.</p>
+      <p><a href="{{ '/projects/ember-lang' | relative_url }}">Explore Ember <span aria-hidden="true">→</span></a></p>
+    </div>
+
+    <div class="now-card">
+      <p class="eyebrow"><span aria-hidden="true">04.</span> VIRTUAL CONSOLE</p>
+      <h2>Ember Pocket</h2>
+      <p>Refining the EP-16 / EP-16+ runtime, offline Web PWA IDE, and 27-game catalog (including Cairnlight, Ember Brawl, Romi’s Castle, Steamworks, and HOMEFIRE) plus native SDL2/PortMaster builds for RK3326 Linux handhelds.</p>
+      <p><a href="{{ '/projects/ember-pocket' | relative_url }}">Open Ember Pocket <span aria-hidden="true">→</span></a></p>
+    </div>
+
+    <div class="now-card">
+      <p class="eyebrow"><span aria-hidden="true">05.</span> PORTFOLIO &amp; WRITING</p>
+      <h2>segfault.site</h2>
+      <p>Documenting real debugging stories and compiler trade-offs in <a href="{{ '/notes' | relative_url }}">Engineering Notes</a>, adding inline architecture diagrams, tightening HTTPS and link hygiene, and maintaining a print-ready <a href="{{ '/resume' | relative_url }}">Resume</a>.</p>
+    </div>
+  </section>
+
+  <section class="now-links-section" aria-labelledby="now-explore-title">
+    <p class="eyebrow"><span aria-hidden="true">06.</span> EXPLORE</p>
+    <h2 id="now-explore-title">Where to go next</h2>
+    <div class="demo-actions">
+      <a class="button button-primary" href="{{ '/projects/ember-pocket' | relative_url }}">Play Ember Pocket <span aria-hidden="true">→</span></a>
+      <a class="button button-quiet" href="{{ '/notes' | relative_url }}">Read Engineering Notes <span aria-hidden="true">→</span></a>
+      <a class="button button-quiet" href="{{ '/resume' | relative_url }}">View Resume <span aria-hidden="true">→</span></a>
+      <a class="button button-quiet" href="{{ '/#projects' | relative_url }}">Browse all projects <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</article>

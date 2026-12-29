@@ -1,0 +1,50 @@
+<div class="bench-chart" role="region" aria-label="Ember native JIT benchmark highlights">
+  <div class="bench-group">
+    <h3 class="bench-group-title">Compute-heavy loops (<code>fib</code>, <code>tight_loop</code>, <code>nested_calls</code>)</h3>
+    <div class="bench-row">
+      <div class="bench-meta">
+        <span class="bench-label">Ember Native JIT</span>
+        <span class="bench-value">6–7× faster</span>
+      </div>
+      <div class="bench-track" aria-hidden="true">
+        <div class="bench-fill bench-fill-ember" style="width: 100%;"></div>
+      </div>
+    </div>
+    <div class="bench-row">
+      <div class="bench-meta">
+        <span class="bench-label">AngelScript Bytecode Interpreter</span>
+        <span class="bench-value">1× baseline</span>
+      </div>
+      <div class="bench-track" aria-hidden="true">
+        <div class="bench-fill bench-fill-baseline" style="width: 15%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bench-group">
+    <h3 class="bench-group-title">Integer division throughput (higher is faster, normalized to <code>g++ -O2</code>)</h3>
+    <div class="bench-row">
+      <div class="bench-meta">
+        <span class="bench-label">Ember Native JIT</span>
+        <span class="bench-value">1.04×</span>
+      </div>
+      <div class="bench-track" aria-hidden="true">
+        <div class="bench-fill bench-fill-ember" style="width: 100%;"></div>
+      </div>
+    </div>
+    <div class="bench-row">
+      <div class="bench-meta">
+        <span class="bench-label">g++ -O2</span>
+        <span class="bench-value">1.00×</span>
+      </div>
+      <div class="bench-track" aria-hidden="true">
+        <div class="bench-fill bench-fill-ref" style="width: 96%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="bench-note">
+    Figures from the Ember v1.0.0 README benchmark suite (native x86-64 JIT vs. AngelScript bytecode interpreter and <code>g++ -O2</code>). Inspect the harnesses and reproduce locally in
+    <a href="https://github.com/ConnorBP/ember-lang/tree/master/bench" target="_blank" rel="noopener noreferrer">ember-lang/bench <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>.
+  </p>
+</div>

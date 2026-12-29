@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 562">
+<defs>
+  <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#140f2c"/><stop offset="1" stop-color="#070614"/></linearGradient>
+  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" fill="none" stroke="#302454" opacity=".45"/></pattern>
+  <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#211746"/><stop offset=".55" stop-color="#df565e"/><stop offset="1" stop-color="#ffb952"/></linearGradient>
+</defs>
+<rect width="1000" height="562" fill="url(#bg)"/><rect width="1000" height="562" fill="url(#grid)"/>
+<path d="M0 42h1000M42 0v562M958 0v562M0 520h1000" stroke="#ffb952" opacity=".2"/>
+<g transform="translate(360 92)" filter="url(#glow)">
+  <rect x="0" y="0" width="280" height="378" rx="22" fill="#121024" stroke="#7ae4e8" stroke-width="3"/>
+  <rect x="26" y="28" width="228" height="190" rx="8" fill="#070614" stroke="#3e1e58" stroke-width="2"/>
+  <rect x="38" y="42" width="204" height="162" rx="4" fill="url(#screen)"/>
+  <circle cx="140" cy="142" r="32" fill="#fff6da" opacity=".92"/>
+  <path d="M38 164h204v40H38z" fill="#1a243d" opacity=".88"/>
+  <path d="M38 176h204M38 188h204" stroke="#7ae4e8" stroke-width="2" opacity=".45"/>
+  <circle cx="48" cy="54" r="4" fill="#ff5c9e"/>
+  <rect x="52" y="256" width="20" height="62" rx="3" fill="#211746" stroke="#7ae4e8" stroke-width="2"/>
+  <rect x="31" y="277" width="62" height="20" rx="3" fill="#211746" stroke="#7ae4e8" stroke-width="2"/>
+  <circle cx="204" cy="296" r="14" fill="#ff5c9e"/>
+  <circle cx="234" cy="272" r="14" fill="#ffb952"/>
+  <rect x="108" y="336" width="28" height="8" rx="4" fill="#3e1e58" transform="rotate(-18 122 340)"/>
+  <rect x="148" y="336" width="28" height="8" rx="4" fill="#3e1e58" transform="rotate(-18 162 340)"/>
+</g>
+<g fill="#ffb952" opacity=".55"><rect x="708" y="138" width="110" height="3"/><rect x="708" y="156" width="84" height="3"/><rect x="708" y="174" width="128" height="3"/><rect x="708" y="192" width="66" height="3"/></g>
+<g fill="#7ae4e8" opacity=".45"><rect x="160" y="138" width="90" height="3"/><rect x="184" y="156" width="66" height="3"/><rect x="140" y="174" width="110" height="3"/></g>
+<rect x="42" y="42" width="10" height="10" fill="#7ae4e8"/><text x="68" y="53" fill="#ffb952" font-family="monospace" font-size="15" letter-spacing="3">GAME ENGINE · EP-16 / EP-16+</text>
+<text x="42" y="488" fill="#fff6da" font-family="monospace" font-size="35" font-weight="700" letter-spacing="2">EMBER POCKET</text><text x="42" y="524" fill="#7ae4e8" font-family="monospace" font-size="13" letter-spacing="4">CONNORBP // 27 GAMES · LIVE CODE</text><path d="M810 488h148v36H810z" fill="none" stroke="#ffb952"/><text x="884" y="511" text-anchor="middle" fill="#ffb952" font-family="monospace" font-size="12">GAME_ENGINE</text></svg>

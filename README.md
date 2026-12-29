@@ -4,8 +4,8 @@
 
 Take a look at some of my favourite publicly listed projects :)
 
-- [ember: embeddable native-JIT scripting language, with Ember Pocket, a live-coding handheld that runs it in the browser](https://github.com/ConnorBP/ember-lang)  ( [LIVE DEMO](https://ember.segfault.site) )
-  - [HOMEFIRE: a cozy isometric life sim written in Ember](/projects/homefire) and [Last Ember: an endless runner written in Ember](/projects/last-ember), both playable and editable live on Ember Pocket
+- [ember: native-JIT embedded scripting language with 5 compiler backends, 29 IR passes, GPU @shaders, and VST3 audio plugins](https://github.com/ConnorBP/ember-lang)  ( [LIVE DEMO](https://ember.segfault.site) )
+  - [Ember Pocket: a retro fantasy-console game engine (EP-16 / EP-16+) with 27 playable games including Cairnlight, Ember Brawl, Romi's Castle, Steamworks, HOMEFIRE, Room 404, and Last Ember](/projects/ember-pocket)
 - [pixel intelligence: Retro art image editor with advanced K-Means image processing and stable diffusion image generation FOR FREE](https://github.com/ConnorBP/pixel-intelligence)  ( [LIVE DEMO](https://229-pixelai.netlify.app) )
 - [segfault license auth: a multi-service software licensing platform, with Cloudflare Workers APIs, a Rust onboarding service and a C++ auth client](https://github.com/ConnorBP/segfault_license_auth)
 - [lychee: advanced GPU shader based DMA hacking software](https://github.com/ConnorBP/lychee)
@@ -31,7 +31,11 @@ Take a look at some of my favourite publicly listed projects :)
 
 ### Refresh project metadata
 
-Project descriptions, repository stats/file previews, and suitable README images are committed for deterministic GitHub Pages builds. Refresh them explicitly with `python bin/refresh_projects` (set `GITHUB_TOKEN` to avoid anonymous API limits). Use `--no-screenshots` to skip website screenshot fallbacks. Normal Jekyll builds never perform network requests.
+Project descriptions, repository stats/file previews, creation and last-commit years (`created_year`, `last_commit_year`, `last_commit_date`), and suitable README images are committed for deterministic GitHub Pages builds. Refresh them explicitly with `python bin/refresh_projects` (set `GITHUB_TOKEN` to avoid anonymous API limits). Use `--no-screenshots` to skip website screenshot fallbacks. Normal Jekyll builds never perform network requests. On the client, `assets/js/github-stats.js` makes one cached GitHub API request (per 6 hours) to keep repo years and star counts fresh dynamically.
+
+### Neo-Noir Sunset shader background
+
+The site runs the Neo-Noir Sunset WebGL2 background from `ember-lang`'s `feat/portfolio-neo-noir-sunset` branch (`assets/js/neo_noir_shader.generated.js` and `assets/js/noir_bg_runtime.js`, initialized by `assets/js/noir-init.js`). The fragment shader is compiled verbatim from `neo_noir_sunset.ember` by Ember's own GLSL `@shader` backend and includes 4 cross-fading moods (`dusk`, `rain`, `rose`, `dawn`), pointer parallax, water wake ripples, shooting stars, auto-pause when hidden, `prefers-reduced-motion` support, and a Canvas 2D fallback.
 
 ### Live thumbnail embeds
 

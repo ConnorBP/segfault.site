@@ -1,14 +1,31 @@
 {%- comment -%}
   The flagship card (projects.yml: spotlight: true): spans the featured grid,
   with a larger live view, headline stats from project_notes.yml and links to
-  the projects built with it (part_of).
+  the game engine (part_of) plus flagship games built on it.
 {%- endcomment -%}
 {% assign notes = site.data.project_notes[include.project.slug] %}
+{% assign details = site.data.project_details[include.project.slug] %}
 {% assign family = site.data.projects | where: 'part_of', include.project.slug %}
-<article class="project-card project-spotlight featured{% if include.project.thumbnail_embed %} has-embed{% endif %}">
+{% assign repo_name = include.project.repo | split: '/' | last %}
+{% assign created_year = details.created_year %}
+{% assign last_year = details.last_commit_year | default: created_year %}
+{% capture year_span %}{% if created_year and created_year > 0 %}{% if last_year and last_year > created_year %}{{ created_year }}–{{ last_year }}{% else %}{{ created_year }}{% endif %}{% endif %}{% endcapture %}
+<article class="project-card project-spotlight featured{% if include.project.thumbnail_embed %} has-embed{% endif %}"
+  data-project-card
+  data-category="{{ include.project.categories | join: ' ' }}"
+  data-live="{% if include.project.demo %}true{% else %}false{% endif %}"
+  data-repo-name="{{ repo_name }}"
+  data-created="{{ created_year | default: 0 }}"
+  data-updated="{{ last_year | default: 0 }}"
+  data-pushed="{{ details.last_commit_date }}"
+  data-stars="{{ details.stars | default: 0 }}"
+  data-search="{{ include.project.title | append: ' ' | append: include.project.description | append: ' ' | append: include.project.tags | join: ' ' | append: ' ' | append: year_span | downcase | escape }}">
   {% include project-media.html project=include.project %}
   <div class="project-content">
-    <div class="project-kicker"><span>FLAGSHIP // PROJECT_{{ include.index | prepend: '0' | slice: -2, 2 }}</span><span aria-hidden="true">//</span></div>
+    <div class="project-kicker">
+      <span>FLAGSHIP // PROJECT_{{ include.index | prepend: '0' | slice: -2, 2 }}</span>
+      {% if year_span != '' %}<time class="project-years" datetime="{{ details.last_commit_date | slice: 0, 10 }}" data-repo-years="{{ repo_name }}" title="Created {{ created_year }} · Last commit {{ last_year }}" aria-label="Created {{ created_year }}, last commit {{ last_year }}">{{ year_span }}</time>{% else %}<span aria-hidden="true">//</span>{% endif %}
+    </div>
     <h3><a href="{{ include.project.page }}">{{ include.project.title }}</a></h3>
     <p>{{ include.project.description }}</p>
     {% if notes.highlights.size > 0 %}
@@ -17,12 +34,19 @@
       </dl>
     {% endif %}
     {% if family.size > 0 %}
-      <p class="spotlight-family"><span>Games built with it</span>{% for child in family %}<a href="{{ child.page | relative_url }}">{{ child.title }} <span aria-hidden="true">→</span></a>{% endfor %}</p>
+      <p class="spotlight-family">
+        <span>Built with Ember</span>
+        {% for child in family %}<a href="{{ child.page | relative_url }}">{{ child.title }} (27 games) <span aria-hidden="true">→</span></a>{% endfor %}
+        <a href="{{ '/projects/ember-pocket?cart=cairnlight' | relative_url }}">Cairnlight</a>
+        <a href="{{ '/projects/ember-pocket?cart=ember_brawl' | relative_url }}">Ember Brawl</a>
+        <a href="{{ '/projects/ember-pocket?cart=homefire' | relative_url }}">HOMEFIRE</a>
+        <a href="{{ '/projects/ember-pocket?cart=room_404' | relative_url }}">Room 404</a>
+      </p>
     {% endif %}
     <div class="project-links">
       <a href="{{ include.project.page | append: '#demo-title' }}">Try it live <span aria-hidden="true">→</span></a>
       <a href="{{ include.project.page }}">Overview <span aria-hidden="true">→</span></a>
-      <a href="{{ include.project.repo }}">Source <span aria-hidden="true">↗</span></a>
+      <a href="{{ include.project.repo }}" target="_blank" rel="noopener noreferrer">Source <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
     </div>
   </div>
 </article>

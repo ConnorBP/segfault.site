@@ -409,6 +409,26 @@ def main() -> int:
         old = previous.get(slug, {}) if isinstance(previous.get(slug), dict) else {}
         branch = str(metadata.get("default_branch") or old.get("branch") or "master")
         about = clean_text(str(metadata.get("description") or old.get("about") or project.get("description") or ""), 300)
+        created_at = str(metadata.get("created_at") or "")
+        pushed_at = str(metadata.get("pushed_at") or "")
+        last_commit_date = pushed_at
+        if not unavailable:
+            try:
+                c_body, _ = request(
+                    f"https://api.github.com/repos/{repo}/commits?per_page=1",
+                    accept="application/vnd.github+json",
+                )
+                c_json = json.loads(c_body)
+                if isinstance(c_json, list) and c_json:
+                    c_date = str(((c_json[0].get("commit") or {}).get("committer") or {}).get("date") or "")
+                    if c_date:
+                        last_commit_date = c_date
+            except (OSError, ValueError, urllib.error.URLError, json.JSONDecodeError):
+                pass
+        created_year = int(created_at[:4]) if re.match(r"^\d{4}", created_at) else int(old.get("created_year") or 0)
+        last_commit_year = int(last_commit_date[:4]) if re.match(r"^\d{4}", last_commit_date) else int(old.get("last_commit_year") or created_year)
+        if not last_commit_date:
+            last_commit_date = str(old.get("last_commit_date") or "")
         markdown = ""
         for readme_name in ("README.md", "readme.md", "README"):
             try:
@@ -458,9 +478,12 @@ def main() -> int:
             "about": about,
             "available": not unavailable,
             "branch": branch,
+            "created_year": created_year,
             "files": files,
             "gallery": gallery,
             "language": str(metadata.get("language") or old.get("language") or (project.get("tags") or [""])[0]),
+            "last_commit_date": last_commit_date,
+            "last_commit_year": last_commit_year,
             "overview": overview,
             "stars": int(metadata.get("stargazers_count") or old.get("stars") or 0),
             "thumbnail": thumbnail,
@@ -470,7 +493,7 @@ def main() -> int:
     lines: list[str] = []
     for slug, values in sorted(details.items()):
         lines.append(f"{json.dumps(slug, ensure_ascii=False)}:")
-        for key in ("about", "available", "branch", "language", "stars", "thumbnail"):
+        for key in ("about", "available", "branch", "created_year", "language", "last_commit_date", "last_commit_year", "stars", "thumbnail"):
             value = values[key]
             if isinstance(value, bool):
                 rendered_value = "true" if value else "false"

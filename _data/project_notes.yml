@@ -8,66 +8,90 @@
 #   embed_heading / embed_title: heading and iframe title for the live demo
 #   case_study: list of { label, text } steps (challenge, what was built,
 #               result) shown as a short case study after the live demo
+#   disclaimer: optional lab-only / educational research notice shown under hero
+#   source_links: optional list of { label, path, url } deep-links to standout files
 
 "ember-lang":
-  lede: "An embeddable scripting language that compiles to native machine code at runtime, with a sandbox, hot reload and an optimizing IR backend. It also runs in your browser inside Ember Pocket, a tiny handheld you program live."
+  lede: "A native-JIT embedded scripting language (v1.0.0) with 5 compiler backends, 29 IR optimization and obfuscation passes, GPU @shaders, hot reload, and VST3 audio plugins — even compiling the live neo-noir sunset shader behind this site."
   overview:
-    - "Ember compiles scripts straight to native machine code at runtime: no bytecode VM and no interpreter dispatch loop. It targets x86-64 on Windows and AArch64 on Apple Silicon, and on compute-heavy benchmarks it runs 6–7× faster than AngelScript's bytecode interpreter."
-    - "It is designed to live inside a host such as a game engine, a modding layer, an audio plugin or a data pipeline. Around the JIT it ships a sandbox (instruction budgets, stack-depth guards, traps the host can recover from), hot reload of live modules through stable dispatch slots, signed .em native-code bundles, and a VST3 wrapper for writing audio plugins entirely in Ember."
-    - "Ember Pocket brings it to the browser: a 160×144, 16-colour handheld with a built-in code editor. Its carts are written in Ember and run on Ember's ThinIR interpreter compiled to WebAssembly. Edit a line and the game recompiles as you type, without stopping."
+    - "Ember compiles Rust-like scripts directly to native machine code at runtime — no bytecode VM or interpreter dispatch loop on native hosts. Across five backends it targets x86_64 (Win64 & Linux SysV), AArch64 (macOS Apple Silicon & Linux ARM64), a portable ThinIR interpreter, and an AOT WebAssembly emitter (ember emit-wasm). On compute-heavy benchmarks it runs 6–7× faster than AngelScript's bytecode interpreter and within 1.04× of g++ -O2 on integer division."
+    - "It ships with 30 registered IR pass names (29 unique classes: 23 optimization and 7 obfuscation passes including Cytron-style SSA/mem2reg, LICM, GVN, SCCP, inlining, MBA substitution, and string encryption), a host-safe sandbox (per-frame instruction budgets, stack-depth guards, bounds checks, recoverable traps), live hot-reload with stable dispatch slots, signed/IR/keyed .em bundles (v4/v5/v6), and a VST3 wrapper for writing hot-reloadable DSP audio plugins."
+    - "Its @shader compiler emits GLSL ES 3.00 straight from Ember source — the animated neo-noir sunset running behind this portfolio is compiled from neo_noir_sunset.ember by Ember's own compiler. Verified by 262 CTest definitions and 1,490 .ember language tests."
   highlights:
     - value: "6–7×"
       label: "faster than AngelScript's bytecode interpreter on compute-heavy loops"
-    - value: "2"
-      label: "native backends: x86-64 (Win64) and AArch64 (Apple Silicon)"
-    - value: "23"
-      label: "IR passes: 16 optimization and 7 obfuscation"
-    - value: "WASM"
-      label: "ThinIR interpreter powering the live Ember Pocket demo"
+    - value: "5"
+      label: "compiler backends: Win64, Linux x64, ARM64, ThinIR, and AOT WASM"
+    - value: "29"
+      label: "unique IR passes (23 optimization names + 7 obfuscation passes)"
+    - value: "262"
+      label: "CTest suites and 1,490 .ember language tests keeping it solid"
   case_study:
     - label: "Challenge"
-      text: "Embedded scripting languages usually run a bytecode interpreter. That is safe and easy to reload, but slow in hot loops. Native code is fast, but hard to sandbox and to swap out while the host keeps running."
+      text: "Embedded scripting languages usually trade speed for safety: bytecode interpreters are sandboxed and hot-reloadable but slow in hot loops, while native code is fast yet hard to isolate or swap while a host keeps running."
     - label: "What I built"
-      text: "A JIT that compiles scripts straight to x86-64 and AArch64 machine code through an IR with 23 passes. Around it: a sandbox with instruction budgets, stack guards and recoverable traps, hot reload through stable dispatch slots, signed native bundles and a VST3 wrapper."
+      text: "A C++17 compiler with 5 backends (x86-64, AArch64, ThinIR, AOT WASM), linear-scan register allocation, 29 unique IR passes, a budgeted trap-recoverable sandbox, hot-reloadable .em bundles (v4/v5/v6), a GLSL @shader backend, and a VST3 plugin host."
     - label: "Result"
-      text: "6–7× faster than AngelScript's bytecode interpreter on compute-heavy benchmarks, and within 1.04× of g++ -O2 on integer division. It also runs in the browser as Ember Pocket, with two complete games written in it."
-  embed_heading: "Try Ember Pocket"
-  embed_title: "Ember Pocket, a live-coding handheld running Ember in the browser"
+      text: "6–7× faster than AngelScript on compute loops, within 1.04× of g++ -O2 on integer division, and powerful enough to run a complete 27-game retro console engine (Ember Pocket) plus the live background shader on this site."
+  embed_heading: "Try Ember live"
+  embed_title: "Ember running live inside the Ember Pocket handheld code editor"
+  source_links:
+    - label: "x86-64 emitter"
+      path: "src/thin_emit.cpp"
+      url: "https://github.com/ConnorBP/ember-lang/blob/master/src/thin_emit.cpp"
+    - label: "ARM64 emitter"
+      path: "src/thin_emit_arm64.cpp"
+      url: "https://github.com/ConnorBP/ember-lang/blob/master/src/thin_emit_arm64.cpp"
+    - label: "AOT WASM emitter"
+      path: "src/thin_emit_wasm.cpp"
+      url: "https://github.com/ConnorBP/ember-lang/blob/master/src/thin_emit_wasm.cpp"
+    - label: "Register allocator"
+      path: "src/regalloc.cpp"
+      url: "https://github.com/ConnorBP/ember-lang/blob/master/src/regalloc.cpp"
+    - label: "JIT memory & W^X"
+      path: "src/jit_memory.cpp"
+      url: "https://github.com/ConnorBP/ember-lang/blob/master/src/jit_memory.cpp"
+    - label: "ThinIR interpreter"
+      path: "src/thin_interp.cpp"
+      url: "https://github.com/ConnorBP/ember-lang/blob/master/src/thin_interp.cpp"
 
-"homefire":
-  lede: "A cozy isometric life sim for the Ember Pocket handheld. You look after Wick, a little candle creature, turn his empty cottage into a home, and can rewrite any part of the game while he keeps living."
+"ember-pocket":
+  lede: "A retro fantasy-console game engine (EP-16 / EP-16+, runtime v1.3.0) powered by Ember: 160×144 16-color pixel canvas, GLSL @shader lighting, 8-voice dynamic audio, offline Web PWA, native Linux handheld builds, and 27 playable games you can hot-edit mid-run."
   overview:
-    - "Wick is a wickling: a small candle creature who has moved into an empty cottage at the edge of a cold wood. You keep his five needs up (fuel, rest, joy, tidiness and coziness), earn beads, and spend them on furniture. His head flame shows his mood, and if his fuel runs out he dims to a coal until you relight him."
-    - "In live mode he walks the room on his own and takes your orders. Design mode pauses the clock so you can pick furniture up, turn it, sell it, restyle the floor and walls, or extend the house. A daily letter sets three goals, whittling is a timing mini-game, and at night he dreams."
-    - "The whole game is one Ember source file, about 5,400 lines, running on Ember's ThinIR interpreter in WebAssembly. The editor sits next to the screen, and every edit is hot-swapped while Wick keeps going. Try a blue flame: fill in tint_wick() with pal(BLAZE, TIDE); pal(AMBER, MIST)."
+    - "Ember Pocket turns Ember into a full game engine and virtual handheld. Every cartridge is pure Ember code running at a fixed 60 Hz on a 160×144, 16-color indexed framebuffer with custom palette remapping, lighting planes, GPU @shader post-processing, and an 8-voice chiptune & dynamic audio synth."
+    - "The same console/core C++17 runtime powers both the offline-installable Web PWA (via ThinIR/WASM with live hot-swapping editor, sprite/tilemap/music editors, and a signed Cart Market) and native SDL2/PortMaster builds on RK3326 Linux handhelds like the R36S, RG36, and ANS13."
+    - "Across the catalog sit 27 playable games plus a native bootloader/market and a 50-line live-coding starter — spanning voxel block survival (Cairnlight, 16.7k lines), a 2D fighter (Ember Brawl, 12.6k lines), a 22-room metroidvania (Romi's Castle, 10.6k lines), real-time pixel fluid puzzles (Steamworks, 7.3k lines), a cozy isometric life sim (HOMEFIRE, 6.5k lines), kart racing, rhythm, tactics, pinball, and more."
   highlights:
-    - value: "~5,400"
-      label: "lines of Ember in a single cart"
-    - value: "5"
-      label: "needs to balance: fuel, rest, joy, tidiness and coziness"
+    - value: "27"
+      label: "playable games across survival, fighting, RPG, puzzle, racing & arcade"
+    - value: "160×144"
+      label: "16-color indexed canvas with @shader GPU lighting & 8-voice audio"
     - value: "2"
-      label: "modes: live play and a paused design mode for furnishing"
-    - value: "160×144"
-      label: "pixels and 16 colours on the Ember Pocket screen"
-  embed_heading: "Play HOMEFIRE"
-  embed_title: "HOMEFIRE running on Ember Pocket, with its live code editor"
-
-"last-ember":
-  lede: "An endless runner for the Ember Pocket handheld. You are the last ember of a campfire, blown into a rainy night, and the game recompiles as you edit it without stopping the run."
-  overview:
-    - "Hop puddles and ice shards, dodge rain and sleet, and eat kindling to burn brighter. Your flame's size is both your health and your score multiplier: a bigger flame scores more, but it is also a bigger target. Hold jump for height and press again in the air to flare."
-    - "It is written in Ember, about 850 lines in one cart, and runs on Ember's ThinIR interpreter in WebAssembly. The editor sits beside the screen: lower SPEED_CAP to 400 and the night calms at once, recolour the flame in tint_flame(), or redraw the ice shard, whose pixels are hex digits right in the source."
-  highlights:
-    - value: "~850"
-      label: "lines of Ember, editable while the run continues"
-    - value: "3"
-      label: "heat levels: your flame is your health and your multiplier"
-    - value: "1"
-      label: "source file holds the whole game, sprites included as hex art"
-    - value: "160×144"
-      label: "pixels and 16 colours on the Ember Pocket screen"
-  embed_heading: "Play Last Ember"
-  embed_title: "Last Ember running on Ember Pocket, with its live code editor"
+      label: "shell profiles: EP-16 pocket and EP-16+ with dual sticks & triggers"
+    - value: "137k+"
+      label: "lines of Ember across 29 bundled carts on Web PWA & Linux handhelds"
+  case_study:
+    - label: "Challenge"
+      text: "Prove a custom scripting language can ship real, diverse games — not just Fibonacci benchmarks — while keeping iteration instant in a browser and portable to real pocket hardware."
+    - label: "What I built"
+      text: "The EP-16 / EP-16+ runtime with a 160×144 indexed renderer, GLSL @shader pipeline, 8-voice audio engine, save quotas, live-reloading browser IDE (sprite/tilemap/music tools), Cart Market, and native SDL2/PortMaster builds."
+    - label: "Result"
+      text: "29 bundled carts (27 full games, 137k+ combined lines of Ember) running smoothly in any browser and on physical Linux handhelds — click any game below to swap it live into the console above."
+  embed_heading: "Play Ember Pocket"
+  embed_title: "Ember Pocket game engine running a live-editable cartridge in the browser"
+  source_links:
+    - label: "C++17 console runtime"
+      path: "console/core"
+      url: "https://github.com/ConnorBP/ember-lang/tree/master/console/core"
+    - label: "Web PWA & live IDE"
+      path: "web/console"
+      url: "https://github.com/ConnorBP/ember-lang/tree/master/web/console"
+    - label: "Cairnlight (16.7k LOC)"
+      path: "console/carts/cairnlight.ember"
+      url: "https://github.com/ConnorBP/ember-lang/blob/master/console/carts/cairnlight.ember"
+    - label: "Linux handheld guide"
+      path: "docs/LINUX_HANDHELD.md"
+      url: "https://github.com/ConnorBP/ember-lang/blob/master/docs/LINUX_HANDHELD.md"
 
 "crossy-cars":
   case_study:
@@ -77,6 +101,16 @@
       text: "An isometric driving game in Rust and Bevy, compiled to WebAssembly and WebGL2. 60-second rounds with a combo multiplier up to 5×, five road conditions, timed traffic surges and power-ups, plus a floating analog touch scheme. The leaderboard is an image rendered from live scores and cached at the edge."
     - label: "Result"
       text: "The same codebase runs as a desktop app and at car.segfault.site, playable with a keyboard or a touchscreen."
+  source_links:
+    - label: "Game modes & pacing"
+      path: "src/game_modes.rs"
+      url: "https://github.com/ConnorBP/crossy_cars/blob/master/src/game_modes.rs"
+    - label: "Edge leaderboard"
+      path: "src/leaderboard.rs"
+      url: "https://github.com/ConnorBP/crossy_cars/blob/master/src/leaderboard.rs"
+    - label: "Touch controls"
+      path: "src/touch.rs"
+      url: "https://github.com/ConnorBP/crossy_cars/blob/master/src/touch.rs"
 
 "wasm-battle-arena":
   case_study:
@@ -86,6 +120,16 @@
       text: "A Rust and Bevy arena game with GGRS rollback netcode over WebRTC, deterministic seeded map generation, and a custom Bevy WebRTC plugin. Matchmaking runs on a Cloudflare Worker with a Durable Object, which replaced a dedicated signalling server. Modes: one-on-one Duel, or Last Ghost Standing for 3 to 8 players."
     - label: "Result"
       text: "Peer-to-peer matches on desktop, mobile and web, released by a CI pipeline that size-optimises the WASM build with Binaryen and runs browser smoke tests before it publishes."
+  source_links:
+    - label: "Rust WebRTC bridge"
+      path: "src/cloudflare_net.rs"
+      url: "https://github.com/ConnorBP/wasm_battle_arena/blob/master/src/cloudflare_net.rs"
+    - label: "JS signalling client"
+      path: "src/cloudflare_net.js"
+      url: "https://github.com/ConnorBP/wasm_battle_arena/blob/master/src/cloudflare_net.js"
+    - label: "Deterministic game sim"
+      path: "src/game"
+      url: "https://github.com/ConnorBP/wasm_battle_arena/tree/master/src/game"
 
 "pixel-intelligence":
   case_study:
@@ -95,6 +139,19 @@
       text: "With a team: a React pixel editor with the usual drawing tools, image import that downscales with k-means colour clustering, and AI generation through Stable Horde tuned for pixel-art output. Behind it, a Node and Express API that also runs as Netlify functions, MongoDB for the gallery and JWT sessions."
     - label: "Result"
       text: "A complete editor and a shared, paginated gallery, live on Netlify."
+  source_links:
+    - label: "React app shell"
+      path: "frontend/src/App.jsx"
+      url: "https://github.com/ConnorBP/pixel-intelligence/blob/main/frontend/src/App.jsx"
+    - label: "Editor UI components"
+      path: "frontend/src/components"
+      url: "https://github.com/ConnorBP/pixel-intelligence/tree/main/frontend/src/components"
+    - label: "Express / Netlify API"
+      path: "backend/app.js"
+      url: "https://github.com/ConnorBP/pixel-intelligence/blob/main/backend/app.js"
+    - label: "Auth, gallery & AI routes"
+      path: "backend/routes"
+      url: "https://github.com/ConnorBP/pixel-intelligence/tree/main/backend/routes"
 
 "segfault-license-auth":
   lede: "A licensing platform I designed for selling desktop software: accounts, licenses, device authorization and entitled downloads, checked from a native C++ client. I've published it as a sanitized, multi-service starter."
@@ -109,3 +166,60 @@
       text: "Next.js and Vite front ends on Cloudflare Pages; public and admin Cloudflare Workers for auth, licenses, configuration and R2 file entitlements; a Rust, Actix Web and PostgreSQL onboarding service; and a C++17 authentication client."
     - label: "Result"
       text: "A complete multi-service design, published as an open starter with an automated audit that keeps secrets, keys and binaries out of the public code."
+  source_links:
+    - label: "Public & admin Workers"
+      path: "workers"
+      url: "https://github.com/ConnorBP/segfault_license_auth/tree/master/workers"
+    - label: "Rust Actix services"
+      path: "services"
+      url: "https://github.com/ConnorBP/segfault_license_auth/tree/master/services"
+    - label: "C++17 auth client SDK"
+      path: "sdk"
+      url: "https://github.com/ConnorBP/segfault_license_auth/tree/master/sdk"
+    - label: "End-to-end auth design"
+      path: "AUTH_END_TO_END.md"
+      url: "https://github.com/ConnorBP/segfault_license_auth/blob/master/AUTH_END_TO_END.md"
+
+"lychee":
+  lede: "Legacy Rust research tool exploring out-of-process memory introspection, Source-engine BSP parsing, and GPU overlay rendering in an isolated offline lab."
+  disclaimer: "Archived security research project — published strictly for educational, authorized, and isolated offline lab analysis of memory introspection and anti-cheat threat models."
+  overview:
+    - "Lychee is a legacy Rust exploration of direct memory access (DMA) introspection techniques, paired with a standalone BSP map parser, coordinate projection, and hardware input experiments (arduino). It was built to understand how out-of-process observers read and reconstruct game state without injecting code into the target process."
+    - "Published as an archived engineering reference for studying memory-introspection threat models, defensive detection surfaces, and low-level Rust systems plumbing. Not maintained or intended for unauthorized or live-service use."
+  source_links:
+    - label: "Entry & runtime loop"
+      path: "src/main.rs"
+      url: "https://github.com/ConnorBP/lychee/blob/main/src/main.rs"
+    - label: "BSP map parser"
+      path: "src/bsp_parser"
+      url: "https://github.com/ConnorBP/lychee/tree/main/src/bsp_parser"
+    - label: "Overlay renderer"
+      path: "src/render"
+      url: "https://github.com/ConnorBP/lychee/tree/main/src/render"
+    - label: "Input abstraction"
+      path: "src/human_interface.rs"
+      url: "https://github.com/ConnorBP/lychee/blob/main/src/human_interface.rs"
+    - label: "Arduino / ESP32 sketches"
+      path: "arduino"
+      url: "https://github.com/ConnorBP/lychee/tree/main/arduino"
+
+"0x1337":
+  lede: "Archived C++ reverse-engineering and immediate-mode GUI (Nuklear) hooking study conducted in an isolated offline environment."
+  disclaimer: "Educational reverse-engineering study — archived strictly for authorized, isolated offline lab analysis of in-process hooking, GUI rendering, and defensive anti-tamper concepts."
+  overview:
+    - "A legacy C++ study exploring internal hooking patterns, memory layouts, and immediate-mode GUI overlays via Nuklear. Built to learn how runtime hooks interact with a host process and graphics loop so those attack surfaces are easier to reason about defensively."
+    - "Kept public as an archived learning artifact only — not maintained or intended for use on live servers or systems without explicit authorization."
+
+"dropper":
+  lede: "Minimal C study of reversible Caesar-cipher payload encoding and staged file decoding for malware-analysis and cryptography fundamentals."
+  disclaimer: "Educational cryptography and loader-analysis POC — published strictly for isolated lab study and understanding basic obfuscation patterns seen in defensive security analysis."
+  overview:
+    - "A small two-program C study pairing an encoder (encoder.c) with a loader (main.c). The encoder transforms a benign PNG file using a simple Caesar byte shift, and the loader reverses the cipher, writes the reconstructed bytes back to disk, and opens the image."
+    - "Written to illustrate how elementary encoding schemes conceal static byte signatures on disk — a baseline building block when learning static analysis, entropy inspection, and defensive detection rules."
+
+"usb-host-passthrough":
+  lede: "Teensy 4 C/Arduino USB HID passthrough and serial-bridge firmware built for low-latency input device research and hardware abstraction."
+  disclaimer: "Hardware and USB HID research project — intended for authorized personal hardware, accessibility tooling, automated testing rigs, and isolated lab experiments."
+  overview:
+    - "Firmware for the Teensy 4 microcontroller that sits between a USB keyboard/mouse and a host machine, forwarding HID reports at high polling speed while exposing an optional serial interface for inspecting or transforming input events programmatically."
+    - "Built to study USB host/device enumeration, HID report descriptors, and deterministic microcontroller input pipelines — forming a practical hardware counterpart to the plugin abstraction in inputflow."

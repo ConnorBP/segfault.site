@@ -140,7 +140,7 @@ try {
   }))()`);
   assert(desktop.title.includes("Software Engineer"), `wrong desktop page: ${desktop.title}`);
   assert(desktop.width <= 1440, `desktop horizontal overflow: ${desktop.width}px`);
-  assert(desktop.featured === 9 && desktop.archived === 18, "desktop project counts are wrong");
+  assert(desktop.featured === 8 && desktop.archived === 18, "desktop project counts are wrong");
   assert(desktop.featuredColumns === 2 && desktop.archiveColumns === 3, "desktop grid columns are wrong");
   assert(desktop.brokenImages.length === 0, `broken desktop images: ${desktop.brokenImages.join(", ")}`);
   const embed = await evaluate(`(() => {
@@ -220,17 +220,15 @@ try {
   assert(steps.length === 3 && steps.every(opacity => opacity > 0.99), `case-study steps must be visible after scrolling: ${JSON.stringify(steps)}`);
   await screenshot("ember-full.png");
 
-  for (const [slug, title] of [["homefire", "HOMEFIRE"], ["last-ember", "Last Ember"]]) {
-    await navigate(`/projects/${slug}.html`, 1280, 900);
-    const cart = await evaluate(`(() => ({ h1: document.querySelector('h1')?.textContent.trim(), iframe: document.querySelector('iframe.game-frame')?.getAttribute('src'), parent: document.querySelector('.parent-link')?.getAttribute('href'), demoFirst: document.querySelector('#demo-title').compareDocumentPosition(document.querySelector('#overview-title')) & Node.DOCUMENT_POSITION_FOLLOWING, width: document.documentElement.scrollWidth }))()`);
-    assert(cart.h1 === title && (cart.iframe || "").includes("embed=1") && (cart.iframe || "").includes("shell=1") && (cart.iframe || "").includes("muted=0") && cart.parent === "/projects/ember-lang", `${slug} page did not render: ${JSON.stringify(cart)}`);
-    assert(cart.demoFirst && cart.width <= 1280, `${slug} demo order or layout failed`);
-    await screenshot(`${slug}-full.png`);
-  }
+  await navigate("/projects/ember-pocket.html", 1280, 900);
+  const pocket = await evaluate(`(() => ({ h1: document.querySelector('h1')?.textContent.trim(), iframe: document.querySelector('iframe.game-frame')?.getAttribute('src'), parent: document.querySelector('.parent-link')?.getAttribute('href'), carts: document.querySelectorAll('[data-cart-id]').length, demoFirst: document.querySelector('#demo-title').compareDocumentPosition(document.querySelector('#overview-title')) & Node.DOCUMENT_POSITION_FOLLOWING, width: document.documentElement.scrollWidth }))()`);
+  assert(pocket.h1 === "Ember Pocket" && (pocket.iframe || "").includes("embed=1") && (pocket.iframe || "").includes("shell=1") && (pocket.iframe || "").includes("muted=0") && pocket.parent === "/projects/ember-lang", `ember-pocket page did not render: ${JSON.stringify(pocket)}`);
+  assert(pocket.carts === 29 && pocket.demoFirst && pocket.width <= 1280, `ember-pocket catalog or layout failed: ${JSON.stringify(pocket)}`);
+  await screenshot("ember-pocket-full.png");
 
   const localFailures = failures.filter(failure => failure.includes(siteUrl) || failure.startsWith("exception:") || failure.startsWith("console:"));
   assert(localFailures.length === 0, `browser failures:\n${localFailures.join("\n")}`);
-  console.log("Browser validation passed: desktop, mobile, embeds, embed clicks, scroll reveals, ghost, Ember, HOMEFIRE and Last Ember pages, images, grids, overflow, console/network.");
+  console.log("Browser validation passed: desktop, mobile, embeds, embed clicks, scroll reveals, ghost, Ember, Ember Pocket (29 carts), images, grids, overflow, console/network.");
 } finally {
   try { socket?.close(); } catch {}
   browser.kill();

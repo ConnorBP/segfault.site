@@ -1,0 +1,107 @@
+- id: cpp-kernel-os-vm
+  code: "01 // LOW-LEVEL"
+  tone: amber
+  span: wide
+  title: "C++, Kernel, OS & Custom VMs"
+  summary: "Close-to-metal software built from first principles — freestanding C++ kernels, driver work, custom VM instruction sets, assemblers, and native JIT backends."
+  chips:
+    - C++
+    - Kernel Drivers
+    - OS Development
+    - Custom VM ISAs
+    - JIT Codegen
+    - x86-64 / ARM64
+  filter: systems
+  link_label: "Systems builds"
+
+- id: rust-systems
+  code: "02 // SYSTEMS"
+  tone: cyan
+  span: wide
+  title: "Rust & Systems Programming"
+  summary: "Memory-safe tooling, engines, and WebAssembly targets where predictable latency, explicit layouts, and low overhead matter."
+  chips:
+    - Rust
+    - Systems Programming
+    - WebAssembly
+    - Memory Safety
+    - Concurrency
+    - Benchmarking
+  filter: compilers
+  link_label: "Compiler & VM builds"
+
+- id: reverse-engineering-security
+  code: "03 // OFFENSIVE"
+  tone: rose
+  span: third
+  title: "Reverse Engineering & Security"
+  summary: "Binary analysis, x86 assembly reading, hacking, and security research — tracing how programs actually behave beneath their abstractions."
+  chips:
+    - Reverse Engineering
+    - x86 Assembly
+    - Hacking & Research
+    - DMA Introspection
+    - Memory Analysis
+  filter: security
+  link_label: "Security builds"
+
+- id: teensy-circuits
+  code: "04 // HARDWARE"
+  tone: amber
+  span: third
+  title: "Teensy C & Circuit Design"
+  summary: "Teensy microcontroller programming in C paired with practical circuit design, bridging physical wiring, USB HID firmware, and host software."
+  chips:
+    - Teensy
+    - Microcontroller C
+    - Circuit Design
+    - USB HID
+    - Embedded Firmware
+  filter: embedded
+  link_label: "Embedded builds"
+
+- id: minecraft-game-modding
+  code: "05 // MODDING"
+  tone: cyan
+  span: third
+  title: "Minecraft & Game Modding"
+  summary: "Extending games from the inside out — Minecraft modding, custom mechanics, server plugins, shaders, and retro fantasy-console tooling."
+  chips:
+    - Minecraft Modding
+    - Game Modding
+    - Server Plugins
+    - Shaders
+    - Engine Tooling
+  filter: games
+  link_label: "Game builds"
+
+- id: fullstack-web-api-db
+  code: "06 // FULL-STACK"
+  tone: rose
+  span: wide
+  title: "ReactJS, APIs & Databases"
+  summary: "End-to-end full-stack engineering: ReactJS interfaces and frontend design paired with clean backend API design, database schemas, and edge services."
+  chips:
+    - ReactJS
+    - Frontend Design
+    - Full-Stack Dev
+    - Backend API Design
+    - Database Design
+    - TypeScript
+  filter: web
+  link_label: "Web builds"
+
+- id: pixel-encoding-blockchain
+  code: "07 // NICHE"
+  tone: amber
+  span: wide
+  title: "Tiny Pixel Art Encodings & Niche Tech"
+  summary: "Compact representations for constrained art — tiny pixel-art focused encoding methods, RLE and palette packing — plus niche deep dives like blockchain."
+  chips:
+    - Tiny Pixel Art
+    - Encoding Methods
+    - RLE & Bit-Packing
+    - Blockchain
+    - Protocol Tinkering
+  page: /projects/sixteenbit
+  link_label: "See SixteenBit"

@@ -1,7 +1,8 @@
 - slug: ember-lang
   title: Ember
-  description: An embeddable native-JIT scripting language — sandboxed, hot-reloadable, and running live in your browser on the Ember Pocket handheld.
+  description: A native-JIT embedded scripting language with 5 compiler backends (x86-64, ARM64, ThinIR, AOT WASM), 29 IR passes, GPU @shaders, hot reload, and VST3 audio plugins.
   tags: [C++, JIT Compiler, WASM]
+  categories: [compilers, systems]
   repo: https://github.com/ConnorBP/ember-lang
   page: /projects/ember-lang
   demo: https://ember.segfault.site
@@ -10,25 +11,15 @@
   featured: true
   spotlight: true
 
-- slug: homefire
-  title: HOMEFIRE
-  description: A cozy isometric life sim in Ember. Look after Wick, a little candle creature, and rewrite the game while it runs.
-  tags: [Ember, Life Sim, Live Code]
+- slug: ember-pocket
+  title: Ember Pocket
+  description: A retro fantasy-console game engine (EP-16 / EP-16+) running live-editable Ember games with GPU shaders, 8-voice audio, and 27 playable games on Web PWA and Linux handhelds.
+  tags: [Game Engine, WASM, Shaders]
+  categories: [games, compilers, embedded]
   repo: https://github.com/ConnorBP/ember-lang
-  page: /projects/homefire
-  demo: https://ember.segfault.site/?cart=homefire
+  page: /projects/ember-pocket
+  demo: https://ember.segfault.site
   thumbnail_embed: https://ember.segfault.site/?embed=1&cart=homefire&link=0&muted=1
-  part_of: ember-lang
-  featured: true
-
-- slug: last-ember
-  title: Last Ember
-  description: An endless runner in Ember. A small flame dodges a rainy night, and every line is live code you can edit mid-run.
-  tags: [Ember, Endless Runner, Live Code]
-  repo: https://github.com/ConnorBP/ember-lang
-  page: /projects/last-ember
-  demo: https://ember.segfault.site/?cart=last_ember
-  thumbnail_embed: https://ember.segfault.site/?embed=1&cart=last_ember&link=0&muted=1
   part_of: ember-lang
   featured: true
 
@@ -36,6 +27,7 @@
   title: Crossy Cars
   description: An isometric arcade driving game built with Rust, Bevy, and WebAssembly.
   tags: [Rust, Bevy, WASM]
+  categories: [games]
   repo: https://github.com/ConnorBP/crossy_cars
   page: /car
   demo: https://car.segfault.site
@@ -45,6 +37,7 @@
   title: WASM Battle Arena
   description: A peer-to-peer Rust and WebAssembly arena game with ghosties and lasers.
   tags: [Rust, WebRTC, WASM]
+  categories: [games, web]
   repo: https://github.com/ConnorBP/wasm_battle_arena
   page: /ghost
   demo: https://ghost.segfault.site
@@ -54,6 +47,7 @@
   title: Pixel Intelligence
   description: A full-stack pixel-art editor with K-means processing and generative AI tools.
   tags: [React, AI, Image Processing]
+  categories: [web, ai]
   repo: https://github.com/ConnorBP/pixel-intelligence
   page: /projects/pixel-intelligence
   demo: https://229-pixelai.netlify.app
@@ -63,6 +57,7 @@
   title: License Auth Platform
   description: A multi-service software licensing platform with Cloudflare Workers APIs, a Rust onboarding service and a C++ auth client.
   tags: [TypeScript, Rust, Cloudflare]
+  categories: [web, security, systems]
   repo: https://github.com/ConnorBP/segfault_license_auth
   page: /projects/segfault-license-auth
   featured: true
@@ -71,6 +66,7 @@
   title: Swarm for Pi
   description: Async sub-agent orchestration, workflows, and autonomous task decomposition for Pi.
   tags: [TypeScript, Agents, Tooling]
+  categories: [ai]
   repo: https://github.com/ConnorBP/swarm-pi
   page: /projects/swarm-pi
   featured: true
@@ -79,6 +75,7 @@
   title: Lychee
   description: A GPU-accelerated DMA memory trainer and game telemetry overlay.
   tags: [Rust, DMA, GPU]
+  categories: [security, systems]
   repo: https://github.com/ConnorBP/lychee
   page: /projects/lychee
   featured: true
@@ -87,6 +84,7 @@
   title: Angular Shop
   description: A modern storefront demo built with Angular 17.
   tags: [Angular, TypeScript, Web]
+  categories: [web]
   repo: https://github.com/ConnorBP/angular_shop
   page: /projects/angular-shop
   demo: https://angular.segfault.site
@@ -95,6 +93,7 @@
   title: InputFlow
   description: A flexible input-control plugin abstraction library.
   tags: [Input, Plugins, Library]
+  categories: [systems, embedded]
   repo: https://github.com/ConnorBP/inputflow
   page: /projects/inputflow
 
@@ -102,6 +101,7 @@
   title: SixteenBit
   description: A pixel-art editor and run-length encoding utility.
   tags: [Pixel Art, RLE, Tools]
+  categories: [games, systems]
   repo: https://github.com/ConnorBP/sixteenbit
   page: /projects/sixteenbit
 
@@ -109,6 +109,7 @@
   title: "0x1337"
   description: An educational internal game-hacking proof of concept.
   tags: [C++, Reverse Engineering, Research]
+  categories: [security]
   repo: https://github.com/ConnorBP/0x1337
   page: /projects/0x1337
 
@@ -116,6 +117,7 @@
   title: React Tic-Tac-Toe
   description: The classic strategy game recreated as a responsive React app.
   tags: [React, JavaScript, Game]
+  categories: [web, games]
   repo: https://github.com/ConnorBP/react-tictactoe
   page: /projects/react-tictactoe
 
@@ -123,6 +125,7 @@
   title: Dropper POC
   description: A Caesar-cipher payload dropper proof of concept for security research.
   tags: [Security, Cryptography, Research]
+  categories: [security]
   repo: https://github.com/ConnorBP/dropper
   page: /projects/dropper
 
@@ -130,6 +133,7 @@
   title: USB Host Passthrough
   description: Teensy 4 mouse-input emulation and passthrough firmware.
   tags: [Teensy, Embedded, USB]
+  categories: [embedded, security]
   repo: https://github.com/ConnorBP/usb_host_passthrough
   page: /projects/usb-host-passthrough
 
@@ -137,6 +141,7 @@
   title: Go Web API Utils
   description: Lightweight utilities for serverless REST APIs written in Go.
   tags: [Go, REST, Serverless]
+  categories: [web]
   repo: https://github.com/ConnorBP/go-webapi-utils
   page: /projects/go-webapi-utils
 
@@ -144,6 +149,7 @@
   title: BenchMe
   description: Small, practical benchmarking macros for Rust projects.
   tags: [Rust, Benchmarking, Macros]
+  categories: [systems, compilers]
   repo: https://github.com/ConnorBP/benchme
   page: /projects/benchme
 
@@ -151,6 +157,7 @@
   title: Pokémon Git Tracker
   description: A Git-powered utility for tracking Pokémon data and changes.
   tags: [Git, Automation, Tooling]
+  categories: [ai, web]
   repo: https://github.com/ConnorBP/pokemon-git-tracker
   page: /projects/pokemon-git-tracker
 
@@ -158,6 +165,7 @@
   title: Segfault Ranks
   description: An ELO ranking system plugin for multiplayer game servers.
   tags: [ELO, Game Server, Plugin]
+  categories: [games, web]
   repo: https://github.com/ConnorBP/segfault-ranks
   page: /projects/segfault-ranks
 
@@ -165,6 +173,7 @@
   title: Segfault Database
   description: The persistence layer supporting the Segfault ranking system.
   tags: [Database, Backend, ELO]
+  categories: [web, systems]
   repo: https://github.com/ConnorBP/segfault_database
   page: /projects/segfault-database
 
@@ -172,6 +181,7 @@
   title: Bob OS
   description: A from-scratch operating-system proof of concept.
   tags: [OSDev, Low Level, Systems]
+  categories: [systems, compilers]
   repo: https://github.com/ConnorBP/Bob-OS
   page: /projects/bob-os
 
@@ -179,6 +189,7 @@
   title: BioBox
   description: A virtual machine and assembler implemented in Rust.
   tags: [Rust, VM, Assembler]
+  categories: [compilers, security]
   repo: https://github.com/ConnorBP/biobox
   page: /projects/biobox
 
@@ -186,6 +197,7 @@
   title: Nerd Simulator
   description: A Pong-style game experiment built with the Amethyst engine.
   tags: [Rust, Amethyst, Game]
+  categories: [games]
   repo: https://github.com/ConnorBP/NerdSimulator
   page: /projects/nerd-simulator
 
@@ -193,6 +205,7 @@
   title: Rocket Web Service
   description: A compact web service built with Rust and Rocket.
   tags: [Rust, Rocket, API]
+  categories: [web]
   repo: https://github.com/ConnorBP/rocket-web-service
   page: /projects/rocket-web-service
 
@@ -200,6 +213,7 @@
   title: Rusted Teensy Base
   description: A Rust foundation for building Teensy microcontroller projects.
   tags: [Rust, Teensy, Embedded]
+  categories: [embedded, systems]
   repo: https://github.com/ConnorBP/Rusted-Teensy-Base
   page: /projects/rusted-teensy
 
@@ -207,5 +221,6 @@
   title: Super Marble Battle
   description: A physics-driven marble game built in the Godot engine.
   tags: [Godot, Game, Physics]
+  categories: [games]
   repo: https://github.com/ConnorBP/SuperMarbleBattle
   page: /projects/super-marble-battle
