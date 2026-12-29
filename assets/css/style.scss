@@ -4,8 +4,8 @@
 :root {
   color-scheme: dark;
   --ink: #070614;
-  --panel: rgba(11, 9, 26, .76);
-  --panel-2: rgba(20, 15, 42, .85);
+  --panel: rgba(10, 8, 22, .88);
+  --panel-2: rgba(18, 13, 38, .94);
   --panel-solid: #0d0b1e;
   --text: #fff6ea;
   --muted: #b6b1c8;
@@ -77,8 +77,9 @@ body::before {
   z-index: 10;
   pointer-events: none;
   content: "";
-  opacity: .09;
-  background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(0, 0, 0, .35) 3px 4px);
+  opacity: .07;
+  background: linear-gradient(0deg, transparent 75%, rgba(0, 0, 0, .5) 75%);
+  background-size: 100% 4px;
 }
 
 #noir-bg {
@@ -919,7 +920,9 @@ h1 em, h2 em { color: transparent; font-style: normal; -webkit-text-stroke: 1.5p
 }
 .shader-dock-open[hidden] { display: none !important; }
 
-/* ---- Gaussian backdrop blur on cards & small body text only (big headers stay bare over the sunset) ---- */
+/* ---- Lightweight Gaussian backdrop blur on small standalone text pills & dock only.
+   Giant scrolling grids (e.g. .project-grid = 3.6M+ px^2) skip backdrop-filter so desktop
+   Firefox WebRender & integrated GPUs stay locked at 60 fps during scrolling. ---- */
 .hero-lede,
 .hero-shader-note,
 .hero-availability,
@@ -929,27 +932,7 @@ h1 em, h2 em { color: transparent; font-style: normal; -webkit-text-stroke: 1.5p
 .project-demo-head p,
 .ember-games-sub,
 .contact-section > p:not(.eyebrow),
-.discord-chip,
-.terminal,
-.proof-strip,
-.range-grid,
-.skills-grid,
-.timeline-strip,
-.role-lenses,
-.project-controls,
-.catalog-controls,
-.project-grid,
-.about-section,
-.project-overview,
-.repo-card,
-.case-steps,
-.ecosystem-card,
-.cart-grid,
-.resume-header,
-.resume-card,
-.note-card,
-.now-card,
-.site-footer {
+.discord-chip {
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }

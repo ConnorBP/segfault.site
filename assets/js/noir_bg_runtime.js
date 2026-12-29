@@ -242,7 +242,7 @@
         depth: false,
         stencil: false,
         preserveDrawingBuffer: false,
-        powerPreference: 'low-power'
+        powerPreference: 'default'
       });
     } catch (_) {
       gl = null;
@@ -423,6 +423,9 @@
     var dirtyStatic = true;
     var raf = 0;
     var timerId = 0;
+    var scrollResumeTimer = 0;
+    var scrolling = false;
+    var lastPointerMoveMs = 0;
     var scheduledIntervalMs = 0;
 
     function cancelLoop() {
@@ -438,11 +441,11 @@
     }
 
     function currentFps(now) {
-      var target = Math.max(1, Number(opts.targetFps) || 12);
+      var target = Math.max(1, Number(opts.targetFps) || 6);
       var idle = Math.max(1, Math.min(target, Number(opts.idleFps) || target));
       var burst = Math.max(target, Number(opts.burstFps) || target);
-      if (now < burstUntilMs || starT >= 0) return burst;
-      var idleAfterMs = Math.max(0, Number(opts.idleAfter) || 5.0) * 1000;
+      if (now < burstUntilMs) return burst;
+      var idleAfterMs = Math.max(0, Number(opts.idleAfter) || 3.0) * 1000;
       if (now - lastInteractMs >= idleAfterMs) return idle;
       return target;
     }
@@ -454,7 +457,7 @@
         var until = t + burstSeconds * 1000;
         if (until > burstUntilMs) burstUntilMs = until;
       }
-      if (!paused && !opts.calm && !destroyed && !tabHidden && inView && !contextLost) {
+      if (!paused && !scrolling && !opts.calm && !destroyed && !tabHidden && inView && !contextLost) {
         var wantMs = Math.round(1000 / currentFps(t));
         if (scheduledIntervalMs && wantMs < scheduledIntervalMs * 0.85) {
           cancelLoop();
@@ -483,12 +486,28 @@
       var nextScroll = (frac - 0.15) * (Number(opts.scrollParallax) || 0) * 2.0;
       if (Math.abs(nextScroll - tscrollY) > 0.0005) {
         tscrollY = nextScroll;
-        markActive(0);
       }
+      // Pause WebGL redraws while the user is actively scrolling so Firefox WebRender
+      // / integrated GPUs just composite one cached texture at locked 60 fps.
+      scrolling = true;
+      cancelLoop();
+      if (scrollResumeTimer) clearTimeout(scrollResumeTimer);
+      scrollResumeTimer = setTimeout(function () {
+        scrollResumeTimer = 0;
+        scrolling = false;
+        lastTs = 0;
+        if (!paused && !opts.calm && !destroyed && !tabHidden && inView && !contextLost) {
+          renderFrame();
+          schedule();
+        }
+      }, 180);
     }
 
     function onPointerMove(e) {
-      if (!opts.interactive) return;
+      if (!opts.interactive || scrolling) return;
+      var t = nowMs();
+      if (t - lastPointerMoveMs < 150) return;
+      lastPointerMoveMs = t;
       var rect = canvas.getBoundingClientRect();
       if (rect.width < 1 || rect.height < 1) return;
       tpx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
@@ -612,7 +631,7 @@
     function step(ts) {
       raf = 0;
       scheduledIntervalMs = 0;
-      if (destroyed || paused || opts.calm || tabHidden || !inView || contextLost) return;
+      if (destroyed || paused || scrolling || opts.calm || tabHidden || !inView || contextLost) return;
       if (!lastTs) {
         lastTs = ts;
         schedule();
@@ -623,8 +642,8 @@
         schedule();
         return;
       }
-      // Cap at 0.25s so 8-12 fps keeps real-time animation speed instead of slow motion.
-      var dt = Math.min(0.25, rawDt);
+      // Cap at 0.55s so 2-6 fps keeps real-time animation speed instead of slow motion.
+      var dt = Math.min(0.55, rawDt);
       lastTs = ts;
       simTime += dt;
 
@@ -666,8 +685,7 @@
           starX = 0.08 + Math.random() * 0.45;
           starY = 0.06 + Math.random() * 0.18;
           starT = 0;
-          autoStarIn = 11 + Math.random() * 11;
-          markActive(1.4);
+          autoStarIn = 14 + Math.random() * 12;
         }
       }
 
@@ -676,7 +694,7 @@
     }
 
     function schedule() {
-      if (timerId || raf || destroyed || paused || opts.calm || tabHidden || !inView || contextLost) return;
+      if (timerId || raf || destroyed || paused || scrolling || opts.calm || tabHidden || !inView || contextLost) return;
       var now = nowMs();
       var intervalMs = Math.round(1000 / currentFps(now));
       var elapsed = lastRenderMs ? (now - lastRenderMs) : intervalMs;
@@ -770,6 +788,7 @@
       destroy: function () {
         destroyed = true;
         cancelLoop();
+        if (scrollResumeTimer) clearTimeout(scrollResumeTimer);
         if (ro) ro.disconnect();
         if (io) io.disconnect();
         window.removeEventListener('resize', resize);

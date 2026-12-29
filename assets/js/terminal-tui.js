@@ -681,7 +681,13 @@
         return;
       }
       if (!state.lastTime) state.lastTime = now;
-      var dt = Math.min(80, now - state.lastTime);
+      var rawDt = now - state.lastTime;
+      // Throttle build-step DOM & scroll updates to ~12 Hz instead of 60 Hz forced reflows.
+      if (rawDt < 80) {
+        state.rafId = window.requestAnimationFrame(stepBuild);
+        return;
+      }
+      var dt = Math.min(180, rawDt);
       state.lastTime = now;
 
       if (!state.cmdTyped) {
