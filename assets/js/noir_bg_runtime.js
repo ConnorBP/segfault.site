@@ -217,18 +217,21 @@
     var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     var opts = Object.assign({
       mood: 'dusk',
-      pixelScale: 5,
-      maxPixels: 52000,
+      pixelScale: 7,
+      maxPixels: 28000,
       targetFps: 12,
-      idleFps: 8,
-      burstFps: 24,
-      idleAfter: 5.0,
+      idleFps: 3,
+      burstFps: 15,
+      idleAfter: 3.0,
+      scrollDriven: true,
+      scrollTimeRange: 18.0,
+      interactivePointer: false,
       interactive: true,
       scrollParallax: 0.22,
-      bloom: 0.38,
-      vignette: 0.32,
+      bloom: 0.28,
+      vignette: 0.38,
       scrim: 0.0,
-      grain: 0.012,
+      grain: 0.0,
       paused: false,
       calm: mq ? mq.matches : false,
       onMoodChange: null
@@ -405,6 +408,9 @@
     var tpx = 0.5, tpy = 0.42;
     var pwarm = 0, tpwarm = 0;
     var scrollY = 0, tscrollY = 0;
+    var scrollFrac = 0;
+    var lastRenderedFrac = -1;
+    var scrollRaf = 0;
     var ripples = [
       { x: 0.5, y: 0.78, t: -1 },
       { x: 0.5, y: 0.78, t: -1 },
@@ -413,6 +419,7 @@
     ];
     var rslot = 0;
     var starX = 0.22, starY = 0.14, starT = -1;
+    var manualStar = false;
     var autoStarIn = 7.5;
     var idleTimer = 0;
     var paused = !!opts.paused;
@@ -437,11 +444,50 @@
         cancelAnimationFrame(raf);
         raf = 0;
       }
+      if (scrollRaf) {
+        cancelAnimationFrame(scrollRaf);
+        scrollRaf = 0;
+      }
       scheduledIntervalMs = 0;
     }
 
+    function hasActiveTransient() {
+      for (var i = 0; i < 4; i++) {
+        if (ripples[i].t >= 0) return true;
+      }
+      if (manualStar && starT >= 0) return true;
+      for (var k = 0; k < 48; k++) {
+        if (Math.abs(targetPal[k] - curPal[k]) > 0.004) return true;
+      }
+      return false;
+    }
+
+    function applyScrollState() {
+      var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      scrollFrac = Math.max(0, Math.min(1, (window.scrollY || 0) / maxScroll));
+      tscrollY = (scrollFrac - 0.15) * (Number(opts.scrollParallax) || 0) * 2.0;
+      if (opts.scrollDriven) {
+        scrollY = tscrollY;
+        simTime = scrollFrac * (Number(opts.scrollTimeRange) || 18.0);
+        if (!manualStar) {
+          // Deterministic shooting stars driven purely by scroll position.
+          if (scrollFrac >= 0.16 && scrollFrac <= 0.28) {
+            starX = 0.14;
+            starY = 0.10;
+            starT = ((scrollFrac - 0.16) / 0.12) * 1.35;
+          } else if (scrollFrac >= 0.58 && scrollFrac <= 0.70) {
+            starX = 0.44;
+            starY = 0.15;
+            starT = ((scrollFrac - 0.58) / 0.12) * 1.35;
+          } else {
+            starT = -1;
+          }
+        }
+      }
+    }
+
     function currentFps(now) {
-      var target = Math.max(1, Number(opts.targetFps) || 6);
+      var target = Math.max(1, Number(opts.targetFps) || 12);
       var idle = Math.max(1, Math.min(target, Number(opts.idleFps) || target));
       var burst = Math.max(target, Number(opts.burstFps) || target);
       if (now < burstUntilMs) return burst;
@@ -457,10 +503,13 @@
         var until = t + burstSeconds * 1000;
         if (until > burstUntilMs) burstUntilMs = until;
       }
-      if (!paused && !scrolling && !opts.calm && !destroyed && !tabHidden && inView && !contextLost) {
+      if (!paused && !opts.calm && !destroyed && !tabHidden && inView && !contextLost) {
+        if (opts.scrollDriven && !hasActiveTransient()) return;
         var wantMs = Math.round(1000 / currentFps(t));
         if (scheduledIntervalMs && wantMs < scheduledIntervalMs * 0.85) {
           cancelLoop();
+          schedule();
+        } else if (!raf && !timerId) {
           schedule();
         }
       }
@@ -475,20 +524,49 @@
       starX = Math.max(0.06, Math.min(0.58, cx - 0.14));
       starY = Math.max(0.06, Math.min(0.28, 0.08 + Math.random() * 0.18));
       starT = 0;
-      autoStarIn = 9 + Math.random() * 9;
-      markActive(1.6);
-      if ((paused || opts.calm) && !destroyed && !contextLost) renderFrame();
+      manualStar = true;
+      autoStarIn = 14 + Math.random() * 12;
+      if ((paused || opts.calm) && !destroyed && !contextLost) {
+        renderFrame();
+        return;
+      }
+      lastTs = 0;
+      markActive(1.8);
     }
 
     function updateScroll() {
-      var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      var frac = Math.max(0, Math.min(1, (window.scrollY || 0) / maxScroll));
-      var nextScroll = (frac - 0.15) * (Number(opts.scrollParallax) || 0) * 2.0;
-      if (Math.abs(nextScroll - tscrollY) > 0.0005) {
-        tscrollY = nextScroll;
+      if (opts.scrollDriven) {
+        if (paused || destroyed || contextLost || tabHidden) return;
+        if (scrollRaf) return;
+        scrollRaf = requestAnimationFrame(function () {
+          scrollRaf = 0;
+          if (paused || destroyed || contextLost || tabHidden) return;
+          var prevFrac = lastRenderedFrac;
+          applyScrollState();
+          // Skip redundant redraws when scroll position barely changed or redraws are too close together.
+          if (prevFrac >= 0 && Math.abs(scrollFrac - prevFrac) < 0.006) return;
+          if (lastRenderMs && (nowMs() - lastRenderMs) < 48) {
+            if (!scrollResumeTimer) {
+              scrollResumeTimer = setTimeout(function () {
+                scrollResumeTimer = 0;
+                if (paused || destroyed || contextLost || tabHidden) return;
+                applyScrollState();
+                lastRenderedFrac = scrollFrac;
+                renderFrame();
+              }, 60);
+            }
+            return;
+          }
+          if (scrollResumeTimer) {
+            clearTimeout(scrollResumeTimer);
+            scrollResumeTimer = 0;
+          }
+          lastRenderedFrac = scrollFrac;
+          renderFrame();
+        });
+        return;
       }
-      // Pause WebGL redraws while the user is actively scrolling so Firefox WebRender
-      // / integrated GPUs just composite one cached texture at locked 60 fps.
+      applyScrollState();
       scrolling = true;
       cancelLoop();
       if (scrollResumeTimer) clearTimeout(scrollResumeTimer);
@@ -504,7 +582,7 @@
     }
 
     function onPointerMove(e) {
-      if (!opts.interactive || scrolling) return;
+      if (!opts.interactive || !opts.interactivePointer || scrolling) return;
       var t = nowMs();
       if (t - lastPointerMoveMs < 150) return;
       lastPointerMoveMs = t;
@@ -514,6 +592,13 @@
       tpy = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
       tpwarm = 1.0;
       idleTimer = 0;
+      if (opts.scrollDriven) {
+        px = tpx;
+        py = tpy;
+        pwarm = 0.65;
+        renderFrame();
+        return;
+      }
       markActive(0);
     }
 
@@ -645,26 +730,32 @@
       // Cap at 0.55s so 2-6 fps keeps real-time animation speed instead of slow motion.
       var dt = Math.min(0.55, rawDt);
       lastTs = ts;
-      simTime += dt;
+      if (!opts.scrollDriven) {
+        simTime += dt;
+      }
 
       // Smooth pointer easing and gentle idle fade.
       var ease = 1 - Math.exp(-dt * 5.2);
       px += (tpx - px) * ease;
       py += (tpy - py) * ease;
-      scrollY += (tscrollY - scrollY) * (1 - Math.exp(-dt * 6.0));
+      if (!opts.scrollDriven) {
+        scrollY += (tscrollY - scrollY) * (1 - Math.exp(-dt * 6.0));
+      }
       idleTimer += dt;
       if (idleTimer > 2.8) tpwarm = 0;
       pwarm += (tpwarm - pwarm) * (1 - Math.exp(-dt * 3.0));
 
       // Smooth mood palette cross-fade.
-      var blend = 1 - Math.exp(-dt * 3.8);
+      var blend = 1 - Math.exp(-dt * 5.5);
       var palDelta = 0;
       for (var k = 0; k < 48; k++) {
         var diff = targetPal[k] - curPal[k];
         curPal[k] += diff * blend;
         palDelta += Math.abs(diff);
       }
-      if (palDelta > 0.02) {
+      if (palDelta <= 0.02) {
+        curPal.set(targetPal);
+      } else {
         var fadeUntil = nowMs() + 300;
         if (fadeUntil > burstUntilMs) burstUntilMs = fadeUntil;
       }
@@ -676,25 +767,39 @@
           if (ripples[i].t > 3.2) ripples[i].t = -1;
         }
       }
-      if (starT >= 0) {
+      if (manualStar && starT >= 0) {
         starT += dt;
-        if (starT > 1.35) starT = -1;
-      } else {
-        autoStarIn -= dt;
-        if (autoStarIn <= 0) {
-          starX = 0.08 + Math.random() * 0.45;
-          starY = 0.06 + Math.random() * 0.18;
-          starT = 0;
-          autoStarIn = 14 + Math.random() * 12;
+        if (starT > 1.35) {
+          starT = -1;
+          manualStar = false;
+        }
+      } else if (!opts.scrollDriven) {
+        if (starT >= 0) {
+          starT += dt;
+          if (starT > 1.35) starT = -1;
+        } else {
+          autoStarIn -= dt;
+          if (autoStarIn <= 0) {
+            starX = 0.08 + Math.random() * 0.45;
+            starY = 0.06 + Math.random() * 0.18;
+            starT = 0;
+            autoStarIn = 14 + Math.random() * 12;
+          }
         }
       }
 
       renderFrame();
+      // In scrollDriven mode, stop all timers as soon as transient clicks/mood fades end (0% idle CPU/GPU!).
+      if (opts.scrollDriven && !hasActiveTransient()) {
+        lastTs = 0;
+        return;
+      }
       schedule();
     }
 
     function schedule() {
       if (timerId || raf || destroyed || paused || scrolling || opts.calm || tabHidden || !inView || contextLost) return;
+      if (opts.scrollDriven && !hasActiveTransient()) return;
       var now = nowMs();
       var intervalMs = Math.round(1000 / currentFps(now));
       var elapsed = lastRenderMs ? (now - lastRenderMs) : intervalMs;
@@ -738,9 +843,10 @@
     if (mq && mq.addEventListener) mq.addEventListener('change', onReducedMotion);
 
     resize();
-    updateScroll();
+    applyScrollState();
+    lastRenderedFrac = scrollFrac;
     renderFrame();
-    schedule();
+    if (!opts.scrollDriven) schedule();
 
     return {
       backend: 'webgl2',
@@ -750,8 +856,12 @@
         targetPal = palTables[moodIdx];
         if (paused || opts.calm) curPal.set(targetPal);
         if (typeof opts.onMoodChange === 'function') opts.onMoodChange(moods[moodIdx].id, moodIdx);
-        markActive(1.5);
-        if (paused || opts.calm) renderFrame();
+        if (paused || opts.calm) {
+          renderFrame();
+        } else {
+          lastTs = 0;
+          markActive(1.2);
+        }
       },
       getMood: function () { return moods[moodIdx].id; },
       setOptions: function (next) {
