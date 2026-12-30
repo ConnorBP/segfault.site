@@ -1,0 +1,258 @@
+[
+  {
+    "id": 0,
+    "name": "Classic Hero",
+    "colors": [
+      null,
+      "#1D1626",
+      "#FAF3E0",
+      "#F2C29B",
+      "#D94B43",
+      "#36558F",
+      "#39D9A9",
+      "#F0B440"
+    ],
+    "bg1": "#2C3E58",
+    "bg2": "#5E435A"
+  },
+  {
+    "id": 1,
+    "name": "Dungeon Slate",
+    "colors": [
+      null,
+      "#141824",
+      "#E2ECF5",
+      "#B8A9A3",
+      "#4B6488",
+      "#2E3A52",
+      "#3CE6F5",
+      "#D49E48"
+    ],
+    "bg1": "#262A38",
+    "bg2": "#4A3832"
+  },
+  {
+    "id": 2,
+    "name": "Forest Ranger",
+    "colors": [
+      null,
+      "#1E1A14",
+      "#F5F2E6",
+      "#DFB392",
+      "#4C8C4A",
+      "#355336",
+      "#F2C94C",
+      "#A66E38"
+    ],
+    "bg1": "#293D38",
+    "bg2": "#5A4A36"
+  },
+  {
+    "id": 3,
+    "name": "Royal Crimson",
+    "colors": [
+      null,
+      "#1C1018",
+      "#FFF5F7",
+      "#E6B8A2",
+      "#C92A42",
+      "#4A235A",
+      "#FF6EC7",
+      "#F4C430"
+    ],
+    "bg1": "#2E1F38",
+    "bg2": "#6B3242"
+  },
+  {
+    "id": 4,
+    "name": "Cyber Vapor",
+    "colors": [
+      null,
+      "#120B29",
+      "#F0FAFF",
+      "#D2B7E5",
+      "#FF2A85",
+      "#3B1D6E",
+      "#00F5FF",
+      "#5BFFB0"
+    ],
+    "bg1": "#1E1740",
+    "bg2": "#164C6E"
+  },
+  {
+    "id": 5,
+    "name": "Game Boy",
+    "colors": [
+      null,
+      "#0F380F",
+      "#E8F8D8",
+      "#A8C956",
+      "#3E753E",
+      "#214F24",
+      "#7CB838",
+      "#C8E878"
+    ],
+    "bg1": "#22352C",
+    "bg2": "#435A46"
+  },
+  {
+    "id": 6,
+    "name": "Undead Bone",
+    "colors": [
+      null,
+      "#1A1021",
+      "#EFECE1",
+      "#C8C4B4",
+      "#4E5669",
+      "#2B2D3E",
+      "#9EFF3B",
+      "#9C7A4C"
+    ],
+    "bg1": "#282336",
+    "bg2": "#3A4744"
+  },
+  {
+    "id": 7,
+    "name": "Solar Gold",
+    "colors": [
+      null,
+      "#291A10",
+      "#FFFDF0",
+      "#E8C19A",
+      "#F2A922",
+      "#2B7BBB",
+      "#5CE1FF",
+      "#C85A17"
+    ],
+    "bg1": "#365278",
+    "bg2": "#7A5438"
+  },
+  {
+    "id": 8,
+    "name": "Arctic Frost",
+    "colors": [
+      null,
+      "#111C2E",
+      "#EDF7FC",
+      "#C8DBE6",
+      "#3E8BB0",
+      "#234768",
+      "#5FF5E8",
+      "#89B4E8"
+    ],
+    "bg1": "#1D2F45",
+    "bg2": "#3A5A70"
+  },
+  {
+    "id": 9,
+    "name": "Ember Forge",
+    "colors": [
+      null,
+      "#1D1514",
+      "#F5ECE2",
+      "#C9A798",
+      "#C94824",
+      "#424652",
+      "#FFA726",
+      "#E8C170"
+    ],
+    "bg1": "#2B2022",
+    "bg2": "#5E3024"
+  },
+  {
+    "id": 10,
+    "name": "Pastel Fairy",
+    "colors": [
+      null,
+      "#2E1E36",
+      "#FFF7F2",
+      "#F7D1C6",
+      "#F28FB1",
+      "#7B6FA8",
+      "#6CE5C8",
+      "#F9DC7E"
+    ],
+    "bg1": "#382A4D",
+    "bg2": "#63466E"
+  },
+  {
+    "id": 11,
+    "name": "Desert Nomad",
+    "colors": [
+      null,
+      "#2C1914",
+      "#FAF0DA",
+      "#DFB084",
+      "#C9683A",
+      "#6B4B3B",
+      "#2EC4B6",
+      "#E9C46A"
+    ],
+    "bg1": "#3E2B26",
+    "bg2": "#75543E"
+  },
+  {
+    "id": 12,
+    "name": "Void Arcane",
+    "colors": [
+      null,
+      "#120D1E",
+      "#EAE2FA",
+      "#BAA6D8",
+      "#6D3EC4",
+      "#2C1F4A",
+      "#FFD84D",
+      "#C76CF5"
+    ],
+    "bg1": "#1B142E",
+    "bg2": "#3D285E"
+  },
+  {
+    "id": 13,
+    "name": "Swamp Witch",
+    "colors": [
+      null,
+      "#1B1F16",
+      "#ECEBD8",
+      "#B6BF95",
+      "#5A7A42",
+      "#36422C",
+      "#C6F03A",
+      "#B5673B"
+    ],
+    "bg1": "#242E25",
+    "bg2": "#464E35"
+  },
+  {
+    "id": 14,
+    "name": "Sakura Blade",
+    "colors": [
+      null,
+      "#1C1724",
+      "#FAF2F5",
+      "#F2C6CE",
+      "#D64550",
+      "#303B66",
+      "#FF8FAB",
+      "#E6C27A"
+    ],
+    "bg1": "#26243D",
+    "bg2": "#5C3B52"
+  },
+  {
+    "id": 15,
+    "name": "Vintage Sepia",
+    "colors": [
+      null,
+      "#261A12",
+      "#F5ECD7",
+      "#D9BA94",
+      "#8F563B",
+      "#4A3426",
+      "#4DA88D",
+      "#C98A4B"
+    ],
+    "bg1": "#33271F",
+    "bg2": "#5E4B3B"
+  }
+]

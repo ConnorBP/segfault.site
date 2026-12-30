@@ -17,7 +17,7 @@
   shell: EP-16
   tier: flagship
   image: "/assets/images/projects/ember-pocket/icons/ember_brawl.png"
-  summary: A full 2D fighting game with four Ember-world fighters, light/heavy/throw combat, blocking, and a four-fight arcade ladder culminating in a king boss.
+  summary: A full 2D fighting game with four Ember-world fighters, light/heavy/throw combat, blocking, and a four-fight arcade ladder ending in a king boss.
 
 - id: romis_castle
   title: Romi's Castle
@@ -26,7 +26,7 @@
   shell: EP-16
   tier: flagship
   image: "/assets/images/projects/ember-pocket/icons/romis_castle.png"
-  summary: A 22-room metroidvania platformer across 8 castle zones. Unlock Flutter, Glide, Dash, and Hover wing gifts to defeat Bellmaw and reclaim the Crown.
+  summary: A 22-room metroidvania platformer across 8 castle zones. Earn Flutter, Glide, Dash, and Hover wing gifts to defeat Bellmaw and reclaim the Crown.
 
 - id: steamworks
   title: Steamworks
@@ -53,7 +53,7 @@
   shell: EP-16
   tier: flagship
   image: "/assets/images/projects/ember-pocket/icons/mosskeep.png"
-  summary: The Sunken Watch — an atmospheric dungeon explorer spanning six flooded chambers with lore steles, key puzzles, and snapshot-based chamber retry.
+  summary: "The Sunken Watch: an atmospheric dungeon explorer spanning six flooded chambers with lore steles, key puzzles, and snapshot-based chamber retry."
 
 - id: wildfire_karts
   title: Wildfire Karts
@@ -143,7 +143,7 @@
   shell: EP-16
   tier: featured
   image: "/assets/images/projects/ember-pocket/icons/ember_pinball.png"
-  summary: Forge Table — tactile sub-stepped 2D physics pinball with lane cycling, flippers, bumpers, and volcanic lights.
+  summary: "Forge Table: tactile sub-stepped 2D physics pinball with lane cycling, flippers, bumpers, and volcanic lights."
 
 - id: cinder_run
   title: Cinder Run
@@ -242,7 +242,7 @@
   shell: EP-16
   tier: arcade
   image: "/assets/images/projects/ember-pocket/icons/last_ember.png"
-  summary: Rainy-night endless runner where your flame's size is both your health and score multiplier — editable mid-run.
+  summary: Rainy-night endless runner where your flame's size is both your health and score multiplier, editable mid-run.
 
 - id: launcher
   title: Bootloader & Market
@@ -260,4 +260,4 @@
   shell: EP-16
   tier: tool
   image: "/assets/images/projects/ember-pocket/icons/hello.png"
-  summary: A 50-line live-coding starter cart showing sprites, input, and sound — edit a number and watch it hot-swap live.
+  summary: A 50-line live-coding starter cart showing sprites, input, and sound. Edit a number and watch it hot-swap live.

@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Resume
-description: Print-ready engineering resume for Connor Postma — software engineer, security researcher, and IT technician building compilers, games, and low-level tools.
+description: "Print-ready engineering resume for Connor Postma: software engineer, security researcher, and IT technician building compilers, games, and low-level tools."
 permalink: /resume
 ---
 {% assign now_year = 'now' | date: '%Y' | plus: 0 %}
@@ -42,7 +42,7 @@ permalink: /resume
     <p class="eyebrow"><span aria-hidden="true">0{{ sec_num }}.</span> FOCUS</p>
     <h2 id="resume-focus-title">Engineering focus</h2>
     <p>
-      Open to roles spanning Software Engineering, Systems &amp; Compilers, Game Engine &amp; Developer Tools, and Security Research. Most comfortable where abstractions leak — compiler backends, memory layouts, deterministic networking, embedded firmware, and end-to-end backend/API reliability.
+      Open to roles spanning Software Engineering, Systems &amp; Compilers, Game Engine &amp; Developer Tools, and Security Research. Most comfortable where abstractions leak: compiler backends, memory layouts, deterministic networking, embedded firmware, and end-to-end backend/API reliability.
     </p>
   </section>
 
@@ -128,7 +128,7 @@ permalink: /resume
     <h2 id="resume-oss-title">Open-source contributions</h2>
     <ul class="resume-list">
       <li>
-        <strong><a href="https://github.com/memflow/memflow" target="_blank" rel="noopener noreferrer">memflow <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></strong> — Contributor to the open-source physical memory introspection framework written in Rust.
+        <strong><a href="https://github.com/memflow/memflow" target="_blank" rel="noopener noreferrer">memflow <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></strong>: contributor to the open-source physical memory introspection framework written in Rust.
       </li>
       <li>
         Active user and ecosystem builder around Rust, Bevy, Godot, WebAssembly, and Cloudflare Workers.

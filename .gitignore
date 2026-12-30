@@ -5,3 +5,4 @@ _site
 .sass-cache
 tmp
 vendor
+tools/sixteenbit-wasm/target

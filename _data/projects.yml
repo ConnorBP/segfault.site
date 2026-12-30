@@ -99,11 +99,12 @@
 
 - slug: sixteenbit
   title: SixteenBit
-  description: A pixel-art editor and run-length encoding utility.
-  tags: [Pixel Art, RLE, Tools]
-  categories: [games, systems]
+  description: Three-repo on-chain pixel-art platform (Rust Mirror-RLE v3 encoder and Bevy studio, Solidity SVG/NFT contracts, React + Three.js web app) live at 16bit.money.
+  tags: [Rust, Solidity, React, WebGL]
+  categories: [games, systems, web]
   repo: https://github.com/ConnorBP/sixteenbit
   page: /projects/sixteenbit
+  demo: https://16bit.money
 
 - slug: "0x1337"
   title: "0x1337"

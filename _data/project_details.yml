@@ -16,7 +16,7 @@
     - "README.md"
   gallery: []
   overview:
-    - "This is a fairly basic CSGO Internal Cheat utilizing Nuklear for GUI. Designed this to learn Nuklear gui and try out some novel internal features and detection evaision methods."
+    - "This is a fairly basic CSGO Internal Cheat using Nuklear for GUI. Designed this to learn Nuklear gui and try out some novel internal features and detection evasion methods."
 "angular-shop":
   about: "A demo webstore designed in angular"
   available: true
@@ -182,7 +182,7 @@
     - "/assets/images/projects/ember-lang/gallery-1.png"
     - "/assets/images/projects/ember-pocket/cairnlight-lights.png"
   overview:
-    - "A native-JIT embedded scripting language. Ember compiles scripts to native machine code (x86-64 on Windows/MinGW, AArch64 on macOS Apple Silicon) at runtime — no interpreter dispatch loop, no bytecode VM. A hot loop runs as real native instructions, not a switch-on-opcode interpreter, so it posts 6-7x faster than AngelScript's bytecode interpreter on compute- heavy workloads (fib, tight_loop, nested_calls) and within 1.04x of g++-O2 on integer division (the one path where ember's tree-walker codegen is already near-optimal). Around that core it ships a real sandbox (per-frame byte budget, stack-depth guard, recoverable traps — a fault unwinds to your host, it doesn't kill the process), hot-reload of live modules with stable dispatch slots, .em module bundling (signed, native-code bundles with a relocation contract, plus a v5 IR-on-disk variant that is re-emitted to x64 at load time), a VST3 audio plugin wrapper (write VST plugins fully in ember with hot-reload DSP), and a Rust-like syntax built for game-engine / modding embedding."
+    - "A native-JIT embedded scripting language. Ember compiles scripts to native machine code (x86-64 on Windows/MinGW, AArch64 on macOS Apple Silicon) at runtime with no interpreter dispatch loop and no bytecode VM. A hot loop runs as real native instructions, not a switch-on-opcode interpreter, so it posts 6-7x faster than AngelScript's bytecode interpreter on compute-heavy workloads (fib, tight_loop, nested_calls) and within 1.04x of g++-O2 on integer division (the one path where ember's tree-walker codegen is already near-optimal). Around that core it ships a real sandbox (per-frame byte budget, stack-depth guard, recoverable traps: a fault unwinds to your host, it doesn't kill the process), hot-reload of live modules with stable dispatch slots, .em module bundling (signed, native-code bundles with a relocation contract, plus a v5 IR-on-disk variant that is re-emitted to x64 at load time), a VST3 audio plugin wrapper (write VST plugins fully in ember with hot-reload DSP), and a Rust-like syntax built for game-engine / modding embedding."
 "ember-pocket":
   about: "Retro fantasy-console game engine (EP-16 / EP-16+) powered by Ember, with 27 playable games, GPU @shaders, 8-voice audio, Web PWA, and native Linux handheld support."
   available: true
@@ -489,31 +489,35 @@
   overview:
     - "An RWS Ranking System for CSGO Community Servers"
 "sixteenbit":
-  about: "A pixel-art editor and run-length encoding utility."
+  about: "On-chain 16x16 pixel-art platform built across three repos: Rust Mirror-RLE v3 encoder and Bevy studio, Solidity SVG/NFT contracts, and the React + Three.js app at 16bit.money."
   available: true
   branch: "master"
   created_year: 2023
-  language: "Pixel Art"
-  last_commit_date: "2024-09-05T18:08:30Z"
-  last_commit_year: 2024
+  language: "Rust / Solidity / React"
+  last_commit_date: "2026-12-30T19:08:12Z"
+  last_commit_year: 2026
   stars: 1
-  thumbnail: "/assets/images/projects/sixteenbit/gallery-1.png"
+  thumbnail: "/assets/images/projects/sixteenbit/studio.png"
   files:
     - "src"
-    - ".gitignore"
-    - "Cargo.lock"
+    - "tests"
+    - "fixtures"
+    - "docs"
+    - "assets"
     - "Cargo.toml"
+    - "Cargo.lock"
+    - "build.rs"
     - "EDITOR.md"
     - "README.md"
-    - "app.ico"
-    - "build.rs"
-    - "icon.xcf"
-    - "rle_char1.xcf"
   gallery:
-    - "/assets/images/projects/sixteenbit/gallery-1.png"
+    - "/assets/images/projects/sixteenbit/studio.png"
+    - "/assets/images/projects/sixteenbit/home.png"
+    - "/assets/images/projects/sixteenbit/gallery.png"
+    - "/assets/images/projects/sixteenbit/spotlight_40.png"
+    - "/assets/images/projects/sixteenbit/card3d-mythic.png"
   overview:
-    - "Stores pixel art assets in super small domain-specific implementation of rle and 1bit encoding. These assets are then combined by some rules (or DNA) to generate some final image from any psudo-random value. Useful for unique avatar generation, or NFT avatars."
-    - "this character can be loaded with the following encoded string: 481220042001216221016041604160016040c060c040600166016122610280628001608660018403a403a002a003a002a002210221"
+    - "Stores 16x16 indexed-color pixel art in compact Mirror-RLE v3 bytecode (1 byte per run with a bijective 1-byte header for offset, width, and horizontal symmetry). Assets compile straight into Solidity smart-contract bytecode and render to SVG on-chain at 16bit.money."
+    - "Legacy v1 character string: <code class=\"rle-string\">481220042001216221016041604160016040c060c040600166016122610280628001608660018403a403a002a003a002a002210221</code>"
 "super-marble-battle":
   about: "A fun game to play with friends! Running on v3.1.1.devel.custombuild.b5d9099626c4c180403baf0b75bd286a6b65c981"
   available: true
@@ -606,5 +610,5 @@
   gallery:
     - "/assets/images/projects/wasm-battle-arena/gallery-1.gif"
   overview:
-    - "A competitive ghost battling game: two-player Duel or 3–8 player Last Ghost Standing, first to three round wins."
-    - "Designed in Bevy game engine initially based on the following game design tutorial series: https://johanhelsing.studio/posts/extreme-bevy Project for me to learn the basics of the bevy ecs system as well as: peer2peer deterministic synchronized game states utilizing ggrs rollback, wave function map generation, deterministic random generation, and other novel game design concepts."
+    - "A competitive ghost battling game: two-player Duel or 3-8 player Last Ghost Standing, first to three round wins."
+    - "Designed in Bevy game engine initially based on the following game design tutorial series: https://johanhelsing.studio/posts/extreme-bevy Project for me to learn the basics of the bevy ecs system as well as: peer2peer deterministic synchronized game states using ggrs rollback, wave function map generation, deterministic random generation, and other novel game design concepts."

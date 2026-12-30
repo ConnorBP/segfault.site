@@ -47,22 +47,22 @@
     const ROLE_DEFS = {
       systems: {
         label: "Systems / Compilers",
-        summary: "Curated 4 builds for systems, compiler, and VM roles: Ember, BioBox, Bob OS & BenchMe.",
+        summary: "4 picked builds for systems, compiler, and VM roles: Ember, BioBox, Bob OS & BenchMe.",
         slugs: new Set(["ember-lang", "biobox", "bob-os", "benchme"]),
       },
       games: {
         label: "Games & Engines",
-        summary: "Curated 4 builds for game engine & gameplay roles: Ember Pocket, Crossy Cars, WASM Battle Arena & Super Marble Battle.",
+        summary: "4 picked builds for game engine & gameplay roles: Ember Pocket, Crossy Cars, WASM Battle Arena & Super Marble Battle.",
         slugs: new Set(["ember-pocket", "crossy-cars", "wasm-battle-arena", "super-marble-battle"]),
       },
       security: {
         label: "Security & RE",
-        summary: "Curated 4 builds for security & reverse-engineering roles: Lychee, License Auth, 0x1337 & USB Host Passthrough.",
+        summary: "4 picked builds for security & reverse-engineering roles: Lychee, License Auth, 0x1337 & USB Host Passthrough.",
         slugs: new Set(["lychee", "segfault-license-auth", "0x1337", "usb-host-passthrough"]),
       },
       fullstack: {
         label: "Full-Stack & AI",
-        summary: "Curated 4 builds for full-stack, API & AI roles: License Auth, Pixel Intelligence, Swarm for Pi & Angular Shop.",
+        summary: "4 picked builds for full-stack, API & AI roles: License Auth, Pixel Intelligence, Swarm for Pi & Angular Shop.",
         slugs: new Set(["segfault-license-auth", "pixel-intelligence", "swarm-pi", "angular-shop"]),
       },
     };
@@ -187,7 +187,7 @@
       if (archiveSection) archiveSection.classList.toggle("is-dimmed", visibleCount > 0 && archiveVisible.length === 0 && filtering);
       if (countLabel) {
         if (roleActive) {
-          countLabel.textContent = `Role: ${ROLE_DEFS[activeRole].label} · ${visibleCount} curated`;
+          countLabel.textContent = `Role: ${ROLE_DEFS[activeRole].label} · ${visibleCount} picked`;
         } else {
           countLabel.textContent = filtering
             ? `Showing ${visibleCount} of ${allCards.length} projects`

@@ -9,14 +9,14 @@
 #   case_study: list of { label, text } steps (challenge, what was built,
 #               result) shown as a short case study after the live demo
 #   disclaimer: optional lab-only / educational research notice shown under hero
-#   source_links: optional list of { label, path, url } deep-links to standout files
+#   source_links: optional list of { label, path, url } deep-links to key files
 
 "ember-lang":
-  lede: "A native-JIT embedded scripting language (v1.0.0) with 5 compiler backends, 29 IR optimization and obfuscation passes, GPU @shaders, hot reload, and VST3 audio plugins — even compiling the live neo-noir sunset shader behind this site."
+  lede: "A native-JIT embedded scripting language (v1.0.0) with 5 compiler backends, 29 IR optimization and obfuscation passes, GPU @shaders, hot reload, and VST3 audio plugins. It even compiles the live neo-noir sunset shader behind this site."
   overview:
-    - "Ember compiles Rust-like scripts directly to native machine code at runtime — no bytecode VM or interpreter dispatch loop on native hosts. Across five backends it targets x86_64 (Win64 & Linux SysV), AArch64 (macOS Apple Silicon & Linux ARM64), a portable ThinIR interpreter, and an AOT WebAssembly emitter (ember emit-wasm). On compute-heavy benchmarks it runs 6–7× faster than AngelScript's bytecode interpreter and within 1.04× of g++ -O2 on integer division."
+    - "Ember compiles Rust-like scripts directly to native machine code at runtime, with no bytecode VM or interpreter dispatch loop on native hosts. Across five backends it targets x86_64 (Win64 & Linux SysV), AArch64 (macOS Apple Silicon & Linux ARM64), a portable ThinIR interpreter, and an AOT WebAssembly emitter (ember emit-wasm). On compute-heavy benchmarks it runs 6-7x faster than AngelScript's bytecode interpreter and within 1.04x of g++ -O2 on integer division."
     - "It ships with 30 registered IR pass names (29 unique classes: 23 optimization and 7 obfuscation passes including Cytron-style SSA/mem2reg, LICM, GVN, SCCP, inlining, MBA substitution, and string encryption), a host-safe sandbox (per-frame instruction budgets, stack-depth guards, bounds checks, recoverable traps), live hot-reload with stable dispatch slots, signed/IR/keyed .em bundles (v4/v5/v6), and a VST3 wrapper for writing hot-reloadable DSP audio plugins."
-    - "Its @shader compiler emits GLSL ES 3.00 straight from Ember source — the animated neo-noir sunset running behind this portfolio is compiled from neo_noir_sunset.ember by Ember's own compiler. Verified by 262 CTest definitions and 1,490 .ember language tests."
+    - "Its @shader compiler emits GLSL ES 3.00 straight from Ember source. The animated neo-noir sunset running behind this portfolio is compiled from neo_noir_sunset.ember by Ember's own compiler. Verified by 262 CTest definitions and 1,490 .ember language tests."
   highlights:
     - value: "6–7×"
       label: "faster than AngelScript's bytecode interpreter on compute-heavy loops"
@@ -60,7 +60,7 @@
   overview:
     - "Ember Pocket turns Ember into a full game engine and virtual handheld. Every cartridge is pure Ember code running at a fixed 60 Hz on a 160×144, 16-color indexed framebuffer with custom palette remapping, lighting planes, GPU @shader post-processing, and an 8-voice chiptune & dynamic audio synth."
     - "The same console/core C++17 runtime powers both the offline-installable Web PWA (via ThinIR/WASM with live hot-swapping editor, sprite/tilemap/music editors, and a signed Cart Market) and native SDL2/PortMaster builds on RK3326 Linux handhelds like the R36S, RG36, and ANS13."
-    - "Across the catalog sit 27 playable games plus a native bootloader/market and a 50-line live-coding starter — spanning voxel block survival (Cairnlight, 16.7k lines), a 2D fighter (Ember Brawl, 12.6k lines), a 22-room metroidvania (Romi's Castle, 10.6k lines), real-time pixel fluid puzzles (Steamworks, 7.3k lines), a cozy isometric life sim (HOMEFIRE, 6.5k lines), kart racing, rhythm, tactics, pinball, and more."
+    - "Across the catalog sit 27 playable games plus a native bootloader/market and a 50-line live-coding starter. Genres cover voxel block survival (Cairnlight, 16.7k lines), a 2D fighter (Ember Brawl, 12.6k lines), a 22-room metroidvania (Romi's Castle, 10.6k lines), real-time pixel fluid puzzles (Steamworks, 7.3k lines), a cozy isometric life sim (HOMEFIRE, 6.5k lines), kart racing, rhythm, tactics, pinball, and more."
   highlights:
     - value: "27"
       label: "playable games across survival, fighting, RPG, puzzle, racing & arcade"
@@ -72,11 +72,11 @@
       label: "lines of Ember across 29 bundled carts on Web PWA & Linux handhelds"
   case_study:
     - label: "Challenge"
-      text: "Prove a custom scripting language can ship real, diverse games — not just Fibonacci benchmarks — while keeping iteration instant in a browser and portable to real pocket hardware."
+      text: "Show that a custom scripting language can ship real, varied games beyond Fibonacci benchmarks, while keeping iteration instant in a browser and portable to pocket hardware."
     - label: "What I built"
       text: "The EP-16 / EP-16+ runtime with a 160×144 indexed renderer, GLSL @shader pipeline, 8-voice audio engine, save quotas, live-reloading browser IDE (sprite/tilemap/music tools), Cart Market, and native SDL2/PortMaster builds."
     - label: "Result"
-      text: "29 bundled carts (27 full games, 137k+ combined lines of Ember) running smoothly in any browser and on physical Linux handhelds — click any game below to swap it live into the console above."
+      text: "29 bundled carts (27 full games, 137k+ combined lines of Ember) running smoothly in any browser and on physical Linux handhelds. Click any game below to swap it live into the console above."
   embed_heading: "Play Ember Pocket"
   embed_title: "Ember Pocket game engine running a live-editable cartridge in the browser"
   source_links:
@@ -180,9 +180,54 @@
       path: "AUTH_END_TO_END.md"
       url: "https://github.com/ConnorBP/segfault_license_auth/blob/master/AUTH_END_TO_END.md"
 
+"sixteenbit":
+  lede: "A 100% on-chain 16x16 pixel-art NFT platform spanning three repositories: a Rust Mirror-RLE v3 encoder and Bevy pixel studio (sixteenbit), Solidity ERC-721 and SVG rendering contracts (sixteenbit-eth), and a React + Three.js web app (sixteenbit-react) live at 16bit.money."
+  overview:
+    - "SixteenBit packs 43 modular 16x16 fantasy pixel-art layers into 585 bytes of Mirror-RLE v3 bytecode, 16 palettes into 432 bytes, and 67 trait names into 645 bytes. Every hero is decoded from smart-contract bytecode directly into a base64 SVG data URI inside tokenURI(id), with no backend server, IPFS pin, or external image host."
+    - "sixteenbit (Rust): The standalone sixteenbit_encoding crate implements Mirror-RLE v3 (a bijective 1-byte header encoding offset, width, and horizontal mirror symmetry, plus 1 byte per run with 3-bit color index and 5-bit length) and SqOneBitMask. It compiles without Bevy and passes 32/32 tests with 0 clippy warnings. SIXTEENBIT Studio (Bevy 0.12 + bevy_egui) adds layer zones (Head, Hat, Eyes, Body, Item, Full), an anchor ghost silhouette, 32-step undo/redo, live Mirror X drawing, a 16-palette switcher, 5 backdrop previews, auto trim, fixture export, and live hex encode/decode."
+    - "sixteenbit-eth (Solidity / Foundry): SixteenbitArt stores all layers, palettes, backdrops, masks, and trait names with bbox centering and a memory-safe assembly merged-rect SVG emitter (14,646 B runtime). SixteenbitNameSelector generates DNA-driven storybook names, blending natural templates with playful r7 favorites (5,407 B runtime). SixteenbitNFT (solmate ERC-721, AGPL-3.0-only, 16,679 B runtime) adds Ownable2Step plus a separate metadataAdmin, ERC-2981 royalties, EIP-4906 metadata events, ERC-7572 contractURI, EIP-1153 transient reentrancy guards, rolling entropy mixed with blockhash(block.number - 1) and prevrandao, EIP-2935 ring-buffer lookup with a 30,000 gas stipend for Polygon PIP-65, Round 9 linear tiered pricing with instant excess refunds, batch mint/settle, and irreversible lockArtDescriptor() / lockNameSelector() switches. Tested with 63/63 Foundry tests (10 nightly invariants) and 192+ consecutive fuzz cycles with 0 failures."
+    - "sixteenbit-react (16bit.money): A zero-backend React 18 + Vite 5 + Three.js web app reading straight from RPC nodes. It includes an interactive Relic Card home view, a paginated gallery (12/24/48, LRU cache, bounded RPC concurrency), a Spotlight view with SVG/PNG downloads and shareable network-qualified links, a Rarity Score Scale (?view=rarity), a Three.js WebGL 3D voxel playing card viewer (?view=card3d) using a stencil-buffer shadowbox and InstancedMesh, a How It Works technical proof page, batch mint/reveal UI, owner/admin controls, and a browser Deploy & Verify tool (/deploy) for Etherscan V2 and Sourcify across R7, R8, and R9 bundles. Passes 17/17 frontend tests and 67/67 Solidity-to-JS trait parity."
+    - "Mirror-RLE v3 Crown preset (7 bytes, header 0xba = symmetric, off=4, w=7):<code class=\"rle-string\">bae001e5c0e080</code>"
+    - "Legacy v1 sample character (53 bytes):<code class=\"rle-string\">481220042001216221016041604160016040c060c040600166016122610280628001608660018403a403a002a003a002a002210221</code>"
+  highlights:
+    - value: "585 B"
+      label: "all 43 Mirror-RLE v3 pixel-art layers packed into contract bytecode"
+    - value: "43.9M"
+      label: "reachable 32-bit DNA hero combinations across 16 palettes"
+    - value: "63/63"
+      label: "Foundry tests passing plus 192+ consecutive nightly fuzz cycles"
+    - value: "16bit.money"
+      label: "live zero-backend React + Three.js app (R7/R8/R9 simultaneous)"
+  case_study:
+    - label: "Challenge"
+      text: "Store a full modular 16x16 NFT collection (art, palettes, trait names, names, and SVG rendering) directly on-chain with no external hosting, fair randomness on chains like Polygon Bor, and a fast frontend that reads straight from RPC."
+    - label: "What I built"
+      text: "Three synced repos: a Rust Mirror-RLE v3 library and Bevy pixel studio (sixteenbit), Foundry ERC-721 + assembly SVG contracts with rolling entropy, EIP-2935 lookup, and R9 tiered pricing (sixteenbit-eth), and a React + Three.js web app with 3D voxel cards and browser deploy/verify tools (sixteenbit-react)."
+    - label: "Result"
+      text: "Every hero renders identically straight from tokenURI(id) with zero backend servers. Deployed to Polygon Amoy (NFT 0xA0c6B9...eDe95a, R9 Art 0xA5Ab3D...9ddD1) and live at 16bit.money."
+  source_links:
+    - label: "Mirror-RLE v3 codec (Rust)"
+      path: "sixteenbit/src/encodings/onebyte_rle.rs"
+      url: "https://github.com/ConnorBP/sixteenbit/blob/master/src/encodings/onebyte_rle.rs"
+    - label: "SIXTEENBIT Studio (Bevy)"
+      path: "sixteenbit/src/bin/editor.rs"
+      url: "https://github.com/ConnorBP/sixteenbit/blob/master/src/bin/editor.rs"
+    - label: "On-chain SVG renderer"
+      path: "sixteenbit-eth/src/SixteenbitArt.sol"
+      url: "https://github.com/ConnorBP/sixteenbit-eth/blob/master/src/SixteenbitArt.sol"
+    - label: "ERC-721 + entropy + tiers"
+      path: "sixteenbit-eth/src/SixteenbitNFT.sol"
+      url: "https://github.com/ConnorBP/sixteenbit-eth/blob/master/src/SixteenbitNFT.sol"
+    - label: "Storybook name selector"
+      path: "sixteenbit-eth/src/SixteenbitNameSelector.sol"
+      url: "https://github.com/ConnorBP/sixteenbit-eth/blob/master/src/SixteenbitNameSelector.sol"
+    - label: "React + Three.js web app"
+      path: "sixteenbit-react (16bit.money)"
+      url: "https://github.com/ConnorBP/sixteenbit-react"
+
 "lychee":
   lede: "Legacy Rust research tool exploring out-of-process memory introspection, Source-engine BSP parsing, and GPU overlay rendering in an isolated offline lab."
-  disclaimer: "Archived security research project — published strictly for educational, authorized, and isolated offline lab analysis of memory introspection and anti-cheat threat models."
+  disclaimer: "Archived security research project, published strictly for educational, authorized, and isolated offline lab analysis of memory introspection and anti-cheat threat models."
   overview:
     - "Lychee is a legacy Rust exploration of direct memory access (DMA) introspection techniques, paired with a standalone BSP map parser, coordinate projection, and hardware input experiments (arduino). It was built to understand how out-of-process observers read and reconstruct game state without injecting code into the target process."
     - "Published as an archived engineering reference for studying memory-introspection threat models, defensive detection surfaces, and low-level Rust systems plumbing. Not maintained or intended for unauthorized or live-service use."
@@ -205,21 +250,21 @@
 
 "0x1337":
   lede: "Archived C++ reverse-engineering and immediate-mode GUI (Nuklear) hooking study conducted in an isolated offline environment."
-  disclaimer: "Educational reverse-engineering study — archived strictly for authorized, isolated offline lab analysis of in-process hooking, GUI rendering, and defensive anti-tamper concepts."
+  disclaimer: "Educational reverse-engineering study, archived strictly for authorized, isolated offline lab analysis of in-process hooking, GUI rendering, and defensive anti-tamper concepts."
   overview:
     - "A legacy C++ study exploring internal hooking patterns, memory layouts, and immediate-mode GUI overlays via Nuklear. Built to learn how runtime hooks interact with a host process and graphics loop so those attack surfaces are easier to reason about defensively."
-    - "Kept public as an archived learning artifact only — not maintained or intended for use on live servers or systems without explicit authorization."
+    - "Kept public as an archived learning artifact only, not maintained or intended for use on live servers or systems without explicit authorization."
 
 "dropper":
   lede: "Minimal C study of reversible Caesar-cipher payload encoding and staged file decoding for malware-analysis and cryptography fundamentals."
-  disclaimer: "Educational cryptography and loader-analysis POC — published strictly for isolated lab study and understanding basic obfuscation patterns seen in defensive security analysis."
+  disclaimer: "Educational cryptography and loader-analysis POC, published strictly for isolated lab study and understanding basic obfuscation patterns seen in defensive security analysis."
   overview:
     - "A small two-program C study pairing an encoder (encoder.c) with a loader (main.c). The encoder transforms a benign PNG file using a simple Caesar byte shift, and the loader reverses the cipher, writes the reconstructed bytes back to disk, and opens the image."
-    - "Written to illustrate how elementary encoding schemes conceal static byte signatures on disk — a baseline building block when learning static analysis, entropy inspection, and defensive detection rules."
+    - "Written to show how elementary encoding schemes hide static byte signatures on disk: a basic building block when learning static analysis, entropy inspection, and defensive detection rules."
 
 "usb-host-passthrough":
   lede: "Teensy 4 C/Arduino USB HID passthrough and serial-bridge firmware built for low-latency input device research and hardware abstraction."
-  disclaimer: "Hardware and USB HID research project — intended for authorized personal hardware, accessibility tooling, automated testing rigs, and isolated lab experiments."
+  disclaimer: "Hardware and USB HID research project, intended for authorized personal hardware, accessibility tooling, automated testing rigs, and isolated lab experiments."
   overview:
     - "Firmware for the Teensy 4 microcontroller that sits between a USB keyboard/mouse and a host machine, forwarding HID reports at high polling speed while exposing an optional serial interface for inspecting or transforming input events programmatically."
-    - "Built to study USB host/device enumeration, HID report descriptors, and deterministic microcontroller input pipelines — forming a practical hardware counterpart to the plugin abstraction in inputflow."
+    - "Built to study USB host/device enumeration, HID report descriptors, and deterministic microcontroller input pipelines. It is a practical hardware counterpart to the plugin abstraction in inputflow."

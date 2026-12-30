@@ -73,7 +73,7 @@
       id: "niche",
       label: "encode-chain",
       target: "tiny pixel-art encodings & blockchain",
-      detail: "SixteenBit RLE packing · compact formats & ledger experiments",
+      detail: "SixteenBit Mirror-RLE v3 · 16bit.money on-chain NFTs",
       duration: 460
     }
   ];
@@ -130,7 +130,7 @@
     {
       code: "09 // NICHE",
       title: "Pixel Encodings & Blockchain",
-      summary: "Tiny pixel-art focused compression/RLE encodings (SixteenBit) alongside distributed-ledger and blockchain experiments.",
+      summary: "Tiny pixel-art Mirror-RLE v3 encodings and on-chain Solidity SVGs (SixteenBit, live at 16bit.money).",
       tags: ["pixel-art RLE", "compact formats", "blockchain"]
     }
   ];
@@ -573,7 +573,7 @@
       if (state.done) {
         buildRefs.summary.hidden = false;
         buildRefs.summary.textContent =
-          "BUILD OK \u2014 " + total + "/" + total + " subsystems ready · 0 warnings · status: always shipping";
+          "BUILD OK - " + total + "/" + total + " subsystems ready · 0 warnings · status: always shipping";
         buildRefs.ticker.hidden = false;
         buildRefs.tickerText.nodeValue = TICKER_LINES[state.tickerIndex % TICKER_LINES.length];
         setStatus(

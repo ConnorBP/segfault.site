@@ -3,7 +3,7 @@
   tone: amber
   span: wide
   title: "C++, Kernel, OS & Custom VMs"
-  summary: "Close-to-metal software built from first principles — freestanding C++ kernels, driver work, custom VM instruction sets, assemblers, and native JIT backends."
+  summary: "Close-to-metal software built from first principles: freestanding C++ kernels, driver work, custom VM instruction sets, assemblers, and native JIT backends."
   chips:
     - C++
     - Kernel Drivers
@@ -35,7 +35,7 @@
   tone: rose
   span: third
   title: "Reverse Engineering & Security"
-  summary: "Binary analysis, x86 assembly reading, hacking, and security research — tracing how programs actually behave beneath their abstractions."
+  summary: "Binary analysis, x86 assembly reading, hacking, and security research: tracing how programs actually behave beneath their abstractions."
   chips:
     - Reverse Engineering
     - x86 Assembly
@@ -65,7 +65,7 @@
   tone: cyan
   span: third
   title: "Minecraft & Game Modding"
-  summary: "Extending games from the inside out — Minecraft modding, custom mechanics, server plugins, shaders, and retro fantasy-console tooling."
+  summary: "Extending games from the inside out: Minecraft modding, custom mechanics, server plugins, shaders, and retro fantasy-console tooling."
   chips:
     - Minecraft Modding
     - Game Modding
@@ -96,7 +96,7 @@
   tone: amber
   span: wide
   title: "Tiny Pixel Art Encodings & Niche Tech"
-  summary: "Compact representations for constrained art — tiny pixel-art focused encoding methods, RLE and palette packing — plus niche deep dives like blockchain."
+  summary: "Compact representations for constrained art (tiny pixel-art focused encoding methods, RLE and palette packing) plus niche deep dives like blockchain."
   chips:
     - Tiny Pixel Art
     - Encoding Methods

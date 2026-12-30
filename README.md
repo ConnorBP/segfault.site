@@ -12,7 +12,7 @@ Take a look at some of my favourite publicly listed projects :)
 - [wasm-battle-arena: rustlang p2p WASM game with ghosties and lasers!](https://github.com/ConnorBP/wasm_battle_arena) ( [LIVE DEMO](/ghost) )
 - [angular 17 web-store demo](https://github.com/ConnorBP/angular_shop) ( [LIVE DEMO](https://angular.segfault.site) )
 - [inputflow: input control plugin abstraction library](https://github.com/ConnorBP/inputflow)
-- [sixteenbit: pixel-art editor and RLE encoding utility](https://github.com/ConnorBP/sixteenbit)
+- [sixteenbit: on-chain 16x16 pixel-art platform across Rust, Solidity, and React (live at 16bit.money)](https://github.com/ConnorBP/sixteenbit) ( [LIVE DEMO](https://16bit.money) )
 - [internal game hack proof of concept](https://github.com/ConnorBP/0x1337)
 - [react-js tic-tac-toe](https://github.com/ConnorBP/react-tictactoe)
 - [proof of concept caesarean cypher malware dropper source](https://github.com/ConnorBP/dropper)
@@ -41,7 +41,7 @@ Project descriptions, repository stats/file previews, creation and last-commit y
    ```bash
    LINKEDIN_CLIENT_ID=... LINKEDIN_CLIENT_SECRET=... python3 bin/sync_linkedin
    ```
-   *(Note: LinkedIn's self-serve OIDC scopes `openid profile email` only expose basic identity — name, email, picture. Pass `--include-positions` only if your app has been approved for restricted Partner/Enterprise scopes.)*
+   *(Note: LinkedIn's self-serve OIDC scopes `openid profile email` only expose basic identity: name, email, and picture. Pass `--include-positions` only if your app has been approved for restricted Partner/Enterprise scopes.)*
 2. **Official LinkedIn Data Export importer** (includes full Experience & Education): download your archive from LinkedIn **Settings → Data privacy → Get a copy of your data**, then run:
    ```bash
    python3 bin/sync_linkedin --from-export ~/Downloads/Basic_LinkedInDataExport.zip

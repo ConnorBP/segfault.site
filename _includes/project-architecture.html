@@ -184,4 +184,44 @@
     <text x="753" y="204" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">Allowlist · secret &amp; binary scan</text>
   </svg>
 </div>
+{%- when 'sixteenbit' -%}
+<div class="arch-diagram-wrap" tabindex="0" role="region" aria-label="SixteenBit architecture diagram">
+  <svg class="arch-svg" viewBox="0 0 920 230" role="img" aria-labelledby="arch-16bit-title arch-16bit-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="arch-16bit-title">SixteenBit three-repo on-chain architecture</title>
+    <desc id="arch-16bit-desc">SixteenBit flows from the Rust Mirror-RLE v3 encoder and Bevy studio to Solidity ERC-721 and SVG rendering contracts, then to the React and Three.js web app deployed at 16bit.money.</desc>
+    <defs>
+      <marker id="arch-arrow-16bit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cyan)"/>
+      </marker>
+    </defs>
+
+    <rect x="20" y="34" width="256" height="162" rx="10" fill="var(--panel-solid)" stroke="var(--green)" stroke-width="1.6"/>
+    <text x="148" y="64" text-anchor="middle" fill="var(--green)" font-family="var(--mono)" font-size="11" font-weight="600">1. SIXTEENBIT (RUST)</text>
+    <text x="148" y="88" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">sixteenbit_encoding crate</text>
+    <text x="148" y="108" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">Mirror-RLE v3 bytecode</text>
+    <text x="148" y="128" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">SIXTEENBIT Studio (Bevy 0.12)</text>
+    <text x="148" y="148" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">43 layers (585 B) · 16 palettes</text>
+    <text x="148" y="170" text-anchor="middle" fill="var(--cyan)" font-family="var(--mono)" font-size="10">32/32 tests · 0 clippy warnings</text>
+
+    <line x1="276" y1="115" x2="326" y2="115" stroke="var(--cyan)" stroke-width="1.6" marker-end="url(#arch-arrow-16bit)"/>
+
+    <rect x="330" y="34" width="260" height="162" rx="10" fill="var(--panel-solid)" stroke="var(--pink)" stroke-width="1.6"/>
+    <text x="460" y="64" text-anchor="middle" fill="var(--pink)" font-family="var(--mono)" font-size="11" font-weight="600">2. SIXTEENBIT-ETH (SOLIDITY)</text>
+    <text x="460" y="88" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">SixteenbitArt · merged-rect SVG</text>
+    <text x="460" y="108" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">SixteenbitNFT · rolling entropy</text>
+    <text x="460" y="128" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">SixteenbitNameSelector · R9 tiers</text>
+    <text x="460" y="148" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">EIP-2935 · EIP-1153 · ERC-2981</text>
+    <text x="460" y="170" text-anchor="middle" fill="var(--cyan)" font-family="var(--mono)" font-size="10">63/63 Foundry · 192+ fuzz cycles</text>
+
+    <line x1="590" y1="115" x2="640" y2="115" stroke="var(--cyan)" stroke-width="1.6" marker-end="url(#arch-arrow-16bit)"/>
+
+    <rect x="644" y="34" width="256" height="162" rx="10" fill="var(--panel-solid)" stroke="var(--cyan)" stroke-width="1.6"/>
+    <text x="772" y="64" text-anchor="middle" fill="var(--cyan)" font-family="var(--mono)" font-size="11" font-weight="600">3. SIXTEENBIT-REACT (WEB)</text>
+    <text x="772" y="88" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">React 18 · Vite 5 · Three.js</text>
+    <text x="772" y="108" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">Gallery · Spotlight · Rarity</text>
+    <text x="772" y="128" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">3D voxel card · Deploy &amp; Verify</text>
+    <text x="772" y="148" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">No backend · direct RPC reads</text>
+    <text x="772" y="170" text-anchor="middle" fill="var(--green)" font-family="var(--mono)" font-size="10">Live at 16bit.money</text>
+  </svg>
+</div>
 {%- endcase -%}

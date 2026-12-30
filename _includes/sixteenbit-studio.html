@@ -1,0 +1,120 @@
+<div class="sb-workbench" id="sixteenbit-workbench">
+  <div class="sb-mode-bar" role="group" aria-label="Editor engine mode">
+    <div class="sb-mode-tabs">
+      <button type="button" class="filter-pill is-active" data-sb-mode="lite" aria-pressed="true">Lite WASM (14 KB)</button>
+      <button type="button" class="filter-pill" data-sb-mode="bevy" aria-pressed="false">Full Studio (3.1 MB gz)</button>
+    </div>
+    <span class="sb-wasm-badge" id="sb-wasm-badge">Loading Rust WASM...</span>
+  </div>
+
+  <div class="sb-live-loader" role="region" aria-label="Load live hero from Polygon Amoy">
+    <div class="sb-live-row">
+      <label class="sb-inline-label" for="sb-hero-id">Live Hero #</label>
+      <input id="sb-hero-id" class="search-input sb-hero-input" type="number" min="1" value="1" inputmode="numeric">
+      <button type="button" class="sb-btn sb-btn-primary" id="sb-hero-load">Load live</button>
+      <button type="button" class="sb-btn" id="sb-hero-random">Random</button>
+      <button type="button" class="sb-btn sb-btn-quiet" id="sb-send-bevy" disabled>Send to Full Studio</button>
+    </div>
+    <p class="sb-status" id="sb-hero-status">Reads directly from SixteenbitNFT on Polygon Amoy via RPC (no backend).</p>
+    <p class="sb-hero-meta" id="sb-hero-meta"></p>
+  </div>
+
+  <div id="sb-mode-lite" class="sb-lite-panel">
+    <div class="sb-studio-grid">
+      <div class="sb-canvas-col">
+        <canvas id="sb-canvas" class="sb-canvas" width="384" height="384" aria-label="16 by 16 pixel art canvas"></canvas>
+        <div class="sb-swatches" id="sb-swatches" role="group" aria-label="Palette color indices"></div>
+      </div>
+
+      <div class="sb-controls-col">
+        <div class="sb-control-group">
+          <span class="sb-control-label">Tools</span>
+          <div class="sb-btn-row" role="group" aria-label="Drawing tools">
+            <button type="button" class="sb-btn is-active" data-sb-tool="pencil" aria-pressed="true">Pencil</button>
+            <button type="button" class="sb-btn" data-sb-tool="fill" aria-pressed="false">Fill</button>
+            <button type="button" class="sb-btn" data-sb-tool="eraser" aria-pressed="false">Eraser</button>
+          </div>
+        </div>
+
+        <div class="sb-control-group">
+          <span class="sb-control-label">Actions</span>
+          <div class="sb-btn-row">
+            <button type="button" class="sb-btn" id="sb-undo" disabled>Undo</button>
+            <button type="button" class="sb-btn" id="sb-redo" disabled>Redo</button>
+            <button type="button" class="sb-btn" id="sb-flip">Flip H</button>
+            <button type="button" class="sb-btn" id="sb-clear">Clear</button>
+          </div>
+          <div class="sb-btn-row">
+            <button type="button" class="sb-btn" id="sb-mirror" aria-pressed="false">Mirror X: Off</button>
+            <button type="button" class="sb-btn is-active" id="sb-grid" aria-pressed="true">Grid</button>
+          </div>
+        </div>
+
+        <div class="sb-control-row">
+          <label class="sb-control-group" for="sb-palette">
+            <span class="sb-control-label">Palette</span>
+            <select id="sb-palette" class="sort-select">
+              <option value="0">P0: Classic Hero</option>
+            </select>
+          </label>
+          <label class="sb-control-group" for="sb-backdrop">
+            <span class="sb-control-label">Backdrop</span>
+            <select id="sb-backdrop" class="sort-select">
+              <option value="dungeon">Dungeon Bricks</option>
+              <option value="gradient">Gradient</option>
+              <option value="spotlight">Spotlight</option>
+              <option value="horizon">Horizon</option>
+              <option value="none">None</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="sb-control-row">
+          <label class="sb-control-group" for="sb-preset">
+            <span class="sb-control-label">Preset</span>
+            <select id="sb-preset" class="sort-select">
+              <option value="">Choose preset...</option>
+              <option value="wizard" selected>Wizard</option>
+              <option value="crown">Crown</option>
+              <option value="imp">Imp</option>
+              <option value="knight">Knight</option>
+            </select>
+          </label>
+          <label class="sb-control-group" for="sb-trim">
+            <span class="sb-control-label">Vertical trim: <strong id="sb-trim-val">0</strong></span>
+            <input id="sb-trim" type="range" min="0" max="15" value="0">
+          </label>
+        </div>
+
+        <div class="sb-rle-box">
+          <div class="sb-rle-head">
+            <span class="sb-control-label">Mirror-RLE v3 hex</span>
+            <button type="button" class="mini-copy" id="sb-copy-hex">Copy hex</button>
+          </div>
+          <code class="rle-string" id="sb-hex-out">00</code>
+          <p class="sb-status" id="sb-hex-stats"></p>
+        </div>
+
+        <div class="sb-rle-box">
+          <label class="sb-control-label" for="sb-decode-input">Decode hex onto canvas</label>
+          <div class="sb-decode-row">
+            <input id="sb-decode-input" class="search-input" type="text" placeholder="Paste Mirror-RLE v3 hex (e.g. bae001e5c0e080)" autocomplete="off">
+            <button type="button" class="sb-btn" id="sb-decode-btn">Apply</button>
+          </div>
+          <p class="sb-status" id="sb-decode-status"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sb-mode-bevy" class="sb-bevy-panel" hidden>
+    <div id="sb-bevy-mount" class="sb-bevy-mount">
+      <div class="sb-bevy-placeholder">
+        <h3>Full SIXTEENBIT Studio (Bevy 0.12 + bevy_egui)</h3>
+        <p>Loads the real Rust desktop editor compiled to WebAssembly with layer zones, anchor ghost silhouettes, fixture export, and all 16 palettes. Best on desktop browsers with WebGL2.</p>
+        <button type="button" class="button button-primary" id="sb-bevy-launch">Launch Full Studio</button>
+      </div>
+    </div>
+    <p class="sb-status" id="sb-bevy-status">Not loaded yet so mobile visits stay fast. Click Launch Full Studio to start the WebAssembly build.</p>
+  </div>
+</div>

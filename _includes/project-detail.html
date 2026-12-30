@@ -58,6 +58,18 @@
     </section>
   {% endif %}
 
+  {% if project_slug == 'sixteenbit' %}
+    <section class="project-demo project-section-workbench" aria-labelledby="studio-title">
+      {% assign section_number = section_number | plus: 1 %}
+      <p class="eyebrow"><span aria-hidden="true">0{{ section_number }}.</span> INTERACTIVE STUDIO</p>
+      <div class="project-demo-head">
+        <h2 id="studio-title">Try the encoder &amp; editor</h2>
+        <p>Edit 16x16 sprites with the real Rust Mirror-RLE v3 encoder (14 KB WASM), load live heroes straight from Polygon Amoy, or launch the full Bevy studio build.</p>
+      </div>
+      {% include sixteenbit-studio.html %}
+    </section>
+  {% endif %}
+
   {% if project_slug == 'ember-pocket' %}
     {% assign section_number = section_number | plus: 1 %}
     {% assign games = site.data.ember_pocket_games %}
@@ -67,7 +79,7 @@
           <p class="eyebrow"><span aria-hidden="true">0{{ section_number }}.</span> GAME CATALOG</p>
           <h2 id="games-title">27 playable games + 2 built-in carts</h2>
         </div>
-        <p class="ember-games-sub">Every cartridge is pure Ember source code — click <strong>Load in console</strong> to hot-swap it straight into the player above, or launch it full screen.</p>
+        <p class="ember-games-sub">Every cartridge is pure Ember source code. Click <strong>Load in console</strong> to hot-swap it straight into the player above, or launch it full screen.</p>
       </div>
 
       <div class="catalog-controls">
@@ -125,7 +137,7 @@
       <div class="ecosystem-grid">
         <a class="ecosystem-card" href="{{ '/projects/ember-pocket' | relative_url }}">
           <span class="ecosystem-tag">Game Engine · EP-16 / EP-16+</span>
-          <h3>Ember Pocket — 27 playable games</h3>
+          <h3>Ember Pocket (27 playable games)</h3>
           <p>Browse and play the entire retro console catalog: Cairnlight, Ember Brawl, Romi's Castle, Steamworks, HOMEFIRE, Room 404, Wildfire Karts, and 20 more live-editable carts.</p>
           <span class="ecosystem-cta">Explore the game engine <span aria-hidden="true">→</span></span>
         </a>
