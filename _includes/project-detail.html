@@ -12,6 +12,7 @@
 {% assign section_number = 0 %}
 <article class="project-page">
   <header class="project-hero">
+    <a class="back-link" href="{{ '/#projects' | relative_url }}"><span aria-hidden="true">←</span> All projects</a>
     <p class="eyebrow"><span aria-hidden="true">PROJECT.</span> {{ project.tags | join: ' · ' | upcase }}</p>
     <h1>{{ project.title }}</h1>
     <p class="project-lede">{{ lede }}</p>
@@ -37,6 +38,37 @@
         <p>Runs right here in the page. Click into it to play, or <a href="{{ page.fullscreen }}" target="_blank" rel="noopener">open it full screen<span class="sr-only"> (opens in a new tab)</span></a> for more room.</p>
       </div>
       <iframe class="game-frame{% if page.embed_size %} game-frame-{{ page.embed_size }}{% endif %}" title="{{ embed_title }}" src="{{ embed_url }}" loading="lazy" allow="autoplay; clipboard-write; fullscreen" allowfullscreen></iframe>
+    </section>
+  {% endif %}
+
+  {% if notes.games.size > 0 %}
+    {% assign section_number = section_number | plus: 1 %}
+    <section class="project-section project-games" aria-labelledby="games-title">
+      <div class="project-section-label">
+        <p class="eyebrow"><span aria-hidden="true">0{{ section_number }}.</span> CARTRIDGES</p>
+        <h2 id="games-title">{{ notes.games_heading | default: 'Included games' }}</h2>
+      </div>
+      <div class="game-catalog">
+        {% for game in notes.games %}
+          <article class="game-card">
+            <div class="game-card-head">
+              <h3>{{ game.title }}</h3>
+              {% if game.genre or game.lines %}
+                <p class="game-card-meta">
+                  {% if game.genre %}<span>{{ game.genre }}</span>{% endif %}
+                  {% if game.lines %}<span>{{ game.lines }}</span>{% endif %}
+                </p>
+              {% endif %}
+            </div>
+            <p class="game-card-desc">{{ game.description }}</p>
+            {% if game.url %}
+              <div class="game-card-foot">
+                <a href="{{ game.url }}" target="_blank" rel="noopener">Play <span aria-hidden="true">↗</span><span class="sr-only"> {{ game.title }} (opens in a new tab)</span></a>
+              </div>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
     </section>
   {% endif %}
 
@@ -99,4 +131,44 @@
       </div>
     </div>
   </section>
+
+  {% assign all_projects = site.data.projects %}
+  {% assign prev_project = nil %}
+  {% assign next_project = nil %}
+  {% for item in all_projects %}
+    {% if item.slug == project_slug %}
+      {% unless forloop.first %}
+        {% assign prev_index = forloop.index0 | minus: 1 %}
+        {% assign prev_project = all_projects[prev_index] %}
+      {% endunless %}
+      {% unless forloop.last %}
+        {% assign next_index = forloop.index0 | plus: 1 %}
+        {% assign next_project = all_projects[next_index] %}
+      {% endunless %}
+    {% endif %}
+  {% endfor %}
+  <nav class="project-pager" aria-label="More projects">
+    {% if prev_project %}
+      <a class="pager-link pager-prev" href="{{ prev_project.page | relative_url }}">
+        <span class="pager-label"><span aria-hidden="true">←</span> Previous</span>
+        <strong>{{ prev_project.title }}</strong>
+      </a>
+    {% else %}
+      <a class="pager-link pager-prev" href="{{ '/#projects' | relative_url }}">
+        <span class="pager-label"><span aria-hidden="true">←</span> Back to index</span>
+        <strong>All projects</strong>
+      </a>
+    {% endif %}
+    {% if next_project %}
+      <a class="pager-link pager-next" href="{{ next_project.page | relative_url }}">
+        <span class="pager-label">Next <span aria-hidden="true">→</span></span>
+        <strong>{{ next_project.title }}</strong>
+      </a>
+    {% else %}
+      <a class="pager-link pager-next" href="{{ '/#projects' | relative_url }}">
+        <span class="pager-label">Back to index <span aria-hidden="true">→</span></span>
+        <strong>All projects</strong>
+      </a>
+    {% endif %}
+  </nav>
 </article>

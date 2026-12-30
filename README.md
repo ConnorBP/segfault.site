@@ -4,12 +4,14 @@
 
 Take a look at some of my favourite publicly listed projects :)
 
-- [ember: embeddable native-JIT scripting language, with Ember Pocket, a live-coding handheld that runs it in the browser](https://github.com/ConnorBP/ember-lang)  ( [LIVE DEMO](https://ember.segfault.site) )
-  - [HOMEFIRE: a cozy isometric life sim written in Ember](/projects/homefire) and [Last Ember: an endless runner written in Ember](/projects/last-ember), both playable and editable live on Ember Pocket
-- [pixel intelligence: Retro art image editor with advanced K-Means image processing and stable diffusion image generation FOR FREE](https://github.com/ConnorBP/pixel-intelligence)  ( [LIVE DEMO](https://229-pixelai.netlify.app) )
-- [segfault license auth: a multi-service software licensing platform, with Cloudflare Workers APIs, a Rust onboarding service and a C++ auth client](https://github.com/ConnorBP/segfault_license_auth)
-- [lychee: advanced GPU shader based DMA hacking software](https://github.com/ConnorBP/lychee)
+- [ember: embeddable native-JIT scripting language, with Ember Pocket, a live-coding handheld that runs it in the browser](https://github.com/ConnorBP/ember-lang) ( [LIVE DEMO](https://ember.segfault.site) )
+  - [Ember Pocket Games](/projects/ember-games): eleven playable, live-codable handheld games (HOMEFIRE, MOSSKEEP, WARMLINGS, STEAMWORKS, RIDGE RUN, CINDER RUN, EMBER PINBALL, BLAZE MAZE, IRON CRATER, EMBER PONG, and Last Ember) launching from the native Ember Pocket bootloader ( [LIVE DEMO](https://ember.segfault.site/?cart=launcher) )
+- [crossy cars: isometric arcade driving game built with Rust, Bevy, and WebAssembly](https://github.com/ConnorBP/crossy_cars) ( [LIVE DEMO](/car) )
 - [wasm-battle-arena: rustlang p2p WASM game with ghosties and lasers!](https://github.com/ConnorBP/wasm_battle_arena) ( [LIVE DEMO](/ghost) )
+- [pixel intelligence: Retro art image editor with advanced K-Means image processing and stable diffusion image generation FOR FREE](https://github.com/ConnorBP/pixel-intelligence) ( [LIVE DEMO](https://229-pixelai.netlify.app) )
+- [segfault license auth: a multi-service software licensing platform, with Cloudflare Workers APIs, a Rust onboarding service and a C++ auth client](https://github.com/ConnorBP/segfault_license_auth)
+- [swarm-pi: async sub-agent orchestration, workflows, and autonomous task decomposition for Pi](https://github.com/ConnorBP/swarm-pi)
+- [lychee: advanced GPU shader based DMA hacking software](https://github.com/ConnorBP/lychee)
 - [angular 17 web-store demo](https://github.com/ConnorBP/angular_shop) ( [LIVE DEMO](https://angular.segfault.site) )
 - [inputflow: input control plugin abstraction library](https://github.com/ConnorBP/inputflow)
 - [sixteenbit: pixel-art editor and RLE encoding utility](https://github.com/ConnorBP/sixteenbit)
@@ -43,7 +45,7 @@ The home page leads with a proof strip of headline numbers and a flagship card f
 
 Motion lives in `assets/js/motion.js` (scroll reveals, count-up numbers, scrambled section numbers) and in CSS (the typing terminal, a hover glitch on card titles). It is opt-in: the page head enables it only without a reduced-motion preference, and the content is complete without it.
 
-Ember Pocket has an embed mode: `https://ember.segfault.site/?embed=1&cart=<hello|homefire|last_ember>` shows one cart, `view=code` adds the live editor, `link=0` hides its "Open in Ember Pocket" link (card frames cannot open new tabs), `muted=0` turns sound on and `muted=1` keeps it silent. Embeds are moving from muted to sound on by default, so each URL says which it wants: project pages set `muted=0`, card thumbnails set `muted=1`. Browsers play nothing until the visitor clicks, taps or presses a key in the frame. Without `embed=1`, `?cart=<name>` opens that cart in the full app, which is where the cart pages' full-screen and demo links go. An entry with `part_of: <slug>` shares that project's repository: its page links back to the parent, and `bin/refresh_projects` skips the shared README's images for it.
+Ember Pocket has an embed mode: `https://ember.segfault.site/?embed=1&cart=<launcher|hello|homefire|mosskeep|warmlings|steamworks|ridge_run|cinder_run|ember_pinball|blaze_maze|iron_crater|ember_pong|last_ember>` shows one cart (use `cart=launcher` for the native game launcher), `view=code` adds the live editor, `link=0` hides its "Open in Ember Pocket" link (card frames cannot open new tabs), `muted=0` turns sound on and `muted=1` keeps it silent. Embeds are moving from muted to sound on by default, so each URL says which it wants: project pages set `muted=0`, card thumbnails set `muted=1`. Browsers play nothing until the visitor clicks, taps or presses a key in the frame. Without `embed=1`, `?cart=<name>` opens that cart in the full app, which is where the cart pages' full-screen and demo links go. An entry with `part_of: <slug>` shares that project's repository: its page links back to the parent, and `bin/refresh_projects` skips the shared README's images for it.
 
 ### Some things I like
 

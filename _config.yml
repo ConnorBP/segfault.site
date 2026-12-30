@@ -11,3 +11,4 @@ github_since: 2013  # when my GitHub account was created
 google_analytics:
 plugins:
 - github-pages
+- jekyll-sitemap

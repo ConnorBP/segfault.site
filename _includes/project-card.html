@@ -1,4 +1,4 @@
-<article class="project-card{% if include.featured %} featured{% endif %}{% if include.project.thumbnail_embed %} has-embed{% endif %}">
+<article class="project-card{% if include.featured %} featured{% endif %}{% if include.project.thumbnail_embed %} has-embed{% endif %}" data-tags="{{ include.project.tags | join: ',' | downcase | escape }}">
   {% include project-media.html project=include.project %}
   <div class="project-content">
     <div class="project-kicker"><span>PROJECT_{{ include.index | prepend: '0' | slice: -2, 2 }}</span><span aria-hidden="true">//</span></div>

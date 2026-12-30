@@ -1,25 +1,92 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
+import { constants } from "node:fs";
 import { createServer } from "node:http";
 import { access, mkdtemp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { extname, join, normalize, resolve } from "node:path";
+import { delimiter, extname, join, normalize, resolve } from "node:path";
 
 const root = resolve("_site");
 const artifacts = resolve("tmp/browser/results");
 const chromeCandidates = process.platform === "win32" ? [
   "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-] : ["google-chrome", "chromium", "chromium-browser", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"];
+] : process.platform === "darwin" ? [
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/Applications/Chromium.app/Contents/MacOS/Chromium",
+  "google-chrome",
+  "chromium",
+  "chromium-browser",
+] : [
+  "google-chrome",
+  "chromium",
+  "chromium-browser",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+];
+async function resolveBrowserCandidate(candidate) {
+  const mode = process.platform === "win32" ? constants.F_OK : constants.X_OK;
+  if (candidate.includes("/") || candidate.includes("\\")) {
+    try { await access(candidate, mode); return candidate; } catch { return null; }
+  }
+  const pathDirs = (process.env.PATH || "").split(delimiter).filter(Boolean);
+  for (const dir of pathDirs) {
+    const fullPath = join(dir, candidate);
+    try { await access(fullPath, mode); return fullPath; } catch {}
+  }
+  return null;
+}
 async function findBrowser() {
   if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
   for (const candidate of chromeCandidates) {
-    try { await access(candidate); return candidate; } catch {}
+    const resolved = await resolveBrowserCandidate(candidate);
+    if (resolved) return resolved;
   }
   throw new Error(`No supported browser found. Set CHROME_PATH; checked: ${chromeCandidates.join(", ")}`);
 }
+async function loadProjects() {
+  const text = await readFile(resolve("_data/projects.yml"), "utf8");
+  const projects = [];
+  let current = null;
+  for (const raw of text.split(/\r?\n/)) {
+    const slugMatch = raw.match(/^- slug:\s*["']?([^"']+?)["']?\s*$/);
+    if (slugMatch) {
+      if (current) projects.push(current);
+      current = { slug: slugMatch[1] };
+      continue;
+    }
+    if (!current) continue;
+    const fieldMatch = raw.match(/^  ([a-z_]+):\s*(.*?)\s*$/);
+    if (!fieldMatch) continue;
+    const [, key, rawValue] = fieldMatch;
+    if (rawValue.startsWith("[") && rawValue.endsWith("]")) {
+      current[key] = rawValue.slice(1, -1).split(",").map(s => s.trim()).filter(Boolean);
+    } else if (rawValue === "true" || rawValue === "false") {
+      current[key] = rawValue === "true";
+    } else {
+      current[key] = rawValue.replace(/^["']|["']$/g, "");
+    }
+  }
+  if (current) projects.push(current);
+  return projects;
+}
+const projects = await loadProjects();
+const expectedFeatured = projects.filter(p => p.featured).length;
+const expectedArchived = projects.filter(p => !p.featured).length;
 const chrome = await findBrowser();
-const mime = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png" };
+const mime = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css",
+  ".js": "text/javascript",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".webp": "image/webp",
+  ".ico": "image/x-icon",
+  ".xml": "application/xml",
+  ".json": "application/json",
+};
 const sleep = ms => new Promise(resolvePromise => setTimeout(resolvePromise, ms));
 
 function assert(condition, message) {
@@ -140,7 +207,7 @@ try {
   }))()`);
   assert(desktop.title.includes("Software Engineer"), `wrong desktop page: ${desktop.title}`);
   assert(desktop.width <= 1440, `desktop horizontal overflow: ${desktop.width}px`);
-  assert(desktop.featured === 9 && desktop.archived === 18, "desktop project counts are wrong");
+  assert(desktop.featured === expectedFeatured && desktop.archived === expectedArchived, `desktop project counts are wrong: got ${desktop.featured} featured / ${desktop.archived} archived, expected ${expectedFeatured} / ${expectedArchived}`);
   assert(desktop.featuredColumns === 2 && desktop.archiveColumns === 3, "desktop grid columns are wrong");
   assert(desktop.brokenImages.length === 0, `broken desktop images: ${desktop.brokenImages.join(", ")}`);
   const embed = await evaluate(`(() => {
@@ -184,9 +251,12 @@ try {
   await navigate("/", 390, 844);
   const mobile = await evaluate(`(() => {
     const meme = document.querySelector('.meme-signoff img').getBoundingClientRect();
+    const navLinks = document.querySelector('.nav-links');
+    const navRect = navLinks ? navLinks.getBoundingClientRect() : { width: 0, height: 0 };
+    const navLinkCount = navLinks ? navLinks.querySelectorAll('a').length : 0;
     return {
       width: document.documentElement.scrollWidth,
-      navHidden: getComputedStyle(document.querySelector('.nav-links')).display === 'none',
+      navVisible: Boolean(navLinks) && getComputedStyle(navLinks).display !== 'none' && navRect.width > 0 && navRect.height > 0 && navLinkCount >= 3,
       featuredColumns: getComputedStyle(document.querySelector('.featured-grid')).gridTemplateColumns.split(' ').length,
       archiveColumns: getComputedStyle(document.querySelector('.archive-grid')).gridTemplateColumns.split(' ').length,
       meme: [Math.round(meme.width), Math.round(meme.height)],
@@ -194,7 +264,7 @@ try {
     };
   })()`);
   assert(mobile.width <= 390, `mobile horizontal overflow: ${mobile.width}px`);
-  assert(mobile.navHidden, "mobile navigation did not collapse");
+  assert(mobile.navVisible, "mobile navigation must remain visible and accessible");
   assert(mobile.featuredColumns === 1 && mobile.archiveColumns === 1, "mobile grids did not collapse");
   assert(mobile.meme[0] <= 56 && mobile.meme[1] <= 72, `meme too large: ${mobile.meme.join("x")}`);
   assert(mobile.brokenImages.length === 0, `broken mobile images: ${mobile.brokenImages.join(", ")}`);
@@ -220,17 +290,20 @@ try {
   assert(steps.length === 3 && steps.every(opacity => opacity > 0.99), `case-study steps must be visible after scrolling: ${JSON.stringify(steps)}`);
   await screenshot("ember-full.png");
 
-  for (const [slug, title] of [["homefire", "HOMEFIRE"], ["last-ember", "Last Ember"]]) {
-    await navigate(`/projects/${slug}.html`, 1280, 900);
+  const emberChildren = projects.filter(p => p.part_of === "ember-lang");
+  assert(emberChildren.length > 0, "expected at least one Ember child project in _data/projects.yml");
+  for (const child of emberChildren) {
+    const pagePath = child.page.endsWith(".html") ? child.page : `${child.page}.html`;
+    await navigate(pagePath, 1280, 900);
     const cart = await evaluate(`(() => ({ h1: document.querySelector('h1')?.textContent.trim(), iframe: document.querySelector('iframe.game-frame')?.getAttribute('src'), parent: document.querySelector('.parent-link')?.getAttribute('href'), demoFirst: document.querySelector('#demo-title').compareDocumentPosition(document.querySelector('#overview-title')) & Node.DOCUMENT_POSITION_FOLLOWING, width: document.documentElement.scrollWidth }))()`);
-    assert(cart.h1 === title && (cart.iframe || "").includes("embed=1") && (cart.iframe || "").includes("shell=1") && (cart.iframe || "").includes("muted=0") && cart.parent === "/projects/ember-lang", `${slug} page did not render: ${JSON.stringify(cart)}`);
-    assert(cart.demoFirst && cart.width <= 1280, `${slug} demo order or layout failed`);
-    await screenshot(`${slug}-full.png`);
+    assert(cart.h1 === child.title && (cart.iframe || "").includes("embed=1") && (cart.iframe || "").includes("shell=1") && (cart.iframe || "").includes("muted=0") && cart.parent === "/projects/ember-lang", `${child.slug} page did not render: ${JSON.stringify(cart)}`);
+    assert(cart.demoFirst && cart.width <= 1280, `${child.slug} demo order or layout failed`);
+    await screenshot(`${child.slug}-full.png`);
   }
 
   const localFailures = failures.filter(failure => failure.includes(siteUrl) || failure.startsWith("exception:") || failure.startsWith("console:"));
   assert(localFailures.length === 0, `browser failures:\n${localFailures.join("\n")}`);
-  console.log("Browser validation passed: desktop, mobile, embeds, embed clicks, scroll reveals, ghost, Ember, HOMEFIRE and Last Ember pages, images, grids, overflow, console/network.");
+  console.log(`Browser validation passed: desktop, mobile, embeds, embed clicks, scroll reveals, ghost, Ember, ${emberChildren.map(c => c.title).join(", ")} pages, images, grids, overflow, console/network.`);
 } finally {
   try { socket?.close(); } catch {}
   browser.kill();

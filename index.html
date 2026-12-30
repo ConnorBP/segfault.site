@@ -84,6 +84,19 @@ description: Connor Postma is a software engineer, security researcher and IT te
     <p>Tools, games and odd experiments. {{ site.data.projects.size }} public builds and counting.</p>
   </div>
 
+  <div class="archive-filters" role="region" aria-label="Filter archive projects by category" hidden>
+    <div class="filter-bar" role="group" aria-label="Project categories">
+      <button type="button" class="filter-chip is-active" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" class="filter-chip" data-filter="rust" aria-pressed="false">Rust</button>
+      <button type="button" class="filter-chip" data-filter="games" aria-pressed="false">Games</button>
+      <button type="button" class="filter-chip" data-filter="web" aria-pressed="false">Web &amp; API</button>
+      <button type="button" class="filter-chip" data-filter="systems" aria-pressed="false">Systems &amp; Embedded</button>
+      <button type="button" class="filter-chip" data-filter="security" aria-pressed="false">Security</button>
+      <button type="button" class="filter-chip" data-filter="tools" aria-pressed="false">Tools</button>
+    </div>
+    <p class="filter-status" aria-live="polite"></p>
+  </div>
+
   <div class="project-grid archive-grid">
     {% assign archive = site.data.projects | where_exp: 'project', 'project.featured != true' %}
     {% for project in archive %}

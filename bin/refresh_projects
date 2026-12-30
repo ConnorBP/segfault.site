@@ -274,8 +274,21 @@ def find_browser() -> str | None:
             r"C:\Program Files\Google\Chrome\Application\chrome.exe",
             r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
         ]
+    elif sys.platform == "darwin":
+        candidates += [
+            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+            "/Applications/Chromium.app/Contents/MacOS/Chromium",
+            "google-chrome",
+            "chromium",
+            "chromium-browser",
+        ]
     else:
-        candidates += ["google-chrome", "chromium", "chromium-browser", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
+        candidates += [
+            "google-chrome",
+            "chromium",
+            "chromium-browser",
+            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        ]
     for candidate in candidates:
         if candidate and (Path(candidate).is_file() or shutil.which(candidate)):
             return candidate
@@ -357,12 +370,77 @@ def write_now(projects: list[dict[str, object]], failures: list[str]) -> None:
     temporary.replace(NOW_FILE)
 
 
+def _parse_yaml_scalar(raw: str) -> object:
+    value = raw.strip()
+    if value == "[]":
+        return []
+    if value == "true":
+        return True
+    if value == "false":
+        return False
+    if value in ("null", "~"):
+        return None
+    if re.fullmatch(r"-?\d+", value):
+        return int(value)
+    if len(value) >= 2 and value[0] == '"' and value[-1] == '"':
+        try:
+            return json.loads(value)
+        except ValueError:
+            return value[1:-1]
+    if len(value) >= 2 and value[0] == "'" and value[-1] == "'":
+        return value[1:-1].replace("''", "'")
+    return value
+
+
+def parse_details_yaml(text: str) -> dict[str, dict[str, object]]:
+    """Parse this repository's generated _data/project_details.yml using stdlib only."""
+    stripped = text.lstrip()
+    if stripped.startswith("{"):
+        value = json.loads(stripped)
+        return value if isinstance(value, dict) else {}
+
+    details: dict[str, dict[str, object]] = {}
+    current_entry: dict[str, object] | None = None
+    current_list: list[object] | None = None
+
+    for raw in text.splitlines():
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+
+        top_match = re.match(r'^("[^"]+"|\'[^\']+\'|[A-Za-z0-9_.-]+):\s*$', raw)
+        if top_match:
+            slug = str(_parse_yaml_scalar(top_match.group(1)))
+            current_entry = {}
+            details[slug] = current_entry
+            current_list = None
+            continue
+
+        if current_entry is None:
+            continue
+
+        key_match = re.match(r"^  ([A-Za-z0-9_-]+):(?:\s+(.*))?$", raw)
+        if key_match:
+            key, val = key_match.groups()
+            if val is None or not val.strip():
+                current_list = []
+                current_entry[key] = current_list
+            else:
+                current_list = None
+                current_entry[key] = _parse_yaml_scalar(val)
+            continue
+
+        item_match = re.match(r"^\s+-\s+(.*)$", raw)
+        if item_match and current_list is not None:
+            current_list.append(_parse_yaml_scalar(item_match.group(1)))
+
+    return details
+
+
 def load_previous() -> dict[str, object]:
     if not DETAILS_FILE.exists():
         return {}
     try:
-        value = json.loads(DETAILS_FILE.read_text(encoding="utf-8"))
-        return value if isinstance(value, dict) else {}
+        return parse_details_yaml(DETAILS_FILE.read_text(encoding="utf-8"))
     except (ValueError, OSError):
         return {}
 

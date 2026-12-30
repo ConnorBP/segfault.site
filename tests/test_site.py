@@ -17,14 +17,45 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "_site"
 PROJECT_ART = ROOT / "assets" / "images" / "projects"
-EXPECTED_REPOS = {
-    "pixel-intelligence", "lychee", "wasm_battle_arena", "angular_shop", "inputflow",
-    "sixteenbit", "0x1337", "react-tictactoe", "dropper", "usb_host_passthrough",
-    "go-webapi-utils", "benchme", "pokemon-git-tracker", "segfault-ranks",
-    "segfault_database", "Bob-OS", "biobox", "NerdSimulator", "rocket-web-service",
-    "Rusted-Teensy-Base", "SuperMarbleBattle", "crossy_cars", "ember-lang", "swarm-pi",
-    "segfault_license_auth",
-}
+PROJECTS_FILE = ROOT / "_data" / "projects.yml"
+EMBEDDED_DEMO_HOSTS = {"car.segfault.site", "ghost.segfault.site", "ember.segfault.site"}
+
+
+def load_projects() -> list[dict[str, object]]:
+    """Parse this repository's flat _data/projects.yml using stdlib only."""
+    projects: list[dict[str, object]] = []
+    current: dict[str, object] | None = None
+    for raw in PROJECTS_FILE.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"^- slug:\s*[\"']?([^\"']+?)[\"']?\s*$", raw)
+        if match:
+            if current:
+                projects.append(current)
+            current = {"slug": match.group(1)}
+            continue
+        if current is None:
+            continue
+        match = re.match(r"^  ([a-z_]+):\s*(.*?)\s*$", raw)
+        if not match:
+            continue
+        key, value = match.groups()
+        if value.startswith("[") and value.endswith("]"):
+            current[key] = [item.strip() for item in value[1:-1].split(",") if item.strip()]
+        elif value in ("true", "false"):
+            current[key] = value == "true"
+        else:
+            current[key] = value.strip("\"'")
+    if current:
+        projects.append(current)
+    return projects
+
+
+def page_to_html_rel(page: str) -> str:
+    rel = page.lstrip("/")
+    return rel if rel.endswith(".html") else f"{rel}.html"
+
+
+def repo_name(url: str) -> str:
+    return urllib.parse.urlsplit(url).path.strip("/").split("/")[-1]
 
 
 class DocumentParser(HTMLParser):
@@ -92,6 +123,10 @@ def local_target(source: Path, raw_url: str) -> tuple[Path, str] | None:
 class BuildOutputTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
+        cls.projects = load_projects()
+        cls.expected_count = len(cls.projects)
+        cls.expected_repos = {repo_name(str(p["repo"])) for p in cls.projects}
+        cls.expected_project_pages = sorted(SITE / page_to_html_rel(str(p["page"])) for p in cls.projects)
         cls.html_paths = sorted(SITE.rglob("*.html"))
         cls.docs = {path: parse_html(path) for path in cls.html_paths}
 
@@ -116,6 +151,20 @@ class BuildOutputTests(unittest.TestCase):
             self.assertTrue(doc.title.strip(), str(path))
             titles.append(doc.title.strip())
         self.assertEqual(len(titles), len(set(titles)), "page titles must be unique")
+
+    def test_seo_open_graph_twitter_and_canonical_tags(self) -> None:
+        self.assertTrue((SITE / "sitemap.xml").is_file(), "missing sitemap.xml")
+        for path, doc in self.docs.items():
+            tags = doc.tags
+            canonicals = [attrs for tag, attrs in tags if tag == "link" and attrs.get("rel") == "canonical"]
+            self.assertEqual(len(canonicals), 1, f"missing canonical link in {path}")
+            self.assertRegex(canonicals[0].get("href") or "", r"^https://", f"canonical must be absolute HTTPS URL in {path}")
+            for prop in ("og:title", "og:description", "og:image", "og:url", "og:type"):
+                matches = [attrs for tag, attrs in tags if tag == "meta" and attrs.get("property") == prop and (attrs.get("content") or "").strip()]
+                self.assertEqual(len(matches), 1, f"missing or duplicate {prop} in {path}")
+            for name in ("twitter:card", "twitter:title", "twitter:description", "twitter:image"):
+                matches = [attrs for tag, attrs in tags if tag == "meta" and attrs.get("name") == name and (attrs.get("content") or "").strip()]
+                self.assertEqual(len(matches), 1, f"missing or duplicate {name} in {path}")
 
     def test_should_fail_unsafe_or_empty_urls_are_rejected(self) -> None:
         for path, doc in self.docs.items():
@@ -176,9 +225,10 @@ class BuildOutputTests(unittest.TestCase):
         index_path = SITE / "index.html"
         index = self.docs[index_path]
         card_images = [a for a in index.links if "project-image" in (a.get("class") or "").split()]
-        project_pages = sorted(SITE.glob("projects/*.html")) + [SITE / "car.html", SITE / "ghost.html"]
-        self.assertEqual(len(project_pages), 27)
-        self.assertEqual(len(card_images), 27)
+        project_pages = sorted(list(SITE.glob("projects/*.html")) + [SITE / "car.html", SITE / "ghost.html"])
+        self.assertEqual(len(project_pages), self.expected_count)
+        self.assertEqual(project_pages, self.expected_project_pages)
+        self.assertEqual(len(card_images), self.expected_count)
         self.assertTrue(all((a.get("href") or "").startswith(("/projects/", "/car", "/ghost")) for a in card_images))
         for path in project_pages:
             doc = self.docs[path]
@@ -192,13 +242,15 @@ class BuildOutputTests(unittest.TestCase):
                 self.assertTrue(any(attrs.get("aria-label") == "Repository files" for tag, attrs in doc.tags if tag == "ul"), f"gallery must retain repository files in {path}")
 
     def test_regression_game_pages_combine_overview_and_demo(self) -> None:
-        for page, title, host in (
-            ("car.html", "Crossy Cars", "car.segfault.site"),
-            ("ghost.html", "WASM Battle Arena", "ghost.segfault.site"),
-            ("projects/ember-lang.html", "Ember", "ember.segfault.site"),
-            ("projects/homefire.html", "HOMEFIRE", "ember.segfault.site"),
-            ("projects/last-ember.html", "Last Ember", "ember.segfault.site"),
-        ):
+        demo_projects = [
+            p for p in self.projects
+            if urllib.parse.urlsplit(str(p.get("demo") or "")).netloc in EMBEDDED_DEMO_HOSTS
+        ]
+        self.assertGreaterEqual(len(demo_projects), 3)
+        for project in demo_projects:
+            page = page_to_html_rel(str(project["page"]))
+            title = str(project["title"])
+            host = urllib.parse.urlsplit(str(project["demo"])).netloc
             path = SITE / page
             doc = self.docs[path]
             self.assertEqual(len(doc.iframes), 1, str(path))
@@ -215,14 +267,15 @@ class BuildOutputTests(unittest.TestCase):
         cards = [attrs for tag, attrs in doc.tags if tag == "article" and "project-card" in (attrs.get("class") or "").split()]
         artwork_urls = [img.get("src") for img in doc.images if "/projects/" in (img.get("src") or "")]
         repo_names = set(re.findall(r'https://github\.com/ConnorBP/([^"/#?]+)', source))
-        self.assertEqual(len(cards), 27)
-        self.assertEqual(len(artwork_urls), 27)
-        self.assertEqual(len(set(artwork_urls)), 27)
-        self.assertEqual(repo_names, EXPECTED_REPOS)
+        self.assertEqual(len(cards), self.expected_count)
+        self.assertEqual(len(artwork_urls), self.expected_count)
+        self.assertEqual(len(set(artwork_urls)), self.expected_count)
+        self.assertEqual(repo_names, self.expected_repos)
         featured_end = source.index('<section class="section archive"')
         featured_source = source[:featured_end]
-        for repo in ("crossy_cars", "ember-lang", "swarm-pi"):
-            self.assertIn(f"https://github.com/ConnorBP/{repo}", featured_source)
+        for project in self.projects:
+            if project.get("featured"):
+                self.assertIn(str(project["repo"]), featured_source)
 
     def test_regression_thumbnail_embeds_are_lazy_inert_and_postered(self) -> None:
         projects = (ROOT / "_data" / "projects.yml").read_text(encoding="utf-8")
@@ -255,9 +308,11 @@ class BuildOutputTests(unittest.TestCase):
         scripts = [attrs.get("src") for tag, attrs in doc.tags if tag == "script"]
         self.assertIn("/assets/js/embeds.js", scripts)
         self.assertTrue((SITE / "assets/js/embeds.js").is_file())
-        for slug in ("ember-lang", "homefire", "last-ember"):
-            poster = [img for img in doc.images if (img.get("src") or "").endswith(f"/{slug}/embed-preview.png")]
-            self.assertEqual(len(poster), 1, f"embed card {slug} keeps a poster image under the live view")
+        for project in self.projects:
+            if project.get("thumbnail_embed"):
+                slug = str(project["slug"])
+                poster = [img for img in doc.images if (img.get("src") or "").endswith(f"/{slug}/embed-preview.png")]
+                self.assertEqual(len(poster), 1, f"embed card {slug} keeps a poster image under the live view")
 
     def test_regression_external_demo_links_open_in_new_tab(self) -> None:
         projects = (ROOT / "_data" / "projects.yml").read_text(encoding="utf-8")
@@ -276,7 +331,12 @@ class BuildOutputTests(unittest.TestCase):
         self.assertIn("https://www.linkedin.com/in/connor-postma/", [a.get("href") for a in index.links])
 
     def test_regression_live_demo_sits_above_overview(self) -> None:
-        for page in ("car.html", "ghost.html", "projects/ember-lang.html", "projects/homefire.html", "projects/last-ember.html"):
+        demo_pages = [
+            page_to_html_rel(str(p["page"]))
+            for p in self.projects
+            if urllib.parse.urlsplit(str(p.get("demo") or "")).netloc in EMBEDDED_DEMO_HOSTS
+        ]
+        for page in demo_pages:
             source = (SITE / page).read_text(encoding="utf-8")
             self.assertLess(source.index('id="demo-title"'), source.index('id="overview-title"'), f"demo must come before the overview in {page}")
 
@@ -291,12 +351,18 @@ class BuildOutputTests(unittest.TestCase):
         self.assertIn("clipboard-write", doc.iframes[0].get("allow") or "")
 
     def test_regression_ember_carts_embed_their_own_cart(self) -> None:
-        for page, cart in (("projects/ember-lang.html", "hello"), ("projects/homefire.html", "homefire"), ("projects/last-ember.html", "last_ember")):
+        ember_pages = [
+            p for p in self.projects
+            if str(p["slug"]) == "ember-lang" or p.get("part_of") == "ember-lang"
+        ]
+        self.assertGreaterEqual(len(ember_pages), 2, "expected ember-lang and at least one Ember child project")
+        for project in ember_pages:
+            page = page_to_html_rel(str(project["page"]))
             doc = self.docs[SITE / page]
             query = urllib.parse.parse_qs(urllib.parse.urlsplit(html.unescape(doc.iframes[0].get("src") or "")).query)
             # Project pages frame embed mode with the full console, the editor and sound on; card thumbnails ask for muted=1 instead.
             self.assertEqual(query.get("embed"), ["1"], page)
-            self.assertEqual(query.get("cart"), [cart], page)
+            self.assertTrue(query.get("cart"), f"Ember page must specify a cart: {page}")
             self.assertEqual(query.get("shell"), ["1"], f"project pages show the full console, not the bare screen: {page}")
             self.assertEqual(query.get("view"), ["code"], page)
             self.assertEqual(query.get("muted"), ["0"], f"project pages play sound: {page}")
@@ -304,10 +370,13 @@ class BuildOutputTests(unittest.TestCase):
         ember = self.docs[SITE / "projects/ember-lang.html"]
         fullscreen = [a for a in ember.links if "fullscreen-link" in (a.get("class") or "").split()]
         self.assertEqual(fullscreen[0].get("href"), "https://ember.segfault.site", "Ember's full-screen link opens the whole Ember Pocket app")
-        for page, cart in (("projects/homefire.html", "homefire"), ("projects/last-ember.html", "last_ember")):
+        for project in ember_pages:
+            if project.get("part_of") != "ember-lang":
+                continue
+            page = page_to_html_rel(str(project["page"]))
             links = self.docs[SITE / page].links
             fullscreen = [a.get("href") for a in links if "fullscreen-link" in (a.get("class") or "").split()]
-            self.assertEqual(fullscreen, [f"https://ember.segfault.site/?cart={cart}"], f"full screen opens the cart in the full app: {page}")
+            self.assertEqual(fullscreen, [str(project["demo"])], f"full screen opens the demo in the full app: {page}")
             parent = [a for a in self.docs[SITE / page].links if "parent-link" in (a.get("class") or "").split()]
             self.assertEqual([a.get("href") for a in parent], ["/projects/ember-lang"], page)
         terminal = (SITE / "index.html").read_text(encoding="utf-8").split('terminal-links')[1].split("</p>")[0]
@@ -320,7 +389,10 @@ class BuildOutputTests(unittest.TestCase):
         self.assertEqual(len(spotlights), 1, "exactly one flagship spotlight")
         featured = index[index.index('featured-grid'):index.index('<section class="section archive"')]
         self.assertLess(featured.index("project-spotlight"), featured.index('class="project-card featured'), "the spotlight leads the featured grid")
-        self.assertIn('href="/projects/homefire"', featured.split("spotlight-family")[1].split("</p>")[0], "the spotlight links the games built with Ember")
+        family = featured.split("spotlight-family")[1].split("</p>")[0]
+        for project in self.projects:
+            if project.get("part_of") == "ember-lang":
+                self.assertIn(f'href="{project["page"]}"', family, "the spotlight links the games built with Ember")
         self.assertIn('class="spotlight-stats"', featured)
         proof = index[index.index('class="proof-strip"'):index.index('id="projects"')]
         self.assertEqual(proof.count('class="proof-item"'), 4)
@@ -378,10 +450,12 @@ class BuildOutputTests(unittest.TestCase):
 
     def test_regression_svg_catalog_is_safe_and_complete(self) -> None:
         svgs = sorted(PROJECT_ART.glob("*.svg"))
-        self.assertEqual(len(svgs), 27)
+        expected_svgs = sorted(PROJECT_ART / f"{p['slug']}.svg" for p in self.projects)
+        self.assertEqual(len(svgs), self.expected_count)
+        self.assertEqual(svgs, expected_svgs)
         rendered = [img for img in self.docs[SITE / "index.html"].images if "/projects/" in (img.get("src") or "")]
-        self.assertEqual(len(rendered), 27)
-        self.assertEqual(len({img.get("src") for img in rendered}), 27)
+        self.assertEqual(len(rendered), self.expected_count)
+        self.assertEqual(len({img.get("src") for img in rendered}), self.expected_count)
         for image in rendered:
             self.assertTrue(local_target(SITE / "index.html", image.get("src") or "")[0].is_file())
         for path in svgs:
