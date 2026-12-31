@@ -511,10 +511,13 @@
     - "README.md"
   gallery:
     - "/assets/images/projects/sixteenbit/studio.png"
-    - "/assets/images/projects/sixteenbit/home.png"
-    - "/assets/images/projects/sixteenbit/gallery.png"
-    - "/assets/images/projects/sixteenbit/spotlight_40.png"
-    - "/assets/images/projects/sixteenbit/card3d-mythic.png"
+    - "/assets/images/projects/sixteenbit/home.webp"
+    - "/assets/images/projects/sixteenbit/play.webp"
+    - "/assets/images/projects/sixteenbit/gallery.webp"
+    - "/assets/images/projects/sixteenbit/spotlight.webp"
+    - "/assets/images/projects/sixteenbit/card3d.webp"
+    - "/assets/images/projects/sixteenbit/relics.webp"
+    - "/assets/images/projects/sixteenbit/lab.webp"
   overview:
     - "Stores 16x16 indexed-color pixel art in compact Mirror-RLE v3 bytecode (1 byte per run with a bijective 1-byte header for offset, width, and horizontal symmetry). Assets compile straight into Solidity smart-contract bytecode and render to SVG on-chain at 16bit.money."
     - "Legacy v1 character string: <code class=\"rle-string\">481220042001216221016041604160016040c060c040600166016122610280628001608660018403a403a002a003a002a002210221</code>"
