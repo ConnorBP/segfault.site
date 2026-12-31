@@ -107,18 +107,26 @@ description: Connor Postma is a software engineer, security researcher and IT te
     </a>
   </div>
 
-  <div class="timeline-strip" aria-label="Project timeline from 2019 to 2026">
+  {%- comment -%} The timeline spans the years in project_details.yml, so it grows when bin/refresh_projects records a commit in a new year. {%- endcomment -%}
+  {% assign first_year = this_year %}
+  {% assign final_year = 0 %}
+  {% for p in site.data.projects %}
+    {% assign pd = site.data.project_details[p.slug] %}
+    {% if pd.created_year and pd.created_year > 0 %}
+      {% assign first_year = first_year | at_most: pd.created_year %}
+      {% assign final_year = final_year | at_least: pd.created_year | at_least: pd.last_commit_year %}
+    {% endif %}
+  {% endfor %}
+  <div class="timeline-strip" aria-label="Project timeline from {{ first_year }} to {{ final_year }}">
     <span class="timeline-label">BUILD TIMELINE</span>
-    <div class="timeline-years">
-      {% assign years = "2019,2020,2021,2022,2023,2024,2025,2026" | split: "," %}
-      {% for yr in years %}
-        {% assign yr_num = yr | plus: 0 %}
+    <div class="timeline-years" style="--years: {{ final_year | minus: first_year | plus: 1 }}">
+      {% for yr in (first_year..final_year) %}
         {% assign yr_count = 0 %}
         {% for p in site.data.projects %}
           {% assign pd = site.data.project_details[p.slug] %}
           {% assign c = pd.created_year | default: 0 %}
           {% assign l = pd.last_commit_year | default: c %}
-          {% if c <= yr_num and l >= yr_num %}{% assign yr_count = yr_count | plus: 1 %}{% endif %}
+          {% if c <= yr and l >= yr %}{% assign yr_count = yr_count | plus: 1 %}{% endif %}
         {% endfor %}
         <button type="button" class="timeline-year" data-year-filter="{{ yr }}" title="{{ yr_count }} active projects in {{ yr }}">
           <span class="timeline-bar-wrap"><span class="timeline-bar" style="--h: {{ yr_count | times: 11 | at_most: 100 }}%"></span></span>
@@ -182,7 +190,7 @@ description: Connor Postma is a software engineer, security researcher and IT te
         <option value="oldest">Sort: Oldest First</option>
         <option value="stars">Sort: Most Stars</option>
       </select>
-      <span class="project-count" id="project-count">{{ site.data.projects.size }} public builds · 2019–2026</span>
+      <span class="project-count" id="project-count">{{ site.data.projects.size }} public builds · {{ first_year }}–{{ final_year }}</span>
     </div>
   </div>
 

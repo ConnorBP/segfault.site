@@ -6,13 +6,13 @@ Take a look at some of my favourite publicly listed projects :)
 
 - [ember: native-JIT embedded scripting language with 5 compiler backends, 29 IR passes, GPU @shaders, and VST3 audio plugins](https://github.com/ConnorBP/ember-lang)  ( [LIVE DEMO](https://ember.segfault.site) )
   - [Ember Pocket: a retro fantasy-console game engine (EP-16 / EP-16+) with 27 playable games including Cairnlight, Ember Brawl, Romi's Castle, Steamworks, HOMEFIRE, Room 404, and Last Ember](/projects/ember-pocket)
+- [sixteenbit: on-chain 16x16 pixel-art platform across Rust, Solidity, and React (live at 16bit.money)](https://github.com/ConnorBP/sixteenbit) ( [LIVE DEMO](https://16bit.money) )
 - [pixel intelligence: Retro art image editor with advanced K-Means image processing and stable diffusion image generation FOR FREE](https://github.com/ConnorBP/pixel-intelligence)  ( [LIVE DEMO](https://229-pixelai.netlify.app) )
 - [segfault license auth: a multi-service software licensing platform, with Cloudflare Workers APIs, a Rust onboarding service and a C++ auth client](https://github.com/ConnorBP/segfault_license_auth)
 - [lychee: advanced GPU shader based DMA hacking software](https://github.com/ConnorBP/lychee)
 - [wasm-battle-arena: rustlang p2p WASM game with ghosties and lasers!](https://github.com/ConnorBP/wasm_battle_arena) ( [LIVE DEMO](/ghost) )
 - [angular 17 web-store demo](https://github.com/ConnorBP/angular_shop) ( [LIVE DEMO](https://angular.segfault.site) )
 - [inputflow: input control plugin abstraction library](https://github.com/ConnorBP/inputflow)
-- [sixteenbit: on-chain 16x16 pixel-art platform across Rust, Solidity, and React (live at 16bit.money)](https://github.com/ConnorBP/sixteenbit) ( [LIVE DEMO](https://16bit.money) )
 - [internal game hack proof of concept](https://github.com/ConnorBP/0x1337)
 - [react-js tic-tac-toe](https://github.com/ConnorBP/react-tictactoe)
 - [proof of concept caesarean cypher malware dropper source](https://github.com/ConnorBP/dropper)
@@ -24,10 +24,21 @@ Take a look at some of my favourite publicly listed projects :)
 - [database for elo system](https://github.com/ConnorBP/segfault_database)
 - [operating system POC](https://github.com/ConnorBP/Bob-OS)
 - [rustlang virtual machine and assembler](https://github.com/ConnorBP/biobox)
-- [amethyst engine pong](https://github.com/ConnorBP/NerdSimulator)
+- [amethyst engine pong](https://segfault.site/projects/nerd-simulator)
 - [a rusty rocket web-service](https://github.com/ConnorBP/rocket-web-service)
 - [a rusty teensy-weensy-micro controller](https://github.com/ConnorBP/Rusted-Teensy-Base)
 - [godot engine marble game](https://github.com/ConnorBP/SuperMarbleBattle)
+
+### Tests
+
+After a build, run these. The two browser halves are independent and can run at the same time; leave out the name to run both.
+
+```bash
+python3 tests/test_site.py
+node tests/sixteenbit_test.mjs
+node tests/browser_test.mjs home
+node tests/browser_test.mjs projects
+```
 
 ### Refresh project metadata
 
@@ -50,6 +61,10 @@ Project descriptions, repository stats/file previews, creation and last-commit y
 ### Neo-Noir Sunset shader background
 
 The site runs the Neo-Noir Sunset WebGL2 background from `ember-lang`'s `feat/portfolio-neo-noir-sunset` branch (`assets/js/neo_noir_shader.generated.js` and `assets/js/noir_bg_runtime.js`, initialized by `assets/js/noir-init.js`). The fragment shader is compiled verbatim from `neo_noir_sunset.ember` by Ember's own GLSL `@shader` backend and includes 4 cross-fading moods (`dusk`, `rain`, `rose`, `dawn`), pointer parallax, water wake ripples, shooting stars, auto-pause when hidden, `prefers-reduced-motion` support, and a Canvas 2D fallback.
+
+### Icons, share image and private repositories
+
+`favicon.ico`, `assets/images/icon-192.png` and `assets/images/apple-touch-icon.png` are crops of the Segfault logo; `assets/images/share-card.jpg` is the preview that LinkedIn, Discord and others show for a shared link. The home page shows "Private source" instead of a link for a project whose entry in `_data/project_details.yml` has `available: false`; a `source_links` item in `_data/project_notes.yml` without a `url` is listed as a private repo. A `thumbnail:` in `_data/projects.yml` overrides the card picture that `bin/refresh_projects` picks. The refresh stores README PNGs over 400 KB as WebP when `cwebp` is installed.
 
 ### Live thumbnail embeds
 
@@ -87,3 +102,7 @@ I can usually be found in one of these places:
 - Taking the last cup of coffee
 
 #########################################################################
+
+### SixteenBit demos
+
+The two "how it works" sections on the SixteenBit page run on `assets/js/sixteenbit-codec.js`, a port of the Mirror-RLE v3 codec and of the contract's `renderSvg`. `assets/js/sixteenbit-explain.js` is the interface. The art comes from `assets/data/sixteenbit-art.json`, which `bin/refresh_sixteenbit path/to/SixteenbitArt.sol` writes. The demos show the newest art (v3, with Feet). Loading a live hero reads its DNA from Polygon Amoy and says whether the contract that is live draws it the same way. When the contract's art changes, run that script, bring the backdrop and mask SVG in the codec in line, replace the two `tests/fixtures/sixteenbit_*.json` files with what the new contract returns (`_shifts` holds one hero for every way the contract can shift the picture), and update the figures in `_data/project_notes.yml`.

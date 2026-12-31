@@ -1,0 +1,52 @@
+<div class="sx-panel" id="sx-encoding">
+  <noscript><p class="sb-status">This demo needs JavaScript.</p></noscript>
+  <div class="sx-grid">
+    <div class="sx-picture">
+      <label class="sb-control-group" for="sx-source">
+        <span class="sb-control-label">Artwork</span>
+        <select id="sx-source" class="sort-select"><option>Loading…</option></select>
+      </label>
+      <canvas id="sx-canvas" class="sx-canvas" width="768" height="768" role="img" aria-label="16 by 16 pixel artwork"></canvas>
+      <div class="sb-btn-row" role="group" aria-label="Step through the bytes">
+        <button type="button" class="sb-btn" id="sx-prev">Back</button>
+        <button type="button" class="sb-btn sb-btn-primary" id="sx-play">Play decode</button>
+        <button type="button" class="sb-btn" id="sx-next">Next byte</button>
+      </div>
+    </div>
+
+    <div class="sx-explain">
+      <div class="sx-head">
+        <h3>What each idea saves</h3>
+        <div class="sb-btn-row" role="group" aria-label="Sizes shown">
+          <button type="button" class="sb-btn is-active" data-sx-scope="one" aria-pressed="true">This artwork</button>
+          <button type="button" class="sb-btn" data-sx-scope="all" aria-pressed="false">All <span data-sx="layers">57</span> layers</button>
+        </div>
+      </div>
+      <ol class="sx-stages" id="sx-stages"></ol>
+      <p class="sx-note" id="sx-stage-note"></p>
+    </div>
+  </div>
+
+  <div class="sx-bytes-block">
+    <h3>The stored bytes</h3>
+    <p class="sx-note">The first byte is the header. Every byte after it is one run of colour. Select one to see its bits, and the pixels it draws.</p>
+    <div class="sx-bytes" id="sx-bytes" role="group" aria-label="Encoded bytes"></div>
+    <div class="sx-detail" id="sx-detail" aria-live="polite"></div>
+  </div>
+
+  <div class="sx-compare-block">
+    <h3>Against general-purpose formats <span class="sx-scope-label" id="sx-compare-scope"></span></h3>
+    <ul class="sx-bars" id="sx-compare"></ul>
+    <p class="sx-note" id="sx-compare-note"></p>
+  </div>
+
+  <div>
+    <h3>Why it fits this art</h3>
+    <ul class="sx-why">
+      <li><strong>Seven colours and empty</strong> fit in 3 bits. That leaves 5 bits of the same byte for a run of up to 32 pixels.</li>
+      <li><strong>16 columns</strong> let the start column and the width take 4 bits each, so the whole header is one byte.</li>
+      <li><strong>The mirror flag is free.</strong> 120 of the 256 header values describe art that would run off the canvas. They mean “mirrored” instead.</li>
+      <li><strong><span data-sx="symmetric">40</span> of the <span data-sx="layers">57</span> layers are symmetrical</strong>, so most of the art stores only its left half.</li>
+    </ul>
+  </div>
+</div>

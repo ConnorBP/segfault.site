@@ -32,6 +32,7 @@ ART_ROOT = ROOT / "assets" / "images" / "projects"
 USER_AGENT = "segfault.site project metadata refresh"
 MAX_TEXT_BYTES = 2 * 1024 * 1024
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
+HEAVY_IMAGE_BYTES = 400 * 1024  # README PNGs above this are stored as WebP
 ALLOWED_IMAGE_TYPES = {
     "image/png": ".png",
     "image/jpeg": ".jpg",
@@ -209,6 +210,17 @@ def image_dimensions(body: bytes, content_type: str) -> tuple[int, int] | None:
     return None
 
 
+def compact_image(body: bytes, extension: str) -> tuple[bytes, str]:
+    """Turn a heavy PNG into WebP when cwebp is installed; otherwise keep it as it is."""
+    encoder = shutil.which("cwebp")
+    if extension != ".png" or len(body) < HEAVY_IMAGE_BYTES or not encoder:
+        return body, extension
+    result = subprocess.run([encoder, "-quiet", "-q", "84", "-o", "-", "--", "-"], input=body, capture_output=True)
+    if result.returncode or not result.stdout or len(result.stdout) >= len(body):
+        return body, extension
+    return result.stdout, ".webp"
+
+
 def download_gallery(markdown: str, repo: str, branch: str, slug: str) -> list[str]:
     target = ART_ROOT / slug
     target.mkdir(parents=True, exist_ok=True)
@@ -224,6 +236,7 @@ def download_gallery(markdown: str, repo: str, branch: str, slug: str) -> list[s
             dimensions = image_dimensions(body, content_type)
             if not extension or not dimensions or dimensions[0] < 320 or dimensions[1] < 180:
                 continue
+            body, extension = compact_image(body, extension)
             filename = f"gallery-{len(gallery) + 1}{extension}"
             (target / filename).write_bytes(body)
             gallery.append(f"/assets/images/projects/{slug}/{filename}")

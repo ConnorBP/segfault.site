@@ -1,0 +1,27 @@
+---
+layout: default
+title: Page not found
+permalink: /404.html
+sitemap: false
+---
+<script>
+  // Pages here have no trailing slash (/projects/ember-lang), so /projects/ember-lang/ lands on this page. Send it on,
+  // but only to a real page: GitHub Pages redirects a folder such as /projects back to /projects/, which would loop.
+  if (/.\/$/.test(location.pathname)) {
+    const page = location.origin + location.pathname.replace(/\/+$/, "");
+    fetch(page, { method: "HEAD", redirect: "manual" })
+      .then(response => { if (response.ok) location.replace(page + location.search + location.hash); })
+      .catch(() => {});
+  }
+</script>
+<section class="project-page">
+  <header class="project-hero">
+    <p class="eyebrow"><span aria-hidden="true">404.</span> SEGFAULT</p>
+    <h1>Page not found</h1>
+    <p class="project-lede">There is nothing at this address. It may have moved, or the link may have a typo.</p>
+    <div class="demo-actions">
+      <a class="button button-primary" href="{{ '/' | relative_url }}">Go to the home page</a>
+      <a class="button button-quiet" href="{{ '/#projects' | relative_url }}">See the projects</a>
+    </div>
+  </header>
+</section>

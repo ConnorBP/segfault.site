@@ -21,7 +21,12 @@
     return match ? [Number(match[1]), Number(match[2])] : DEFAULT_VIEWPORT;
   };
   const fit = embed => {
-    embed.style.setProperty("--embed-scale", String(embed.clientWidth / viewport(embed)[0]));
+    const [width, height] = viewport(embed);
+    const scale = embed.clientWidth / width;
+    embed.style.setProperty("--embed-scale", String(scale));
+    // A box taller than the viewport's shape (the spotlight card) gets a taller page, not an empty strip.
+    const frame = embed.querySelector("iframe");
+    if (frame && scale > 0) frame.style.height = `${Math.max(height, Math.ceil(embed.clientHeight / scale))}px`;
   };
   const resize = "ResizeObserver" in window ? new ResizeObserver(entries => entries.forEach(entry => fit(entry.target))) : null;
 

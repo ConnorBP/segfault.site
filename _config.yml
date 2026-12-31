@@ -11,3 +11,7 @@ github_since: 2013  # when my GitHub account was created
 google_analytics:
 plugins:
 - github-pages
+- jekyll-sitemap  # writes sitemap.xml and robots.txt
+defaults:
+- scope: { path: assets }  # the embedded SixteenBit studio is not a page of its own
+  values: { sitemap: false }

@@ -117,7 +117,7 @@
   last_commit_date: "2026-07-18T20:01:27Z"
   last_commit_year: 2026
   stars: 0
-  thumbnail: "/assets/images/projects/crossy-cars/gallery-1.png"
+  thumbnail: "/assets/images/projects/crossy-cars/gallery-1.webp"
   files:
     - ".github"
     - "assets"
@@ -130,7 +130,7 @@
     - ".env.example"
     - ".gitattributes"
   gallery:
-    - "/assets/images/projects/crossy-cars/gallery-1.png"
+    - "/assets/images/projects/crossy-cars/gallery-1.webp"
   overview:
     - "Roady Car is an isometric arcade driving game built with Bevy 0.19. It runs as a native desktop application or in a WebGL2 browser through WebAssembly."
     - "Play online: https://car.segfault.site"
@@ -179,7 +179,7 @@
   gallery:
     - "/assets/images/projects/ember-lang/neo-noir-sunset.png"
     - "/assets/images/projects/ember-lang/embed-preview.png"
-    - "/assets/images/projects/ember-lang/gallery-1.png"
+    - "/assets/images/projects/ember-lang/gallery-1.webp"
     - "/assets/images/projects/ember-pocket/cairnlight-lights.png"
   overview:
     - "A native-JIT embedded scripting language. Ember compiles scripts to native machine code (x86-64 on Windows/MinGW, AArch64 on macOS Apple Silicon) at runtime with no interpreter dispatch loop and no bytecode VM. A hot loop runs as real native instructions, not a switch-on-opcode interpreter, so it posts 6-7x faster than AngelScript's bytecode interpreter on compute-heavy workloads (fib, tight_loop, nested_calls) and within 1.04x of g++-O2 on integer division (the one path where ember's tree-walker codegen is already near-optimal). Around that core it ships a real sandbox (per-frame byte budget, stack-depth guard, recoverable traps: a fault unwinds to your host, it doesn't kill the process), hot-reload of live modules with stable dispatch slots, .em module bundling (signed, native-code bundles with a relocation contract, plus a v5 IR-on-disk variant that is re-emitted to x64 at load time), a VST3 audio plugin wrapper (write VST plugins fully in ember with hot-reload DSP), and a Rust-like syntax built for game-engine / modding embedding."
@@ -527,7 +527,7 @@
   last_commit_date: "2019-04-11T17:24:28Z"
   last_commit_year: 2019
   stars: 0
-  thumbnail: "/assets/images/projects/super-marble-battle/gallery-1.png"
+  thumbnail: "/assets/images/projects/super-marble-battle/gallery-1.webp"
   files:
     - "GLOBALS"
     - "addons"
@@ -540,7 +540,7 @@
     - "gui"
     - "images"
   gallery:
-    - "/assets/images/projects/super-marble-battle/gallery-1.png"
+    - "/assets/images/projects/super-marble-battle/gallery-1.webp"
   overview:
     - "Super marble battle is a fun casual game focused on multiplayer minigames, party games, and aims to be a colorful, fun, and personalized experience."
     - "Super Marble Battle in Godot 3.1 Editor! :^)"

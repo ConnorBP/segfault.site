@@ -15,7 +15,7 @@
   const PIXELS = SIZE * SIZE;
   const UNDO_LIMIT = 32;
 
-  const PRESETS = {
+  const PRESETS = { // the finished characters in the sixteenbit art file, and one single layer
     wizard: [
       "......PP#.......",
       ".....PPEPP...E..",
@@ -34,6 +34,132 @@
       "....##...##.....",
       "................",
     ],
+    knight: [
+      "......CCC.......",
+      ".....WWCWW......",
+      "....WWWWWWW..W..",
+      "....AAAWAAA..W..",
+      "....SWSSSWS..W..",
+      "....S#SSS#S..W..",
+      "....SSSSSSS..W..",
+      ".AAA.SS#SS...W..",
+      "ACWCAWWWWWW.AAA.",
+      "ACCCACWCWCWA.#..",
+      ".ACAAAAWAAA..#..",
+      "..#.PPPPPPP..A..",
+      "....WW...WW.....",
+      "....PP...PP.....",
+      "....##...##.....",
+      "................",
+    ],
+    rogue: [
+      "......PPP.......",
+      ".....PPPPP......",
+      "....PPCCCPP.....",
+      "....#######.....",
+      "....###CCWE.....",
+      "....###CCWW.....",
+      "....CCCPCCC.....",
+      ".....PPWPP...A..",
+      "....##CCC##..#..",
+      "...S#P#C#P#SWEW.",
+      "....##AAA##.EEE.",
+      "....PP...PP.WWW.",
+      "....PP...PP.....",
+      "....#P...P#.....",
+      "....##...##.....",
+      "................",
+    ],
+    imp: [
+      "................",
+      "...A.......A....",
+      "...##.....##....",
+      "....##CCC##.....",
+      "....WECCCWE.....",
+      "....WWCCCWW.....",
+      "....CCCPCCC.....",
+      ".....PPWPP......",
+      "....AACCCAA.....",
+      "..SCCCCCCCCCS...",
+      "....CCAWACC.....",
+      "....PPPPPPP.....",
+      "....PP...PP.....",
+      "....PP...PP.....",
+      "...###...###....",
+      "................",
+    ],
+    skeleton: [
+      "......PP#.......",
+      ".....PPEPP...E..",
+      "....AAAAAAA.EWE.",
+      "...PPPPPPPPP.E..",
+      "....###W###..A..",
+      "....#E###E#..A..",
+      ".....WWWWW...A..",
+      ".....#W#W#...A..",
+      "....WWWWWWW..A..",
+      "...W.##W##.W.A..",
+      "...W.WWWWW.W.A..",
+      ".....##W##...A..",
+      ".....WWWWW...A..",
+      ".....W...W...#..",
+      "....WW...WW.....",
+      "................",
+    ],
+    viking: [
+      "..W.........W...",
+      "..WW.......WW...",
+      "...WWAAAAAWW....",
+      "....#A###A#..WW.",
+      "....CWCCCWC.#WW.",
+      "....C#CCC#C.#WA.",
+      "....CCCCCCC..AA.",
+      "....PPPPPPP..A..",
+      "....AACCCAA..A..",
+      "...SCCCCCCCS.A..",
+      "....CCAWACC..#..",
+      "....PPPPPPP..#..",
+      "....PP...PP.....",
+      "....PP...PP.....",
+      "...###...###....",
+      "................",
+    ],
+    mushroom: [
+      ".....CCCCC......",
+      "....CWCCWCC.....",
+      "...CCCWCCCCC....",
+      "...AAAAAAAAA....",
+      "....WWSSSWW.....",
+      "....S#SSS#S.....",
+      "....SSASASS.....",
+      ".....SSSSS...A..",
+      "....AACCCAA..#..",
+      "...SACCCCCASWEW.",
+      "....CCAAACC.EEE.",
+      "....PPPPPPP.WWW.",
+      "....PP...PP.....",
+      "....AA...AA.....",
+      "....##...##.....",
+      "................",
+    ],
+    frog: [
+      "....A..A..A.....",
+      "....AAAAAAA.....",
+      "....AEACAEA..W..",
+      "....WW.C.WW..W..",
+      "....WECCCWE..W..",
+      "....WWCCCWW..W..",
+      "....CW#C#WC..W..",
+      ".....W#W#W...W..",
+      "....AACCCAA.AAA.",
+      "...SACCCCCAS.#..",
+      "....CCAAACC..#..",
+      "....PPPPPPP..A..",
+      "....PP...PP.....",
+      "....AA...AA.....",
+      "....##...##.....",
+      "................",
+    ],
     crown: [
       "....A..A..A.....",
       "....AAAAAAA.....",
@@ -49,42 +175,6 @@
       "................",
       "................",
       "................",
-      "................",
-      "................",
-    ],
-    imp: [
-      "................",
-      "...A.......A....",
-      "...##.....##....",
-      "....##CCC##.....",
-      "....WECCCWE.....",
-      "....WWCCCWW.....",
-      "....CCCPCCC.....",
-      ".....PPWPP......",
-      "....AACCCAA.....",
-      "...SCCCCCCCS....",
-      "....CCAWACC.....",
-      "....PPPPPPP.....",
-      "....PP...PP.....",
-      "....PP...PP.....",
-      "...###...###....",
-      "................",
-    ],
-    knight: [
-      "......CCC.......",
-      ".....#####......",
-      "....#WWWW#...W..",
-      "....#SSSS#...W..",
-      "....##S##S...W..",
-      "....#SSSS#...W..",
-      "....#####....W..",
-      "...##WWW##..#A#.",
-      "..A.AWWWWA...#..",
-      "..A.WWWWWW...#..",
-      "..A..AAAA.......",
-      "....##..##......",
-      "....##..##......",
-      "...###..###.....",
       "................",
       "................",
     ],
@@ -377,9 +467,16 @@
     if (bevyFrame && heroSendBevyBtn) heroSendBevyBtn.disabled = false;
   }
 
+  // The "how it works" section below (sixteenbit-explain.js) can follow what is drawn here.
+  function announce() {
+    root.sixteenbitCanvas = { pixels: pixels.slice(), trim, palette: selectedPalette };
+    document.dispatchEvent(new CustomEvent("sixteenbit:canvas"));
+  }
+
   function refresh() {
     renderCanvas();
     encodeCurrent();
+    announce();
   }
 
   function renderSwatches() {
@@ -472,6 +569,7 @@
     selectedPalette = Number(paletteSelect.value) || 0;
     renderSwatches();
     renderCanvas();
+    announce();
   });
   backdropSelect.addEventListener("change", () => {
     backdrop = backdropSelect.value;
@@ -675,7 +773,7 @@
         for (let xx = 0; xx < rw; xx++) {
           const sx = rx + xx;
           const sy = ry + yy;
-          const fx = Math.round(tx + (flip ? -sx : sx));
+          const fx = tx + (flip ? -sx - 1 : sx); // flipped, the cell from sx to sx + 1 ends up left of tx - sx
           const fy = Math.round(ty + sy);
           if (fx >= 0 && fx < SIZE && fy >= 0 && fy < SIZE) {
             next[fy * SIZE + fx] = cIdx;
