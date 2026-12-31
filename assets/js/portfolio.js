@@ -31,6 +31,7 @@
     const searchInput = document.getElementById("project-search");
     const sortSelect = document.getElementById("project-sort");
     const countLabel = document.getElementById("project-count");
+    const defaultCount = countLabel ? countLabel.textContent : "";
     const emptyState = document.getElementById("project-empty");
     const resetBtn = document.getElementById("project-reset");
     const featuredSection = document.getElementById("projects");
@@ -191,7 +192,7 @@
         } else {
           countLabel.textContent = filtering
             ? `Showing ${visibleCount} of ${allCards.length} projects`
-            : `${allCards.length} public builds · 2019–2026`;
+            : defaultCount;
         }
       }
       if (emptyState) emptyState.hidden = visibleCount > 0;

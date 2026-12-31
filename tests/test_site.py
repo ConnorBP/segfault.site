@@ -21,10 +21,14 @@ EXPECTED_REPOS = {
     "pixel-intelligence", "lychee", "wasm_battle_arena", "angular_shop", "inputflow",
     "sixteenbit", "0x1337", "react-tictactoe", "dropper", "usb_host_passthrough",
     "go-webapi-utils", "benchme", "pokemon-git-tracker", "segfault-ranks",
-    "segfault_database", "Bob-OS", "biobox", "NerdSimulator", "rocket-web-service",
+    "segfault_database", "Bob-OS", "biobox", "rocket-web-service",
     "Rusted-Teensy-Base", "SuperMarbleBattle", "crossy_cars", "ember-lang", "swarm-pi",
     "segfault_license_auth",
 }
+
+# Private repositories 404 for visitors, so nothing on the site may link to them.
+PRIVATE_REPOS = ("NerdSimulator", "sixteenbit-eth", "sixteenbit-react")
+PRIVATE_PROJECTS = {"nerd-simulator"}
 
 
 class DocumentParser(HTMLParser):
@@ -92,7 +96,8 @@ def local_target(source: Path, raw_url: str) -> tuple[Path, str] | None:
 class BuildOutputTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.html_paths = sorted(SITE.rglob("*.html"))
+        # assets/ holds the embedded SixteenBit studio build, which is a framed app and not a page of the site.
+        cls.html_paths = sorted(path for path in SITE.rglob("*.html") if SITE / "assets" not in path.parents)
         cls.docs = {path: parse_html(path) for path in cls.html_paths}
 
     def test_standard_required_build_outputs_exist(self) -> None:
@@ -154,7 +159,10 @@ class BuildOutputTests(unittest.TestCase):
                     target = local_target(path, attrs[attr] or "")
                     if target: self.assertTrue(target[0].exists(), f"missing {tag} asset in {path}: {attrs[attr]}")
             icons = [attrs for tag, attrs in doc.tags if tag == "link" and "icon" in (attrs.get("rel") or "").split()]
-            self.assertEqual(len(icons), 1, f"missing favicon in {path}")
+            self.assertEqual([icon.get("href") for icon in icons], ["/favicon.ico", "/assets/images/icon-192.png"], f"missing favicon in {path}")
+            meta = {attrs.get("property"): attrs.get("content") for tag, attrs in doc.tags if tag == "meta"}
+            self.assertTrue((meta.get("og:image") or "").startswith("https://segfault.site/"), f"share image must be an absolute URL in {path}")
+            self.assertTrue((SITE / urllib.parse.urlsplit(meta["og:image"]).path.lstrip("/")).is_file(), f"missing share image in {path}")
 
     def test_accessibility_images_iframes_and_skip_link(self) -> None:
         for path, doc in self.docs.items():
@@ -184,6 +192,10 @@ class BuildOutputTests(unittest.TestCase):
             doc = self.docs[path]
             self.assertTrue(any("project-page" in (attrs.get("class") or "").split() for tag, attrs in doc.tags if tag == "article"), str(path))
             source_links = [a for a in doc.links if "source-link" in (a.get("class") or "").split()]
+            if path.stem in PRIVATE_PROJECTS:
+                self.assertEqual(source_links, [], f"a private repository must not be linked in {path}")
+                self.assertIn("Private source", doc.text_parts, str(path))
+                continue
             self.assertEqual(len(source_links), 1, f"missing source link in {path}")
             self.assertRegex(source_links[0].get("href") or "", r"^https://github\.com/ConnorBP/[^/]+$")
             self.assertTrue(any("project-overview" in (attrs.get("class") or "").split() for tag, attrs in doc.tags if tag == "div"), f"missing overview in {path}")
@@ -220,8 +232,10 @@ class BuildOutputTests(unittest.TestCase):
         self.assertEqual(repo_names, EXPECTED_REPOS)
         featured_end = source.index('<section class="section archive"')
         featured_source = source[:featured_end]
-        for repo in ("crossy_cars", "ember-lang", "swarm-pi"):
+        for repo in ("crossy_cars", "ember-lang", "sixteenbit", "swarm-pi"):
             self.assertIn(f"https://github.com/ConnorBP/{repo}", featured_source)
+        order = re.findall(r'<h3><a href="(/[^"]+)">', featured_source[featured_source.index("featured-grid"):])
+        self.assertEqual(order[:3], ["/projects/ember-lang", "/projects/ember-pocket", "/projects/sixteenbit"], "SixteenBit follows the Ember projects")
 
     def test_regression_thumbnail_embeds_are_lazy_inert_and_postered(self) -> None:
         projects = (ROOT / "_data" / "projects.yml").read_text(encoding="utf-8")
@@ -392,6 +406,29 @@ class BuildOutputTests(unittest.TestCase):
                 for name, value in element.attrib.items():
                     if name.endswith("href"):
                         self.assertFalse(urllib.parse.urlsplit(value).scheme, f"external SVG resource in {path}")
+
+    def test_regression_private_repositories_are_never_linked(self) -> None:
+        for path, doc in self.docs.items():
+            for link in doc.links:
+                repo = re.match(r"https://github\.com/ConnorBP/([^/?#]+)", link.get("href") or "")
+                self.assertFalse(repo and repo.group(1) in PRIVATE_REPOS, f"link to a private repository in {path}: {link.get('href')}")
+
+    def test_regression_sitemap_lists_pages_only(self) -> None:
+        namespace = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+        urls = [loc.text or "" for loc in ET.parse(SITE / "sitemap.xml").getroot().iter(f"{namespace}loc")]
+        self.assertIn("https://segfault.site/", urls)
+        self.assertIn("https://segfault.site/resume", urls)
+        self.assertEqual(len(urls), len(self.docs) - 1, "every page but the 404 is in the sitemap once")
+        self.assertFalse([url for url in urls if "/assets/" in url], "embedded builds are not pages")
+        self.assertIn("Sitemap: https://segfault.site/sitemap.xml", (SITE / "robots.txt").read_text(encoding="utf-8"))
+
+    def test_regression_timeline_follows_the_project_data(self) -> None:
+        details = (ROOT / "_data" / "project_details.yml").read_text(encoding="utf-8")
+        years = [int(year) for year in re.findall(r"^  (?:created_year|last_commit_year): (\d{4})$", details, re.M)]
+        index = (SITE / "index.html").read_text(encoding="utf-8")
+        shown = [int(year) for year in re.findall(r'data-year-filter="(\d+)"', index)]
+        self.assertEqual(shown, list(range(min(years), max(years) + 1)))
+        self.assertIn(f"public builds · {min(years)}–{max(years)}", index)
 
     def test_regression_responsive_and_accessible_css(self) -> None:
         css = (SITE / "assets/css/style.css").read_text(encoding="utf-8")

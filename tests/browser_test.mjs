@@ -5,6 +5,9 @@ import { access, mkdtemp, mkdir, readFile, rm, stat, writeFile } from "node:fs/p
 import { tmpdir } from "node:os";
 import { extname, join, normalize, resolve } from "node:path";
 
+// Run everything, or one part: node tests/browser_test.mjs [home|projects]. The parts can run at the same time.
+const part = process.argv[2] || "all";
+if (!["all", "home", "projects"].includes(part)) throw new Error(`unknown part: ${part}`);
 const root = resolve("_site");
 const artifacts = resolve("tmp/browser/results");
 const chromeCandidates = process.platform === "win32" ? [
@@ -19,7 +22,7 @@ async function findBrowser() {
   throw new Error(`No supported browser found. Set CHROME_PATH; checked: ${chromeCandidates.join(", ")}`);
 }
 const chrome = await findBrowser();
-const mime = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png" };
+const mime = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".json": "application/json", ".wasm": "application/wasm" };
 const sleep = ms => new Promise(resolvePromise => setTimeout(resolvePromise, ms));
 
 function assert(condition, message) {
@@ -31,12 +34,18 @@ const server = createServer(async (request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
     let file = resolve(root, `.${normalize(pathname)}`);
     assert(file === root || file.startsWith(root + "\\") || file.startsWith(root + "/"), "unsafe path");
-    if ((await stat(file)).isDirectory()) file = join(file, "index.html");
+    // Like GitHub Pages: /page finds page.html, /page/ does not, /folder goes to /folder/, and a miss gets 404.html.
+    if (!extname(file) && !pathname.endsWith("/")) file = await access(`${file}.html`).then(() => `${file}.html`, () => file);
+    if ((await stat(file)).isDirectory()) {
+      if (!pathname.endsWith("/")) { response.writeHead(301, { location: `${pathname}/` }); response.end(); return; }
+      file = join(file, "index.html");
+    }
     const body = await readFile(file);
     response.writeHead(200, { "content-type": mime[extname(file)] || "application/octet-stream" });
     response.end(body);
   } catch {
-    response.writeHead(404); response.end("not found");
+    response.writeHead(404, { "content-type": mime[".html"] });
+    response.end(await readFile(join(root, "404.html")).catch(() => "not found"));
   }
 });
 await new Promise(resolvePromise => server.listen(0, "127.0.0.1", resolvePromise));
@@ -107,13 +116,11 @@ try {
       if (state.result.value === "complete") break;
       await sleep(50);
     }
-    const deadline = Date.now() + 30_000;
-    while (Date.now() < deadline) {
-      const images = await send("Runtime.evaluate", { expression: "[...document.images].every(i => i.complete && i.naturalWidth)", returnByValue: true });
-      if (images.result.value) break;
-      await send("Runtime.evaluate", { expression: "scrollTo(0, document.body.scrollHeight)" });
-      await sleep(150);
-    }
+    // Lazy images load only near the viewport, so ask for them all and wait. A broken one is reported by the page's own check.
+    await send("Runtime.evaluate", { awaitPromise: true, expression: `Promise.race([
+      Promise.all([...document.images].map(image => { image.loading = "eager"; return image.decode().catch(() => {}); })),
+      new Promise(done => setTimeout(done, 30000)),
+    ]).then(() => true)` });
     await send("Runtime.evaluate", { expression: "scrollTo(0, 0)" });
   }
   async function evaluate(expression) {
@@ -127,6 +134,7 @@ try {
     await writeFile(join(artifacts, name), Buffer.from(result.data, "base64"));
   }
 
+  if (part !== "projects") {
   await navigate("/", 1440, 1000);
   console.log("Desktop page loaded.");
   const desktop = await evaluate(`(() => ({
@@ -140,17 +148,25 @@ try {
   }))()`);
   assert(desktop.title.includes("Software Engineer"), `wrong desktop page: ${desktop.title}`);
   assert(desktop.width <= 1440, `desktop horizontal overflow: ${desktop.width}px`);
-  assert(desktop.featured === 8 && desktop.archived === 18, "desktop project counts are wrong");
+  assert(desktop.featured === 9 && desktop.archived === 17, "desktop project counts are wrong");
   assert(desktop.featuredColumns === 2 && desktop.archiveColumns === 3, "desktop grid columns are wrong");
   assert(desktop.brokenImages.length === 0, `broken desktop images: ${desktop.brokenImages.join(", ")}`);
-  const embed = await evaluate(`(() => {
+  // Embeds load as their card nears the viewport, so go there and wait for it.
+  const embed = await evaluate(`(async () => {
     const wrapper = document.querySelector('.project-embed');
     const frame = wrapper && wrapper.querySelector('iframe');
+    if (wrapper) wrapper.scrollIntoView({ block: "center", behavior: "instant" });
+    for (let i = 0; i < 100 && frame && !frame.getAttribute('src'); i++) await new Promise(r => setTimeout(r, 100));
     return { present: Boolean(frame), src: frame ? frame.getAttribute('src') : null, viewport: frame ? frame.getAttribute('width') + 'x' + frame.getAttribute('height') : null, scale: wrapper ? Number(wrapper.style.getPropertyValue('--embed-scale')) : 0, width: frame ? frame.getBoundingClientRect().width : 0, card: wrapper ? wrapper.clientWidth : 0 };
   })()`);
   assert(embed.present && embed.src && embed.src.startsWith("https://"), "desktop thumbnail embed did not start loading");
   assert(embed.viewport === "960x540", `the code-view thumbnail should render at its own viewport: ${JSON.stringify(embed)}`);
   assert(embed.scale > 0 && Math.abs(embed.width - embed.card) <= 2, `thumbnail embed is not scaled to its card: ${JSON.stringify(embed)}`);
+  const spotlight = await evaluate(`(() => {
+    const wrapper = document.querySelector('.project-spotlight .project-embed');
+    return { gap: wrapper.getBoundingClientRect().bottom - wrapper.querySelector('iframe').getBoundingClientRect().bottom, image: wrapper.getBoundingClientRect().bottom - document.querySelector('.project-spotlight .project-image').getBoundingClientRect().bottom, spill: document.querySelector('.project-spotlight .project-image').getBoundingClientRect().right - wrapper.getBoundingClientRect().right };
+  })()`);
+  assert(spotlight.gap <= 1 && Math.abs(spotlight.image) <= 1 && Math.abs(spotlight.spill) <= 1, `the spotlight picture and live view must fill their column: ${JSON.stringify(spotlight)}`);
   const badge = await evaluate(`(() => {
     const media = document.querySelector('.project-embed').parentElement.getBoundingClientRect();
     const badge = document.querySelector('.project-embed').parentElement.querySelector('.live-badge').getBoundingClientRect();
@@ -202,6 +218,8 @@ try {
   assert(mobileEmbed.length > 0 && mobileEmbed.every(src => !src), "thumbnail embeds must not load on phones");
   await screenshot("mobile-full.png");
 
+  }
+  if (part !== "home") {
   await navigate("/ghost.html", 1280, 900);
   const ghost = await evaluate(`(() => ({ title: document.title, h1: document.querySelector('h1')?.textContent.trim(), iframe: Boolean(document.querySelector('iframe[title]')), width: document.documentElement.scrollWidth }))()`);
   assert(ghost.title.includes("WASM Battle Arena") && ghost.h1 === "WASM Battle Arena", "ghost project page did not render");
@@ -226,14 +244,120 @@ try {
   assert(pocket.carts === 29 && pocket.demoFirst && pocket.width <= 1280, `ember-pocket catalog or layout failed: ${JSON.stringify(pocket)}`);
   await screenshot("ember-pocket-full.png");
 
-  const localFailures = failures.filter(failure => failure.includes(siteUrl) || failure.startsWith("exception:") || failure.startsWith("console:"));
+  // The SixteenBit demos work without the network, and an address with a trailing slash still reaches the page.
+  await send("Page.navigate", { url: `${siteUrl}/projects/sixteenbit/` });
+  let landed = "";
+  for (let attempt = 0; attempt < 100 && landed !== "/projects/sixteenbit"; attempt++) {
+    await sleep(100);
+    landed = await evaluate("location.pathname").catch(() => ""); // the page can be replaced while it answers
+  }
+  assert(landed === "/projects/sixteenbit", `a trailing slash must lead to the project page: ${landed}`);
+  // A folder with no page of its own must settle on the 404 page, not bounce between /projects and /projects/.
+  let loads = 0;
+  const countLoad = () => { loads++; };
+  listeners.set("Page.loadEventFired", [...(listeners.get("Page.loadEventFired") || []), countLoad]);
+  await send("Page.navigate", { url: `${siteUrl}/projects/` });
+  await sleep(1500);
+  assert(loads === 1 && (await evaluate("document.querySelector('h1').textContent")) === "Page not found", `/projects/ must show the 404 page once: ${loads} loads`);
+  await navigate("/projects/sixteenbit", 1280, 900);
+  const demos = await evaluate(`(async () => {
+    const $ = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms));
+    for (let i = 0; i < 100 && !($('#sx-genes select') && $('#sb-wasm-badge').dataset.ready); i++) await wait(100);
+    const bytes = () => [...document.querySelectorAll('#sx-bytes button')].map(b => b.lastChild.textContent).join('');
+    const out = { wasm: $('#sb-wasm-badge').dataset.ready, crown: bytes() };
+    $('#sx-bytes button').click();
+    out.header = $('#sx-detail').textContent;
+    $('#sx-next').click();
+    out.run = $('#sx-detail').textContent;
+    out.pressed = document.querySelectorAll('#sx-bytes [aria-pressed="true"]').length;
+    $('#sb-preset').value = 'wizard'; $('#sb-preset').dispatchEvent(new Event('change'));
+    $('#sb-explain').click();
+    out.studio = bytes() === $('#sb-hex-out').textContent;
+    $('#sb-flip').click();
+    out.follows = bytes() === $('#sb-hex-out').textContent;
+    $('[data-sx-scope="all"]').click();
+    for (let i = 0; i < 50 && !$('#sx-compare').textContent.includes('812 bytes'); i++) await wait(100);
+    out.stages = [...document.querySelectorAll('#sx-stages .sx-bar-value')].map(n => n.textContent);
+    out.compare = $('#sx-compare').textContent;
+    out.dna = $('#sx-number').textContent;
+    const before = $('#sx-hero').src;
+    $('[aria-label="Bit 0, Palette"]').click();
+    out.flipped = $('#sx-number').textContent;
+    out.redrawn = $('#sx-hero').src !== before;
+    $('#sx-gene-hat').value = '0'; $('#sx-gene-hat').dispatchEvent(new Event('change'));
+    out.hat = $('#sx-layers li:nth-child(5)').textContent;
+    out.feet = [$('#sx-layers li:nth-child(2)').textContent, document.querySelectorAll('#sx-bits button').length, $('#sx-gene-feet').options.length];
+    await $('#sx-hero').decode();
+    return out;
+  })()`);
+  assert(demos.crown === "bae001e5c0e080" && demos.header.includes("11 + 10 = 21") && demos.run.includes("Draw 1 pixel") && demos.pressed === 1, `the byte breakdown is wrong: ${JSON.stringify(demos)}`);
+  assert(demos.wasm === "true" && demos.studio && demos.follows, `the breakdown must show the Rust encoder's own bytes for the studio drawing: ${JSON.stringify(demos)}`);
+  assert(demos.stages.join() === "5,472 B,1,451 B,1,339 B,1,171 B,905 B,812 B" && demos.compare.includes("5,472 bytes"), `the savings are wrong: ${JSON.stringify(demos)}`);
+  assert(demos.dna.includes("4,182,844,558") && demos.flipped.includes("4,182,844,559") && demos.redrawn && demos.hat.includes("None") && demos.feet.join().startsWith("FeetGolden Sabatons") && demos.feet[1] === 32 && demos.feet[2] === 4, `the DNA demo did not respond: ${JSON.stringify(demos)}`);
+  // Dark art must show in the breakdown whatever the palette: each edge of a layer has a line that stands out from the background.
+  const hidden = await evaluate(`(async () => {
+    const codec = window.SixteenBit, get = path => fetch(path).then(r => r.json()), bad = [];
+    const art = await get('/assets/data/sixteenbit-art.json');
+    const light = ([r, g, b]) => [r, g, b].map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+    const set = (key, value) => { const select = document.querySelector('#sx-gene-' + key); select.value = value; select.dispatchEvent(new Event('change')); };
+    let edges = 0;
+    for (let palette = 0; palette < 16; palette++) for (let eyes = 0; eyes < art.slots.eyes.length; eyes++) {
+      set('palette', palette); set('eyes', eyes);
+      const canvas = document.querySelector('#sx-layers li:nth-child(4) canvas'), cell = canvas.width / 16;
+      const ground = light(getComputedStyle(canvas).backgroundColor.match(/[0-9]+/g).map(Number));
+      const image = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      const layer = codec.composite([codec.heroLayers(art, codec.pack({ palette, backdrop: 0, head: 0, hat: 0, eyes, body: 0, item: 0, mask: 0, eyeDir: Number(document.querySelector('#sx-gene-eyeDir').value), mirror: 0, feet: 0 })).find(l => l.key === 'eyes')]);
+      layer.forEach((color, i) => {
+        if (!color || layer[i + 1]) return;
+        edges++;
+        const at = ((((i >> 4) + .5) * cell | 0) * canvas.width + (i % 16 + 1) * cell + 1) * 4;
+        if (image[at + 3] < 255 || (light([...image.slice(at, at + 3)]) + .05) / (ground + .05) < 3) bad.push([palette, eyes, i]);
+      });
+    }
+    return { edges, bad: bad.slice(0, 5) };
+  })()`);
+  assert(hidden.edges > 200 && hidden.bad.length === 0, `eyes vanish into the breakdown background: ${JSON.stringify(hidden)}`);
+  const presets = await evaluate(`[...document.querySelectorAll('#sb-preset option')].filter(o => o.value).map(o => { const s = document.querySelector('#sb-preset'); s.value = o.value; s.dispatchEvent(new Event('change')); return document.querySelector('#sixteenbit-workbench').sixteenbitCanvas.pixels.join(''); })`);
+  assert(presets.length === 9 && new Set(presets).size === 9, 'every studio preset must load its own picture');
+  // The studio reads heroes back out of the contract's SVG, so it must undo the contract's shift and flip. The network is faked.
+  const loaded = await evaluate(`(async () => {
+    const codec = window.SixteenBit, get = path => fetch(path).then(r => r.json());
+    const [art, palettes] = await Promise.all([get('/assets/data/sixteenbit-art.json'), get('/assets/data/sixteenbit-palettes.json')]);
+    const shifts = ${JSON.stringify(JSON.parse(await readFile("tests/fixtures/sixteenbit_shifts.json", "utf8")).map(shift => shift.dna))};
+    const realFetch = window.fetch, wrong = [];
+    for (const dna of shifts) {
+      const genes = codec.unpack(dna);
+      const meta = { name: 'Test ' + dna, image: 'data:image/svg+xml;base64,' + btoa(codec.renderSvg(art, palettes, dna)), attributes: [{ trait_type: 'Palette', value: palettes[genes.palette].name }, { trait_type: 'Backdrop', value: art.backdrops[genes.backdrop] }] };
+      const uri = 'data:application/json;base64,' + btoa(JSON.stringify(meta)), word = n => n.toString(16).padStart(64, '0');
+      const result = '0x' + word(32) + word(uri.length) + [...uri].map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+      window.fetch = async () => new Response(JSON.stringify({ result }));
+      document.querySelector('#sb-hero-load').click();
+      for (let i = 0; i < 50 && !document.querySelector('#sb-hero-status').textContent.includes('Test ' + dna); i++) await new Promise(r => setTimeout(r, 20));
+      const expected = codec.center(codec.composite(codec.heroLayers(art, dna)), genes.mirror === 1).pixels;
+      if (document.querySelector('#sixteenbit-workbench').sixteenbitCanvas.pixels.join() !== expected.join()) wrong.push(dna);
+    }
+    window.fetch = realFetch;
+    return { checked: shifts.length, wrong };
+  })()`);
+  assert(loaded.checked === 14 && loaded.wrong.length === 0, `the studio misplaces heroes it loads: ${JSON.stringify(loaded)}`);
+  await screenshot("sixteenbit-full.png");
+  await navigate("/projects/sixteenbit", 390, 844);
+  const narrow = await evaluate(`document.documentElement.scrollWidth`);
+  assert(narrow <= 390, `SixteenBit page overflows on phones: ${narrow}px`);
+  await screenshot("sixteenbit-mobile.png");
+  }
+
+  const localFailures = failures.filter(failure => ![`404: ${siteUrl}/projects/sixteenbit/`, `404: ${siteUrl}/projects/`].includes(failure)).filter(failure => failure.includes(siteUrl) || failure.startsWith("exception:") || failure.startsWith("console:"));
   assert(localFailures.length === 0, `browser failures:\n${localFailures.join("\n")}`);
-  console.log("Browser validation passed: desktop, mobile, embeds, embed clicks, scroll reveals, ghost, Ember, Ember Pocket (29 carts), images, grids, overflow, console/network.");
+  const covered = { home: "desktop, mobile, embeds, embed clicks, scroll reveals", projects: "ghost, Ember, Ember Pocket (29 carts), SixteenBit demos, trailing slashes" };
+  console.log(`Browser validation passed: ${part === "all" ? Object.values(covered).join(", ") : covered[part]}, images, overflow, console/network.`);
 } finally {
   try { socket?.close(); } catch {}
   browser.kill();
   await new Promise(resolvePromise => browser.once("exit", resolvePromise));
+  browser.stderr.destroy(); // a Chrome helper can outlive the browser and hold this pipe, which would keep Node running
   server.close();
+  server.closeAllConnections();
   for (let attempt = 0; attempt < 20; attempt++) {
     try { await rm(profile, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }); break; }
     catch (error) { if (attempt === 19) console.warn(`Could not remove temporary browser profile: ${error.message}`); await sleep(100); }

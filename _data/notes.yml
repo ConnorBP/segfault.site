@@ -1,6 +1,28 @@
 # Real, commit-grounded engineering post-mortems and build notes.
 # Every commit SHA, file path, and technical detail is verified directly from
-# ConnorBP/ember-lang git history.
+# the git history of the public repository each commit links to.
+
+- slug: "sixteenbit-mirrored-hero-off-by-one"
+  title: "The mirrored heroes that loaded one pixel too far right"
+  date: "2026-12-31"
+  category: "Pixel Art · Testing"
+  commit_sha: "e496bea4"
+  commit_url: "https://github.com/ConnorBP/segfault.site/commit/e496bea4b88754a1f88f149b4ad4c604b0da3c1d"
+  summary: "The pixel studio on this site reads live SixteenBit heroes back out of the SVG their contract returns. Every mirrored hero came back one column too far right, and nothing looked broken enough to notice."
+  problem: "The contract flips a hero with translate(tx 0) scale(-1 1), then centres it by the columns it uses. The studio undid that by mapping each cell's left edge, sx, to tx - sx. That is right for a point but wrong for a pixel: a cell covers sx to sx + 1, so once flipped its left edge is at tx - sx - 1."
+  fix: "Changed the flipped column to tx - sx - 1 in assets/js/sixteenbit-studio.js. Then checked the site's drawing code against a separate renderer for all 137,984 combinations of body, feet, head, hat, item and mirroring. They reduce to 14 distinct shifts, so one hero for each, with a hash of the SVG from the compiled contract, is now a test fixture for both the demo and the studio."
+  lesson: "Pixels are areas, not points, so mirroring moves the edge you measure from. When the input space is small enough to enumerate, enumerate it, then keep one example of each distinct case as the regression test."
+
+- slug: "sixteenbit-mirror-rle-v3-free-header-bit"
+  title: "A free symmetry flag hidden in header bytes that could never occur"
+  date: "2026-12-29"
+  category: "Encoding · On-Chain Art"
+  commit_sha: "ef2208a2"
+  commit_url: "https://github.com/ConnorBP/sixteenbit/commit/ef2208a233d8523c513f1ffcc0828540f31a0f29"
+  summary: "Most SixteenBit art is left-right symmetrical, so storing half of it is an easy win, but each layer then needs a mirror flag. Mirror-RLE v3 fits that flag into the existing one-byte header without making it any longer."
+  problem: "Every byte of art lives in contract bytecode, and many layers are only a handful of bytes long. The v2 header already used all 8 bits: 4 for the left offset and 4 for the width minus one. A separate flag byte would have eaten into the saving on exactly the smallest layers."
+  fix: "On a 16-pixel canvas, offset plus stored width can never pass 15, so 120 of the 256 header values were impossible. In src/encodings/onebyte_rle.rs, a header whose two halves add up to 16 or more now means mirrored, with the offset stored as 15 - hi and the width as 16 - lo. The other 136 values mean what they did in v2, so old data still decodes. Across today's 57 layers, storing half takes the set from 1,171 to 905 bytes, and dropping empty runs at the end brings it to 812."
+  lesson: "Before adding a field, count the values your format can never produce. A constraint you already enforce is often spare room, and using it can keep old data readable for free."
 
 - slug: "win64-thunk-xmm-scrub-rv18"
   title: "Scrubbing xmm0..xmm3 across all nine Win64 JIT entry thunks"

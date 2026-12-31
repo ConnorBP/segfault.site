@@ -1,0 +1,39 @@
+<div class="sx-panel" id="sx-dna">
+  <noscript><p class="sb-status">This demo needs JavaScript.</p></noscript>
+  <div class="sx-grid">
+    <div class="sx-picture">
+      <img id="sx-hero" class="sx-canvas" width="320" height="320" alt="">
+      <div class="sb-btn-row">
+        <button type="button" class="sb-btn sb-btn-primary" id="sx-random">Random hero</button>
+      </div>
+      <form class="sb-live-row" id="sx-token-form">
+        <label class="sb-inline-label" for="sx-token">Live hero #</label>
+        <input id="sx-token" class="search-input sb-hero-input" type="number" min="1" value="1" inputmode="numeric" required>
+        <button type="submit" class="sb-btn">Load DNA</button>
+      </form>
+      <p class="sb-status" id="sx-dna-status" role="status"></p>
+    </div>
+
+    <div class="sx-explain">
+      <div class="sx-head">
+        <h3>The number</h3>
+        <code class="sx-number" id="sx-number"></code>
+      </div>
+      <div class="sx-bits" id="sx-bits" role="group" aria-label="The 32 bits of DNA, highest first"></div>
+      <p class="sx-note">Highest bit first. The contract reads a trait by shifting the number right and keeping the bits it needs.</p>
+      <div class="sx-genes" id="sx-genes"></div>
+    </div>
+  </div>
+
+  <div>
+    <h3>From bits to picture</h3>
+    <p class="sx-note">Each trait number points at a shared Mirror-RLE layer. The contract paints them in this order, and later layers cover earlier ones. A held item leaves the hero off centre, so the last step finds the columns in use and shifts the whole picture to the middle.</p>
+    <ol class="sx-layers" id="sx-layers"></ol>
+  </div>
+
+  <div class="sx-compare-block">
+    <h3>Storing this hero</h3>
+    <ul class="sx-bars" id="sx-dna-sizes"></ul>
+    <p class="sx-note" id="sx-dna-note"></p>
+  </div>
+</div>

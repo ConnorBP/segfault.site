@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Write assets/data/sixteenbit-art.json (the layers and trait names the SixteenBit
+explainer draws with) from the contract source:
+
+    python3 bin/refresh_sixteenbit path/to/sixteenbit-eth/src/SixteenbitArt.sol
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "assets" / "data" / "sixteenbit-art.json"
+
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        print(__doc__, file=sys.stderr)
+        return 2
+    source = Path(sys.argv[1]).read_text(encoding="utf-8")
+
+    def number(name: str) -> int:
+        return int(re.search(rf"\b{name}\s*=\s*(0x[0-9a-fA-F]+|\d+)", source).group(1), 0)
+
+    def blob(name: str) -> bytes:
+        body = re.search(rf"{name}\s*=\s*bytes\.concat\((.*?)\);", source, re.S).group(1)
+        return bytes.fromhex("".join(re.findall(r'hex"([0-9a-f]*)"', body)))
+
+    def pieces(data: bytes, prefix: str, count: int) -> list[bytes]:
+        # 25 cumulative 10-bit offsets per uint256, as _artOff and _nameOff read them.
+        offsets = [(number(f"{prefix}{i // 25}") >> (i % 25 * 10)) & 0x3FF for i in range(count + 1)]
+        assert offsets[0] == 0 and offsets[-1] == len(data), f"{prefix} offsets do not cover the data"
+        return [data[a:b] for a, b in zip(offsets, offsets[1:])]
+
+    bases = ["HEAD", "HAT", "EYES", "BODY", "FEET", "ITEM"]
+    counts = {slot: number(f"{slot}_COUNT") for slot in bases}
+    layer_total = sum(counts.values())
+    names = [name.decode() for name in pieces(blob("NAME_DATA"), "NAME_OFF", number("MASK_NAME_BASE") + number("MASK_COUNT"))]
+    layers = [layer.hex() for layer in pieces(blob("ART_DATA"), "ART_OFF", layer_total)]
+    item_trims = number("ITEM_TRIMS").to_bytes(counts["ITEM"], "big")
+    slots = {}
+    for slot in bases:
+        base = number(f"{slot}_BASE")
+        slots[slot.lower()] = [
+            {"name": names[base + i], "hex": layers[base + i], "trim": item_trims[i] if slot == "ITEM" else number(f"{slot}_TRIM")}
+            for i in range(counts[slot])
+        ]
+    backdrop, mask = number("BG_NAME_BASE"), number("MASK_NAME_BASE")
+    result = {
+        "slots": slots,
+        "backdrops": names[backdrop:mask],
+        "masks": names[mask:],
+        "bytes": {"art": len(blob("ART_DATA")), "palettes": len(blob("PAL_DATA")), "names": len(blob("NAME_DATA"))},
+    }
+    OUTPUT.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"wrote {OUTPUT.relative_to(ROOT)}: {layer_total} layers, {result['bytes']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

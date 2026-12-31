@@ -8,14 +8,12 @@
   if (!root) return;
 
   const RPC_URL = "https://polygon-amoy-bor-rpc.publicnode.com";
-  const NFT_ADDR = "0xA0c6B9e109296D6B67A1C75b000C7A7ce5eDe95a";
-  const SEL_CURRENT_TOKEN_ID = "0x009a9b7b";
   const SEL_TOKEN_URI = "0xc87b56dd";
   const SIZE = 16;
   const PIXELS = SIZE * SIZE;
   const UNDO_LIMIT = 32;
 
-  const PRESETS = {
+  const PRESETS = { // the finished characters in the sixteenbit art file, and one single layer
     wizard: [
       "......PP#.......",
       ".....PPEPP...E..",
@@ -34,6 +32,132 @@
       "....##...##.....",
       "................",
     ],
+    knight: [
+      "......CCC.......",
+      ".....WWCWW......",
+      "....WWWWWWW..W..",
+      "....AAAWAAA..W..",
+      "....SWSSSWS..W..",
+      "....S#SSS#S..W..",
+      "....SSSSSSS..W..",
+      ".AAA.SS#SS...W..",
+      "ACWCAWWWWWW.AAA.",
+      "ACCCACWCWCWA.#..",
+      ".ACAAAAWAAA..#..",
+      "..#.PPPPPPP..A..",
+      "....WW...WW.....",
+      "....PP...PP.....",
+      "....##...##.....",
+      "................",
+    ],
+    rogue: [
+      "......PPP.......",
+      ".....PPPPP......",
+      "....PPCCCPP.....",
+      "....#######.....",
+      "....###CCWE.....",
+      "....###CCWW.....",
+      "....CCCPCCC.....",
+      ".....PPWPP...A..",
+      "....##CCC##..#..",
+      "...S#P#C#P#SWEW.",
+      "....##AAA##.EEE.",
+      "....PP...PP.WWW.",
+      "....PP...PP.....",
+      "....#P...P#.....",
+      "....##...##.....",
+      "................",
+    ],
+    imp: [
+      "................",
+      "...A.......A....",
+      "...##.....##....",
+      "....##CCC##.....",
+      "....WECCCWE.....",
+      "....WWCCCWW.....",
+      "....CCCPCCC.....",
+      ".....PPWPP......",
+      "....AACCCAA.....",
+      "..SCCCCCCCCCS...",
+      "....CCAWACC.....",
+      "....PPPPPPP.....",
+      "....PP...PP.....",
+      "....PP...PP.....",
+      "...###...###....",
+      "................",
+    ],
+    skeleton: [
+      "......PP#.......",
+      ".....PPEPP...E..",
+      "....AAAAAAA.EWE.",
+      "...PPPPPPPPP.E..",
+      "....###W###..A..",
+      "....#E###E#..A..",
+      ".....WWWWW...A..",
+      ".....#W#W#...A..",
+      "....WWWWWWW..A..",
+      "...W.##W##.W.A..",
+      "...W.WWWWW.W.A..",
+      ".....##W##...A..",
+      ".....WWWWW...A..",
+      ".....W...W...#..",
+      "....WW...WW.....",
+      "................",
+    ],
+    viking: [
+      "..W.........W...",
+      "..WW.......WW...",
+      "...WWAAAAAWW....",
+      "....#A###A#..WW.",
+      "....CWCCCWC.#WW.",
+      "....C#CCC#C.#WA.",
+      "....CCCCCCC..AA.",
+      "....PPPPPPP..A..",
+      "....AACCCAA..A..",
+      "...SCCCCCCCS.A..",
+      "....CCAWACC..#..",
+      "....PPPPPPP..#..",
+      "....PP...PP.....",
+      "....PP...PP.....",
+      "...###...###....",
+      "................",
+    ],
+    mushroom: [
+      ".....CCCCC......",
+      "....CWCCWCC.....",
+      "...CCCWCCCCC....",
+      "...AAAAAAAAA....",
+      "....WWSSSWW.....",
+      "....S#SSS#S.....",
+      "....SSASASS.....",
+      ".....SSSSS...A..",
+      "....AACCCAA..#..",
+      "...SACCCCCASWEW.",
+      "....CCAAACC.EEE.",
+      "....PPPPPPP.WWW.",
+      "....PP...PP.....",
+      "....AA...AA.....",
+      "....##...##.....",
+      "................",
+    ],
+    frog: [
+      "....A..A..A.....",
+      "....AAAAAAA.....",
+      "....AEACAEA..W..",
+      "....WW.C.WW..W..",
+      "....WECCCWE..W..",
+      "....WWCCCWW..W..",
+      "....CW#C#WC..W..",
+      ".....W#W#W...W..",
+      "....AACCCAA.AAA.",
+      "...SACCCCCAS.#..",
+      "....CCAAACC..#..",
+      "....PPPPPPP..A..",
+      "....PP...PP.....",
+      "....AA...AA.....",
+      "....##...##.....",
+      "................",
+    ],
     crown: [
       "....A..A..A.....",
       "....AAAAAAA.....",
@@ -49,42 +173,6 @@
       "................",
       "................",
       "................",
-      "................",
-      "................",
-    ],
-    imp: [
-      "................",
-      "...A.......A....",
-      "...##.....##....",
-      "....##CCC##.....",
-      "....WECCCWE.....",
-      "....WWCCCWW.....",
-      "....CCCPCCC.....",
-      ".....PPWPP......",
-      "....AACCCAA.....",
-      "...SCCCCCCCS....",
-      "....CCAWACC.....",
-      "....PPPPPPP.....",
-      "....PP...PP.....",
-      "....PP...PP.....",
-      "...###...###....",
-      "................",
-    ],
-    knight: [
-      "......CCC.......",
-      ".....#####......",
-      "....#WWWW#...W..",
-      "....#SSSS#...W..",
-      "....##S##S...W..",
-      "....#SSSS#...W..",
-      "....#####....W..",
-      "...##WWW##..#A#.",
-      "..A.AWWWWA...#..",
-      "..A.WWWWWW...#..",
-      "..A..AAAA.......",
-      "....##..##......",
-      "....##..##......",
-      "...###..###.....",
       "................",
       "................",
     ],
@@ -156,7 +244,7 @@
   let drawing = false;
   let undoStack = [];
   let redoStack = [];
-  let liveSupply = null;
+  let collection = null; // { nft, supply, current } once known
   let lastRleBytes = new Uint8Array([0]);
   let lastHeroInfo = null;
   let bevyFrame = null;
@@ -377,9 +465,16 @@
     if (bevyFrame && heroSendBevyBtn) heroSendBevyBtn.disabled = false;
   }
 
+  // The "how it works" section below (sixteenbit-explain.js) can follow what is drawn here.
+  function announce() {
+    root.sixteenbitCanvas = { pixels: pixels.slice(), trim, palette: selectedPalette };
+    document.dispatchEvent(new CustomEvent("sixteenbit:canvas"));
+  }
+
   function refresh() {
     renderCanvas();
     encodeCurrent();
+    announce();
   }
 
   function renderSwatches() {
@@ -472,6 +567,7 @@
     selectedPalette = Number(paletteSelect.value) || 0;
     renderSwatches();
     renderCanvas();
+    announce();
   });
   backdropSelect.addEventListener("change", () => {
     backdrop = backdropSelect.value;
@@ -596,7 +692,7 @@
   });
 
   // ---- On-chain RPC loader (Polygon Amoy, zero backend) ----
-  async function rpcCall(data) {
+  async function rpcCall(to, data) {
     const res = await fetch(RPC_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -604,7 +700,7 @@
         jsonrpc: "2.0",
         id: 1,
         method: "eth_call",
-        params: [{ to: NFT_ADDR, data }, "latest"],
+        params: [{ to, data }, "latest"],
       }),
     });
     const json = await res.json();
@@ -675,7 +771,7 @@
         for (let xx = 0; xx < rw; xx++) {
           const sx = rx + xx;
           const sy = ry + yy;
-          const fx = Math.round(tx + (flip ? -sx : sx));
+          const fx = tx + (flip ? -sx - 1 : sx); // flipped, the cell from sx to sx + 1 ends up left of tx - sx
           const fy = Math.round(ty + sy);
           if (fx >= 0 && fx < SIZE && fy >= 0 && fy < SIZE) {
             next[fy * SIZE + fx] = cIdx;
@@ -687,11 +783,11 @@
   }
 
   async function fetchSupply() {
-    if (liveSupply) return liveSupply;
-    const raw = await rpcCall(SEL_CURRENT_TOKEN_ID);
-    liveSupply = Math.max(0, Number(BigInt(raw)));
-    if (heroIdInput && liveSupply > 0) heroIdInput.max = String(liveSupply);
-    return liveSupply;
+    if (!collection) {
+      collection = await window.SixteenBit.liveCollection(rpcCall);
+      heroIdInput.max = String(collection.supply);
+    }
+    return collection.supply;
   }
 
   async function loadLiveHero(tokenId) {
@@ -701,7 +797,8 @@
     heroStatus.dataset.error = "false";
     try {
       const idHex = BigInt(tokenId).toString(16).padStart(64, "0");
-      const raw = await rpcCall(SEL_TOKEN_URI + idHex);
+      if (!collection) await fetchSupply();
+      const raw = await rpcCall(collection.nft, SEL_TOKEN_URI + idHex);
       const uri = decodeAbiString(raw);
       const jsonPrefix = "data:application/json;base64,";
       if (!uri.startsWith(jsonPrefix)) throw new Error("Unexpected tokenURI format");
@@ -730,7 +827,7 @@
       refresh();
 
       lastHeroInfo = { tokenId, name: meta.name, palette: palIdx, backdrop };
-      heroStatus.textContent = `Loaded #${tokenId} "${meta.name}" live from Polygon Amoy.`;
+      heroStatus.textContent = `Loaded #${tokenId} "${meta.name}" live from ${collection.current ? "Polygon Amoy" : "the earlier Polygon Amoy collection"}.`;
       heroMeta.innerHTML = "";
       const summary = document.createElement("span");
       summary.textContent = `${meta.name} · ${attrs.Palette || "?"} · ${attrs.Backdrop || "?"} · ${attrs.Head || "?"}`;
@@ -739,7 +836,8 @@
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.textContent = "View 3D card on 16bit.money ↗";
-      heroMeta.append(summary, link);
+      heroMeta.append(summary);
+      if (collection.current) heroMeta.append(link); // 16bit.money only shows the current collection
       sendCurrentToBevyIfOpen();
     } catch (err) {
       heroStatus.textContent = `Could not load hero #${tokenId}: ${err.message}`;
@@ -861,7 +959,7 @@
 
     // Quietly fetch live supply count for the Random Hero button
     fetchSupply().then(n => {
-      if (n > 0) heroStatus.textContent = `${n} live heroes on Polygon Amoy. Load any #1-${n}.`;
+      if (n > 0) heroStatus.textContent = collection.current ? `${n} live heroes on Polygon Amoy. Load any #1-${n}.` : `The new Polygon Amoy collection has no heroes yet. Load any of ${n} from the earlier one.`;
     }).catch(() => {});
   }
 

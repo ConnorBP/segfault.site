@@ -23,6 +23,17 @@
   part_of: ember-lang
   featured: true
 
+- slug: sixteenbit
+  title: SixteenBit
+  description: Three-repo on-chain pixel-art platform (Rust Mirror-RLE v3 encoder and Bevy studio, Solidity SVG/NFT contracts, React + Three.js web app) live at 16bit.money.
+  tags: [Rust, Solidity, React, WebGL]
+  categories: [games, systems, web]
+  repo: https://github.com/ConnorBP/sixteenbit
+  page: /projects/sixteenbit
+  demo: https://16bit.money
+  thumbnail: /assets/images/projects/sixteenbit/card.webp
+  featured: true
+
 - slug: crossy-cars
   title: Crossy Cars
   description: An isometric arcade driving game built with Rust, Bevy, and WebAssembly.
@@ -96,15 +107,6 @@
   categories: [systems, embedded]
   repo: https://github.com/ConnorBP/inputflow
   page: /projects/inputflow
-
-- slug: sixteenbit
-  title: SixteenBit
-  description: Three-repo on-chain pixel-art platform (Rust Mirror-RLE v3 encoder and Bevy studio, Solidity SVG/NFT contracts, React + Three.js web app) live at 16bit.money.
-  tags: [Rust, Solidity, React, WebGL]
-  categories: [games, systems, web]
-  repo: https://github.com/ConnorBP/sixteenbit
-  page: /projects/sixteenbit
-  demo: https://16bit.money
 
 - slug: "0x1337"
   title: "0x1337"

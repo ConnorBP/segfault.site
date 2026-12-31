@@ -34,7 +34,7 @@
         <a class="button button-quiet source-link" href="{{ project.repo }}" target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
         {% if parent %}<a class="button button-quiet parent-link" href="{{ parent.page | relative_url }}">Built with {{ parent.title }} <span aria-hidden="true">→</span></a>{% endif %}
       {% else %}
-        <a class="button button-primary source-link" href="{{ project.repo }}" target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+        {% if details.available == false %}<span class="source-private">Private source</span>{% else %}<a class="button button-primary source-link" href="{{ project.repo }}" target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
         {% if live_url %}<a class="button button-quiet demo-link" href="{{ live_url }}" target="_blank" rel="noopener noreferrer">Live demo <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
       {% endif %}
     </div>
@@ -67,6 +67,26 @@
         <p>Edit 16x16 sprites with the real Rust Mirror-RLE v3 encoder (14 KB WASM), load live heroes straight from Polygon Amoy, or launch the full Bevy studio build.</p>
       </div>
       {% include sixteenbit-studio.html %}
+    </section>
+
+    <section class="project-demo" aria-labelledby="encoding-title">
+      {% assign section_number = section_number | plus: 1 %}
+      <p class="eyebrow"><span aria-hidden="true">0{{ section_number }}.</span> HOW THE ENCODING WORKS</p>
+      <div class="project-demo-head">
+        <h2 id="encoding-title">A picture in a handful of bytes</h2>
+        <p>Mirror-RLE v3 is made for one kind of picture: 16 pixels square, seven colours, mostly symmetrical. Pick a piece of the art and see what each idea saves.</p>
+      </div>
+      {% include sixteenbit-encoding.html %}
+    </section>
+
+    <section class="project-demo" aria-labelledby="dna-title">
+      {% assign section_number = section_number | plus: 1 %}
+      <p class="eyebrow"><span aria-hidden="true">0{{ section_number }}.</span> HOW THE DNA WORKS</p>
+      <div class="project-demo-head">
+        <h2 id="dna-title">A whole hero in 32 bits</h2>
+        <p>A hero is stored as one 32-bit number. Each group of bits picks a palette, a backdrop or a shared layer. Flip any bit, or change a trait, and watch the hero change.</p>
+      </div>
+      {% include sixteenbit-dna.html %}
     </section>
   {% endif %}
 
@@ -234,7 +254,7 @@
             <span class="source-deeplinks-label">Key files</span>
             <ul>
               {% for item in notes.source_links %}
-                <li><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.label | default: item.path }} <code>{{ item.path }}</code> <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>
+                {% if item.url %}<li><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.label | default: item.path }} <code>{{ item.path }}</code> <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>{% else %}<li>{{ item.label | default: item.path }} <code>{{ item.path }}</code> <span class="source-private">Private repo</span></li>{% endif %}
               {% endfor %}
             </ul>
           </div>
@@ -243,7 +263,7 @@
           <span>{{ details.language }}</span>
           {% if year_span != '' %}<span data-repo-years="{{ repo_name }}" title="Created {{ created_year }} · Last commit {{ last_year }}">{{ year_span }}</span>{% endif %}
           <span>branch: {{ details.branch }}</span>
-          <a href="{{ project.repo }}" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+          {% unless details.available == false %}<a href="{{ project.repo }}" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>{% endunless %}
         </div>
       </div>
     </div>

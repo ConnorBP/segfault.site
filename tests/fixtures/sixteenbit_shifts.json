@@ -1,0 +1,16 @@
+[
+ {"dna":423690299,"columns":[0,12],"mirrored":false,"transform":"translate(1 0)","sha256":"300f3f8f3d076883febfaeb8cef11fddfaed5da89c7c5d2bd37a0bd7799755be"},
+ {"dna":425263163,"columns":[0,13],"mirrored":false,"transform":"translate(1 0)","sha256":"f0ea914cb21a522d61d515b70365821601c5bc3b7e86a8bea401acb74eac30f2"},
+ {"dna":1589265,"columns":[1,13],"mirrored":false,"transform":"none","sha256":"5ade1c1fda11bfa6cfe059c1da1853bb4bf66988d60139cf2ec79329d216b6f4"},
+ {"dna":5816371,"columns":[1,14],"mirrored":false,"transform":"none","sha256":"21b507c8cf6320c36ee8dbf4879f46da5f239799428b19e1861114ca10bdb361"},
+ {"dna":16401,"columns":[2,12],"mirrored":false,"transform":"none","sha256":"7f6380a4bdc9a2a7f7036ca82bb108ebcb0ff2261c6a8ac120fc6229cce6e96d"},
+ {"dna":37830707,"columns":[2,13],"mirrored":false,"transform":"none","sha256":"b7dc0008a587a94f20e6b4cf2aa4e1e363e5a4d98fb5013508be8280ffe59b6b"},
+ {"dna":4243507,"columns":[2,14],"mirrored":false,"transform":"translate(-1 0)","sha256":"10f217cc46ee860b1e635f02a09768f78451ceca025238fc6b763d385fafca7e"},
+ {"dna":1027686412,"columns":[0,12],"mirrored":true,"transform":"translate(14 0) scale(-1 1)","sha256":"2e4b84bcb27b98c9da75b932f4dd84905421c21ea2ad9a6629c04201bc1a5ecf"},
+ {"dna":1029259276,"columns":[0,13],"mirrored":true,"transform":"translate(15 0) scale(-1 1)","sha256":"94ebe368d20aea5bd9ca398b016d3b52439484e9a1ddc6c21a43cea4fa0e7879"},
+ {"dna":538476578,"columns":[1,13],"mirrored":true,"transform":"translate(15 0) scale(-1 1)","sha256":"3427375ad1d3866db92e7f573f652ff9c2f7a6b5c861667f7bb1313a053363fa"},
+ {"dna":609812484,"columns":[1,14],"mirrored":true,"transform":"translate(16 0) scale(-1 1)","sha256":"cc8a427f3aa860317f0c4ae2404764a16736a3eb363c6ed619c27827f376d5ac"},
+ {"dna":536903714,"columns":[2,12],"mirrored":true,"transform":"translate(15 0) scale(-1 1)","sha256":"b800901a4f90b47191c1f9cccaa8e2778e54ee378c7219de196f63cd7486ef37"},
+ {"dna":641826820,"columns":[2,13],"mirrored":true,"transform":"translate(16 0) scale(-1 1)","sha256":"d9a6791027a46e257eae3d9057a1beedb7b7e43cea23d06d59b0ff06ea53453e"},
+ {"dna":608239620,"columns":[2,14],"mirrored":true,"transform":"translate(16 0) scale(-1 1)","sha256":"ea6011546eb92a0593a7e581469b249195d3911d423f7ff87b7fa3204f6efd88"}
+]

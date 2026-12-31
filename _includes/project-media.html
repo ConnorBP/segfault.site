@@ -1,6 +1,6 @@
 {%- comment -%} The card image, its optional live embed and the live badge. Expects include.project. {%- endcomment -%}
 {% assign details = site.data.project_details[include.project.slug] %}
-{% assign artwork = details.thumbnail %}
+{% assign artwork = include.project.thumbnail | default: details.thumbnail %}
 {% unless artwork %}{% assign artwork = '/assets/images/projects/' | append: include.project.slug | append: '.svg' %}{% endunless %}
 {% assign embed = include.project.thumbnail_embed %}
 {% assign show_labels = false %}
