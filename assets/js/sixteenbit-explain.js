@@ -435,8 +435,7 @@
   // ---- DNA ----
 
   const RPC_URL = "https://polygon-amoy-bor-rpc.publicnode.com";
-  const NFT = "0xA0c6B9e109296D6B67A1C75b000C7A7ce5eDe95a";
-  const SELECTORS = { supply: "0x009a9b7b", tokenDna: "0x23705f1f", artDescriptor: "0x69097e18", renderSvg: "0xe97a156e" };
+  const SELECTORS = { tokenDna: "0x23705f1f", artDescriptor: "0x69097e18", renderSvg: "0xe97a156e" };
   const status = $("sx-dna-status");
   const bitRow = $("sx-bits");
   const geneList = $("sx-genes");
@@ -565,17 +564,19 @@
     event.preventDefault();
     const id = Math.max(1, Math.floor(Number($("sx-token").value) || 1));
     online(event.submitter || event.currentTarget.querySelector("button"), `Reading hero #${id} from Polygon Amoy…`, async () => {
-      const [supply, value] = await Promise.all([call(NFT, SELECTORS.supply), call(NFT, SELECTORS.tokenDna + word(id))]);
-      if (BigInt(id) > BigInt(supply)) { fail(`Only ${number(Number(BigInt(supply)))} heroes exist so far. Pick a lower number.`); return; }
+      const { nft, supply, current } = await codec.liveCollection(call);
+      if (id > supply) { fail(`Only ${number(supply)} heroes exist so far. Pick a lower number.`); return; }
+      const value = await call(nft, SELECTORS.tokenDna + word(id));
+      const from = current ? "read live from Polygon Amoy" : "read live from the earlier Polygon Amoy collection, since the new one has no heroes yet";
 const live = Number(BigInt(value));
-      setDna(live, `Hero #${id}, read live from Polygon Amoy.`);
+      setDna(live, `Hero #${id}, ${from}.`);
       // Say whether the contract that is live right now draws this hero the same way.
-      const renderer = `0x${(await call(NFT, SELECTORS.artDescriptor)).slice(-40)}`;
+      const renderer = `0x${(await call(codec.COLLECTIONS[0], SELECTORS.artDescriptor)).slice(-40)}`;
       const theirs = abiString(await call(renderer, SELECTORS.renderSvg + word(live)));
       if (dna !== live) return;
       wait(theirs === codec.renderSvg(art, palettes, live)
-        ? `Hero #${id}, read live from Polygon Amoy. The live contract draws the same ${number(theirs.length)} characters of SVG.`
-        : `Hero #${id}’s real DNA from Polygon Amoy, drawn with the newest art. The live contract still uses an earlier art set, so it looks different there.`);
+        ? `Hero #${id}, ${from}. The live v3 contract draws the same ${number(theirs.length)} characters of SVG.`
+        : `Hero #${id}, ${from}. The live contract uses a different art set from this page, so it looks different there.`);
     });
   });
 

@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Now
-description: What Connor Postma is actively building right now across Ember, Ember Pocket, and segfault.site.
+description: What Connor Postma is actively building right now across Ember, Ember Pocket, SixteenBit, and segfault.site.
 permalink: /now
 ---
 {% assign now_entry = site.data.now %}
@@ -9,7 +9,7 @@ permalink: /now
   <header class="project-hero">
     <p class="eyebrow"><span aria-hidden="true">01.</span> NOW</p>
     <h1>What I’m building now</h1>
-    <p class="project-lede">A short, living snapshot of active engineering work across my compiler, virtual handheld, and portfolio.</p>
+    <p class="project-lede">A short, living snapshot of active engineering work across my compiler, virtual handheld, on-chain pixel art, and portfolio.</p>
   </header>
 
   <section class="now-grid" aria-label="Current status">
@@ -38,17 +38,25 @@ permalink: /now
     </div>
 
     <div class="now-card">
-      <p class="eyebrow"><span aria-hidden="true">05.</span> PORTFOLIO &amp; WRITING</p>
+      <p class="eyebrow"><span aria-hidden="true">05.</span> ON-CHAIN PIXEL ART</p>
+      <h2>SixteenBit</h2>
+      <p>Just redeployed the contracts to the Polygon Amoy testnet with the v3 art: 57 layers in 812 bytes, now with a Feet trait. Around them I’m building the Realm map, dungeon delves, and Relics at <a href="https://16bit.money" target="_blank" rel="noopener noreferrer">16bit.money<span class="sr-only"> (opens in a new tab)</span></a>, plus username avatars at <a href="https://avatars.16bit.money" target="_blank" rel="noopener noreferrer">avatars.16bit.money<span class="sr-only"> (opens in a new tab)</span></a>.</p>
+      <p><a href="{{ '/projects/sixteenbit' | relative_url }}">Try the SixteenBit demos <span aria-hidden="true">→</span></a></p>
+    </div>
+
+    <div class="now-card">
+      <p class="eyebrow"><span aria-hidden="true">06.</span> PORTFOLIO &amp; WRITING</p>
       <h2>segfault.site</h2>
       <p>Documenting real debugging stories and compiler trade-offs in <a href="{{ '/notes' | relative_url }}">Engineering Notes</a>, adding inline architecture diagrams, tightening HTTPS and link hygiene, and maintaining a print-ready <a href="{{ '/resume' | relative_url }}">Resume</a>.</p>
     </div>
   </section>
 
   <section class="now-links-section" aria-labelledby="now-explore-title">
-    <p class="eyebrow"><span aria-hidden="true">06.</span> EXPLORE</p>
+    <p class="eyebrow"><span aria-hidden="true">07.</span> EXPLORE</p>
     <h2 id="now-explore-title">Where to go next</h2>
     <div class="demo-actions">
       <a class="button button-primary" href="{{ '/projects/ember-pocket' | relative_url }}">Play Ember Pocket <span aria-hidden="true">→</span></a>
+      <a class="button button-quiet" href="{{ '/projects/sixteenbit' | relative_url }}">Explore SixteenBit <span aria-hidden="true">→</span></a>
       <a class="button button-quiet" href="{{ '/notes' | relative_url }}">Read Engineering Notes <span aria-hidden="true">→</span></a>
       <a class="button button-quiet" href="{{ '/resume' | relative_url }}">View Resume <span aria-hidden="true">→</span></a>
       <a class="button button-quiet" href="{{ '/#projects' | relative_url }}">Browse all projects <span aria-hidden="true">→</span></a>

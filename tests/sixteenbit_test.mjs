@@ -68,6 +68,13 @@ assert.equal(headers.size, 256, "every header byte has its own meaning");
 
 for (const dna of [0, 1, 961619086, 2654435769, 4294967295]) assert.equal(codec.pack(codec.unpack(dna)), dna);
 
+// Heroes come from the newest collection that has any.
+const [newest, earlier] = codec.COLLECTIONS;
+const supplies = held => async nft => `0x${(held[nft] || 0).toString(16)}`;
+assert.deepEqual(await codec.liveCollection(supplies({ [newest]: 3, [earlier]: 242 })), { nft: newest, supply: 3, current: true });
+assert.deepEqual(await codec.liveCollection(supplies({ [earlier]: 242 })), { nft: earlier, supply: 242, current: false });
+await assert.rejects(codec.liveCollection(supplies({})));
+
 // The page's copy quotes these.
 const heroes = codec.combinations(art, palettes);
 for (const quote of [`${layers.length} modular 16x16`, `into ${total} bytes`, `${Object.values(art.slots).flat().length + palettes.length + art.backdrops.length + art.masks.length} trait names into ${art.bytes.names} bytes`, `${(Math.floor(heroes / 1e5) / 10).toFixed(1)}M`]) assert.ok(notes.includes(quote), `project_notes.yml should say "${quote}"`);

@@ -283,7 +283,17 @@
     return `<svg width="320" height="320" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">${backdropSvg(genes.backdrop, lower(palette.bg1), lower(palette.bg2), uid)}${maskSvg(genes.mask, uid)}${rects}</svg>`;
   }
 
-  const api = { SIZE, PIXELS, FIELDS, PAINT_ORDER, decodeHeader, encodeHeader, measure, encode, decode, stages, packThreeBit, pairRleSize, unpack, pack, resolve, choices, combinations, heroLayers, composite, center, gaze, renderSvg, hexToBytes };
+  // The collections on Polygon Amoy, newest first. A new one starts empty, so heroes come from the newest that has any.
+  const COLLECTIONS = ["0xF7394Fb9cEE0F1892E5C923BC8D3ae7b58EfE5F7", "0xA0c6B9e109296D6B67A1C75b000C7A7ce5eDe95a"];
+  async function liveCollection(call) {
+    for (const nft of COLLECTIONS) {
+      const supply = Number(BigInt(await call(nft, "0x009a9b7b")));
+      if (supply > 0) return { nft, supply, current: nft === COLLECTIONS[0] };
+    }
+    throw new Error("no heroes yet");
+  }
+
+  const api = { COLLECTIONS, liveCollection, SIZE, PIXELS, FIELDS, PAINT_ORDER, decodeHeader, encodeHeader, measure, encode, decode, stages, packThreeBit, pairRleSize, unpack, pack, resolve, choices, combinations, heroLayers, composite, center, gaze, renderSvg, hexToBytes };
   if (typeof window !== "undefined") window.SixteenBit = api;
   if (typeof module === "object" && module && module.exports) module.exports = api;
 })();

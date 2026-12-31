@@ -8,8 +8,6 @@
   if (!root) return;
 
   const RPC_URL = "https://polygon-amoy-bor-rpc.publicnode.com";
-  const NFT_ADDR = "0xA0c6B9e109296D6B67A1C75b000C7A7ce5eDe95a";
-  const SEL_CURRENT_TOKEN_ID = "0x009a9b7b";
   const SEL_TOKEN_URI = "0xc87b56dd";
   const SIZE = 16;
   const PIXELS = SIZE * SIZE;
@@ -246,7 +244,7 @@
   let drawing = false;
   let undoStack = [];
   let redoStack = [];
-  let liveSupply = null;
+  let collection = null; // { nft, supply, current } once known
   let lastRleBytes = new Uint8Array([0]);
   let lastHeroInfo = null;
   let bevyFrame = null;
@@ -694,7 +692,7 @@
   });
 
   // ---- On-chain RPC loader (Polygon Amoy, zero backend) ----
-  async function rpcCall(data) {
+  async function rpcCall(to, data) {
     const res = await fetch(RPC_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -702,7 +700,7 @@
         jsonrpc: "2.0",
         id: 1,
         method: "eth_call",
-        params: [{ to: NFT_ADDR, data }, "latest"],
+        params: [{ to, data }, "latest"],
       }),
     });
     const json = await res.json();
@@ -785,11 +783,11 @@
   }
 
   async function fetchSupply() {
-    if (liveSupply) return liveSupply;
-    const raw = await rpcCall(SEL_CURRENT_TOKEN_ID);
-    liveSupply = Math.max(0, Number(BigInt(raw)));
-    if (heroIdInput && liveSupply > 0) heroIdInput.max = String(liveSupply);
-    return liveSupply;
+    if (!collection) {
+      collection = await window.SixteenBit.liveCollection(rpcCall);
+      heroIdInput.max = String(collection.supply);
+    }
+    return collection.supply;
   }
 
   async function loadLiveHero(tokenId) {
@@ -799,7 +797,8 @@
     heroStatus.dataset.error = "false";
     try {
       const idHex = BigInt(tokenId).toString(16).padStart(64, "0");
-      const raw = await rpcCall(SEL_TOKEN_URI + idHex);
+      if (!collection) await fetchSupply();
+      const raw = await rpcCall(collection.nft, SEL_TOKEN_URI + idHex);
       const uri = decodeAbiString(raw);
       const jsonPrefix = "data:application/json;base64,";
       if (!uri.startsWith(jsonPrefix)) throw new Error("Unexpected tokenURI format");
@@ -828,7 +827,7 @@
       refresh();
 
       lastHeroInfo = { tokenId, name: meta.name, palette: palIdx, backdrop };
-      heroStatus.textContent = `Loaded #${tokenId} "${meta.name}" live from Polygon Amoy.`;
+      heroStatus.textContent = `Loaded #${tokenId} "${meta.name}" live from ${collection.current ? "Polygon Amoy" : "the earlier Polygon Amoy collection"}.`;
       heroMeta.innerHTML = "";
       const summary = document.createElement("span");
       summary.textContent = `${meta.name} · ${attrs.Palette || "?"} · ${attrs.Backdrop || "?"} · ${attrs.Head || "?"}`;
@@ -837,7 +836,8 @@
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.textContent = "View 3D card on 16bit.money ↗";
-      heroMeta.append(summary, link);
+      heroMeta.append(summary);
+      if (collection.current) heroMeta.append(link); // 16bit.money only shows the current collection
       sendCurrentToBevyIfOpen();
     } catch (err) {
       heroStatus.textContent = `Could not load hero #${tokenId}: ${err.message}`;
@@ -959,7 +959,7 @@
 
     // Quietly fetch live supply count for the Random Hero button
     fetchSupply().then(n => {
-      if (n > 0) heroStatus.textContent = `${n} live heroes on Polygon Amoy. Load any #1-${n}.`;
+      if (n > 0) heroStatus.textContent = collection.current ? `${n} live heroes on Polygon Amoy. Load any #1-${n}.` : `The new Polygon Amoy collection has no heroes yet. Load any of ${n} from the earlier one.`;
     }).catch(() => {});
   }
 
