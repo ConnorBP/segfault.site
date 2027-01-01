@@ -4,7 +4,8 @@ title: Now
 description: What Connor Postma is actively building right now across Ember, Ember Pocket, SixteenBit, and segfault.site.
 permalink: /now
 ---
-{% assign now_entry = site.data.now %}
+{% assign spotlight = site.data.projects | where: 'spotlight', true | first %}
+{% assign spotlight_repo = spotlight.repo | split: '/' | last %}
 <article class="now-page">
   <header class="project-hero">
     <p class="eyebrow"><span aria-hidden="true">01.</span> NOW</p>
@@ -13,13 +14,13 @@ permalink: /now
   </header>
 
   <section class="now-grid" aria-label="Current status">
-    <div class="now-card now-card-featured">
+    {%- comment -%} assets/js/live-details.js puts the newest commit in here. {%- endcomment -%}
+    <div class="now-card now-card-featured" data-latest-commit="{{ spotlight_repo }}">
       <p class="eyebrow"><span aria-hidden="true">02.</span> LATEST COMMIT</p>
-      <h2>{{ now_entry.repo }} <small>{{ now_entry.branch }}</small></h2>
-      <p class="now-commit-msg">{{ now_entry.message }}</p>
+      <h2>{{ spotlight_repo }}</h2>
+      <p class="now-commit-msg" data-commit-message>The newest work on {{ spotlight.title }} is in its commit history.</p>
       <p class="now-commit-meta">
-        {% if now_entry.date %}<time datetime="{{ now_entry.date }}">{{ now_entry.date | date: '%b %-d, %Y' }}</time> · {% endif %}
-        <a href="{{ now_entry.url }}" target="_blank" rel="noopener noreferrer">View commit on GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+        <span data-live-item hidden><time data-commit-date></time> · </span><a href="{{ spotlight.repo }}/commits" data-commit-link target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
       </p>
     </div>
 
@@ -40,7 +41,7 @@ permalink: /now
     <div class="now-card">
       <p class="eyebrow"><span aria-hidden="true">05.</span> ON-CHAIN PIXEL ART</p>
       <h2>SixteenBit</h2>
-      <p>Just redeployed the contracts to the Polygon Amoy testnet with the v3 art: 57 layers in 812 bytes, now with a Feet trait. Around them I’m building the Realm map, dungeon delves, and Relics at <a href="https://16bit.money" target="_blank" rel="noopener noreferrer">16bit.money<span class="sr-only"> (opens in a new tab)</span></a>, plus username avatars at <a href="https://avatars.16bit.money" target="_blank" rel="noopener noreferrer">avatars.16bit.money<span class="sr-only"> (opens in a new tab)</span></a>.</p>
+      <p>The v3 contracts are live on the Polygon Amoy testnet: 57 art layers in 812 bytes, including a Feet trait. Around them I’m building the Realm map, dungeon delves, and Relics at <a href="https://16bit.money" target="_blank" rel="noopener noreferrer">16bit.money<span class="sr-only"> (opens in a new tab)</span></a>, plus username avatars at <a href="https://avatars.16bit.money" target="_blank" rel="noopener noreferrer">avatars.16bit.money<span class="sr-only"> (opens in a new tab)</span></a>.</p>
       <p><a href="{{ '/projects/sixteenbit' | relative_url }}">Try the SixteenBit demos <span aria-hidden="true">→</span></a></p>
     </div>
 

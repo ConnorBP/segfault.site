@@ -893,7 +893,8 @@ h1 em, h2 em { color: transparent; font-style: normal; -webkit-text-stroke: 1.5p
   font-variant-numeric: tabular-nums;
   text-shadow: none;
 }
-.project-meta-row li { display: flex; align-items: center; gap: .45rem; }
+.project-meta-row li[hidden], .repo-card-head > span[hidden] { display: none; }
+.project-meta-row li:not([hidden]) { display: flex; align-items: center; gap: .45rem; }
 .meta-label { color: var(--muted); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; }
 .project-meta-row li > :last-child { color: var(--cyan); font-weight: 600; }
 
@@ -1266,7 +1267,8 @@ h1 em, h2 em { color: transparent; font-style: normal; -webkit-text-stroke: 1.5p
 @keyframes line-in { from { opacity: 0; transform: translateY(4px); } }
 .now-building a { color: var(--cyan); text-decoration: none; }
 .now-building a:hover { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
-.now-building span { display: block; color: var(--muted); font-size: .85em; }
+.now-building b, .now-building i { font: inherit; }
+.now-building > span { display: block; color: var(--muted); font-size: .85em; }
 .project-card:hover h3 a, .project-card h3 a:focus-visible { animation: glitch .45s steps(1) both; }
 @keyframes glitch {
   0% { text-shadow: 2px 0 var(--pink), -2px 0 var(--cyan); transform: translateX(1px); }

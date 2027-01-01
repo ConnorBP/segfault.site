@@ -1,6 +1,7 @@
 {% assign details = site.data.project_details[include.project.slug] %}
 {% assign repo_name = include.project.repo | split: '/' | last %}
 {% assign created_year = details.created_year %}
+{% comment %} Only a private repository still stores its last year; live-details.js adds the others'. {% endcomment %}
 {% assign last_year = details.last_commit_year | default: created_year %}
 {% capture year_span %}{% if created_year and created_year > 0 %}{% if last_year and last_year > created_year %}{{ created_year }}–{{ last_year }}{% else %}{{ created_year }}{% endif %}{% endif %}{% endcapture %}
 <article class="project-card{% if include.featured %} featured{% endif %}{% if include.project.thumbnail_embed %} has-embed{% endif %}"
@@ -17,7 +18,7 @@
   <div class="project-content">
     <div class="project-kicker">
       <span>PROJECT_{{ include.index | prepend: '0' | slice: -2, 2 }}</span>
-      {% if year_span != '' %}<time class="project-years" datetime="{{ details.last_commit_date | slice: 0, 10 }}" data-repo-years="{{ repo_name }}" title="Created {{ created_year }} · Last commit {{ last_year }}" aria-label="Created {{ created_year }}, last commit {{ last_year }}">{{ year_span }}</time>{% else %}<span aria-hidden="true">//</span>{% endif %}
+      {% if year_span != '' %}<time class="project-years" data-repo-years="{{ repo_name }}" title="Created {{ created_year }}">{{ year_span }}</time>{% else %}<span aria-hidden="true">//</span>{% endif %}
     </div>
     <h3><a href="{{ include.project.page }}">{{ include.project.title }}</a></h3>
     <p>{{ include.project.description }}</p>

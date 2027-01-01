@@ -134,6 +134,54 @@
     <text x="460" y="212" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">handshake only · 2–8 players</text>
   </svg>
 </div>
+{%- when 'gemini-god-plugin' -%}
+<div class="arch-diagram-wrap">
+  <svg class="arch-svg" viewBox="0 0 920 290" role="img" aria-labelledby="arch-god-title arch-god-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="arch-god-title">Gemini AI God agent harness</title>
+    <desc id="arch-god-desc">Photos, building renders and voice chat from the Minecraft world go to cheap sub-models, which return short text events. Those and ordinary game events join the main agent's context, which has a pinned part and a rolling part under a token budget. The agent answers only with tool calls, which change the world.</desc>
+    <defs>
+      <marker id="arch-arrow-god" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cyan)"/>
+      </marker>
+      <marker id="arch-arrow-god-pink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--pink)"/>
+      </marker>
+      <marker id="arch-arrow-god-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--green)"/>
+      </marker>
+    </defs>
+
+    <rect x="20" y="70" width="150" height="110" rx="10" fill="var(--panel-solid)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="95" y="96" text-anchor="middle" fill="var(--green)" font-family="var(--mono)" font-size="11" font-weight="600">MINECRAFT WORLD</text>
+    <text x="95" y="117" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">builds · photos</text>
+    <text x="95" y="136" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">voice chat</text>
+    <text x="95" y="155" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">game events</text>
+    <path d="M 170 100 L 190 100 L 190 62 L 212 62" fill="none" stroke="var(--pink)" stroke-width="1.5" marker-end="url(#arch-arrow-god-pink)"/>
+    <rect x="216" y="18" width="206" height="88" rx="10" fill="var(--panel-solid)" stroke="var(--pink)" stroke-width="1.5"/>
+    <text x="319" y="44" text-anchor="middle" fill="var(--pink)" font-family="var(--mono)" font-size="11" font-weight="600">CHEAP SUB-MODELS</text>
+    <text x="319" y="65" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">see · transcribe · describe</text>
+    <text x="319" y="84" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">forced typed tool calls</text>
+    <path d="M 422 62 L 446 62 L 446 106 L 470 106" fill="none" stroke="var(--pink)" stroke-width="1.5" marker-end="url(#arch-arrow-god-pink)"/>
+    <text x="432" y="52" fill="var(--muted)" font-family="var(--mono)" font-size="10">short text events</text>
+    <path d="M 170 152 L 470 152" fill="none" stroke="var(--cyan)" stroke-width="1.5" marker-end="url(#arch-arrow-god)"/>
+    <text x="226" y="143" fill="var(--muted)" font-family="var(--mono)" font-size="10">timestamped event log</text>
+    <rect x="474" y="72" width="214" height="122" rx="10" fill="var(--panel-solid)" stroke="var(--green)" stroke-width="1.8"/>
+    <text x="581" y="98" text-anchor="middle" fill="var(--green)" font-family="var(--mono)" font-size="11" font-weight="600">ONE CONTINUOUS CONTEXT</text>
+    <text x="581" y="119" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">pinned: rules · tools · state</text>
+    <text x="581" y="138" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">rolling: events · replies</text>
+    <text x="581" y="157" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">token budget, oldest drops first</text>
+    <path d="M 688 133 L 718 133" fill="none" stroke="var(--cyan)" stroke-width="1.5" marker-end="url(#arch-arrow-god)"/>
+    <rect x="722" y="78" width="178" height="110" rx="10" fill="var(--panel-solid)" stroke="var(--cyan)" stroke-width="1.5"/>
+    <text x="811" y="104" text-anchor="middle" fill="var(--cyan)" font-family="var(--mono)" font-size="11" font-weight="600">MAIN AGENT</text>
+    <text x="811" y="125" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">Gemini 1.5 Flash or Pro</text>
+    <text x="811" y="144" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">acts only through</text>
+    <text x="811" y="163" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="11">15 tools</text>
+    <path d="M 811 188 L 811 250 L 95 250 L 95 184" fill="none" stroke="var(--green)" stroke-width="1.5" marker-end="url(#arch-arrow-god-amber)"/>
+    <text x="453" y="240" text-anchor="middle" fill="var(--green)" font-family="var(--mono)" font-size="11">quests · gifts · decrees · speech · smiting</text>
+    <path d="M 760 188 L 760 218 L 581 218 L 581 198" fill="none" stroke="var(--cyan)" stroke-width="1.5" marker-end="url(#arch-arrow-god)"/>
+    <text x="670" y="211" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="10">its own replies</text>
+  </svg>
+</div>
 {%- when 'segfault-license-auth' -%}
 <div class="arch-diagram-wrap">
   <svg class="arch-svg" viewBox="0 0 920 260" role="img" aria-labelledby="arch-auth-title arch-auth-desc" xmlns="http://www.w3.org/2000/svg">

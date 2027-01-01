@@ -21,10 +21,16 @@
     <p class="project-lede">{{ lede }}</p>
     {% if year_span != '' %}
       <ul class="project-meta-row" aria-label="Repository timeline and stats">
-        <li><span class="meta-label">Timeline</span><time datetime="{{ details.last_commit_date | slice: 0, 10 }}" data-repo-years="{{ repo_name }}" title="Created {{ created_year }} · Last commit {{ last_year }}">{{ year_span }}</time></li>
+        {%- comment -%} live-details.js fills in what changes on GitHub. A private repository has no live answer, so its last commit is stored. {%- endcomment -%}
+        <li><span class="meta-label">Timeline</span><time data-repo-years="{{ repo_name }}" title="Created {{ created_year }}">{{ year_span }}</time></li>
         <li><span class="meta-label">Created</span><span>{{ created_year }}</span></li>
-        <li><span class="meta-label">Last commit</span><span>{{ details.last_commit_date | date: '%b %-d, %Y' | default: last_year }}</span></li>
-        <li><span class="meta-label">Stars</span><span data-repo-stars="{{ repo_name }}">{{ details.stars }} ★</span></li>
+        {% if details.available == false %}
+          <li><span class="meta-label">Last commit</span><span>{{ details.last_commit_date | date: '%b %-d, %Y' }}</span></li>
+        {% else %}
+          <li data-latest-commit="{{ repo_name }}"><span class="meta-label">Last commit</span><a href="{{ project.repo }}/commits" data-commit-link data-commit-date target="_blank" rel="noopener noreferrer">On GitHub</a></li>
+          {% if project.releases %}<li data-live-item hidden><span class="meta-label">Latest release</span><a href="{{ project.repo }}/releases/latest" data-latest-release="{{ repo_name }}" target="_blank" rel="noopener noreferrer"></a></li>{% endif %}
+          <li data-live-item hidden><span class="meta-label">Stars</span><span data-repo-stars="{{ repo_name }}"></span></li>
+        {% endif %}
       </ul>
     {% endif %}
     <div class="demo-actions">
@@ -242,7 +248,7 @@
         </div>
       {% endif %}
       <div class="repo-card">
-        <div class="repo-card-head"><span aria-hidden="true">~/</span><strong>{{ repo_name }}</strong><span data-repo-stars="{{ repo_name }}">{{ details.stars }} ★</span></div>
+        <div class="repo-card-head"><span aria-hidden="true">~/</span><strong>{{ repo_name }}</strong><span data-repo-stars="{{ repo_name }}" hidden></span></div>
         <p>{{ details.about | default: project.description }}</p>
         {% if details.files.size > 0 %}
           <ul aria-label="Repository files">{% for file in details.files %}<li><span aria-hidden="true">{% if file contains '.' %}▤{% else %}▣{% endif %}</span>{{ file }}</li>{% endfor %}</ul>
@@ -261,7 +267,7 @@
         {% endif %}
         <div class="repo-card-foot">
           <span>{{ details.language }}</span>
-          {% if year_span != '' %}<span data-repo-years="{{ repo_name }}" title="Created {{ created_year }} · Last commit {{ last_year }}">{{ year_span }}</span>{% endif %}
+          {% if year_span != '' %}<span data-repo-years="{{ repo_name }}" title="Created {{ created_year }}">{{ year_span }}</span>{% endif %}
           <span>branch: {{ details.branch }}</span>
           {% unless details.available == false %}<a href="{{ project.repo }}" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>{% endunless %}
         </div>

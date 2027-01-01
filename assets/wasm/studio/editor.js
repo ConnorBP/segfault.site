@@ -1733,12 +1733,12 @@ function __wbg_get_imports() {
         const ret = makeMutClosure(arg0, arg1, 17422, __wbg_adapter_35);
         return addHeapObject(ret);
     };
-    imports.wbg.__wbindgen_closure_wrapper44909 = function(arg0, arg1, arg2) {
-        const ret = makeMutClosure(arg0, arg1, 19640, __wbg_adapter_50);
+    imports.wbg.__wbindgen_closure_wrapper44915 = function(arg0, arg1, arg2) {
+        const ret = makeMutClosure(arg0, arg1, 19642, __wbg_adapter_50);
         return addHeapObject(ret);
     };
-    imports.wbg.__wbindgen_closure_wrapper49957 = function(arg0, arg1, arg2) {
-        const ret = makeMutClosure(arg0, arg1, 20526, __wbg_adapter_53);
+    imports.wbg.__wbindgen_closure_wrapper49963 = function(arg0, arg1, arg2) {
+        const ret = makeMutClosure(arg0, arg1, 20528, __wbg_adapter_53);
         return addHeapObject(ret);
     };
 
@@ -1758,7 +1758,6 @@ function __wbg_finalize_init(instance, module) {
     cachedUint32Memory0 = null;
     cachedUint8Memory0 = null;
 
-    globalThis.__sbWasmExports = wasm;
     wasm.__wbindgen_start();
     return wasm;
 }

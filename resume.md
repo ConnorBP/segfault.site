@@ -128,7 +128,7 @@ permalink: /resume
     <h2 id="resume-oss-title">Open-source contributions</h2>
     <ul class="resume-list">
       <li>
-        <strong><a href="https://github.com/memflow/memflow" target="_blank" rel="noopener noreferrer">memflow <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></strong>: contributor to the open-source physical memory introspection framework written in Rust.
+        <strong><a href="https://github.com/memflow" target="_blank" rel="noopener noreferrer">memflow <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></strong>: contributor to the open-source memory introspection project, written in Rust. My work covers its PCILeech connector (macOS build, clearer errors, an FFI fix) and keyboard support for Windows 23H2 to 24H2.
       </li>
       <li>
         Active user and ecosystem builder around Rust, Bevy, Godot, WebAssembly, and Cloudflare Workers.

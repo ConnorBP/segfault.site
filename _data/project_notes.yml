@@ -12,11 +12,12 @@
 #   source_links: optional list of { label, path, url } deep-links to key files
 
 "ember-lang":
-  lede: "A native-JIT embedded scripting language (v1.0.0) with 5 compiler backends, 29 IR optimization and obfuscation passes, GPU @shaders, hot reload, and VST3 audio plugins. It even compiles the live neo-noir sunset shader behind this site."
+  lede: "A native-JIT embedded scripting language with 5 compiler backends, 29 IR optimization and obfuscation passes, GPU @shaders, hot reload, and VST3 audio plugins. It even compiles the live neo-noir sunset shader behind this site."
   overview:
     - "Ember compiles Rust-like scripts directly to native machine code at runtime, with no bytecode VM or interpreter dispatch loop on native hosts. Across five backends it targets x86_64 (Win64 & Linux SysV), AArch64 (macOS Apple Silicon & Linux ARM64), a portable ThinIR interpreter, and an AOT WebAssembly emitter (ember emit-wasm). On compute-heavy benchmarks it runs 6-7x faster than AngelScript's bytecode interpreter and within 1.04x of g++ -O2 on integer division."
     - "It ships with 30 registered IR pass names (29 unique classes: 23 optimization and 7 obfuscation passes including Cytron-style SSA/mem2reg, LICM, GVN, SCCP, inlining, MBA substitution, and string encryption), a host-safe sandbox (per-frame instruction budgets, stack-depth guards, bounds checks, recoverable traps), live hot-reload with stable dispatch slots, signed/IR/keyed .em bundles (v4/v5/v6), and a VST3 wrapper for writing hot-reloadable DSP audio plugins."
-    - "Its @shader compiler emits GLSL ES 3.00 straight from Ember source. The animated neo-noir sunset running behind this portfolio is compiled from neo_noir_sunset.ember by Ember's own compiler. Verified by 262 CTest definitions and 1,490 .ember language tests."
+    - "Its @shader compiler emits GLSL ES 3.00 straight from Ember source. The animated neo-noir sunset running behind this portfolio is compiled from neo_noir_sunset.ember by Ember's own compiler. Verified by more than 280 CTest definitions and 1,600 .ember language tests."
+    - "The newest addition is Ember Window, a host for Ember games in an ordinary browser window. It records each run's seed and inputs, so a server can replay the game and get exactly the same score."
   highlights:
     - value: "6–7×"
       label: "faster than AngelScript's bytecode interpreter on compute-heavy loops"
@@ -24,8 +25,8 @@
       label: "compiler backends: Win64, Linux x64, ARM64, ThinIR, and AOT WASM"
     - value: "29"
       label: "unique IR passes (23 optimization names + 7 obfuscation passes)"
-    - value: "262"
-      label: "CTest suites and 1,490 .ember language tests keeping it solid"
+    - value: "280+"
+      label: "CTest suites and 1,600+ .ember language tests keeping it solid"
   case_study:
     - label: "Challenge"
       text: "Embedded scripting languages usually trade speed for safety: bytecode interpreters are sandboxed and hot-reloadable but slow in hot loops, while native code is fast yet hard to isolate or swap while a host keeps running."
@@ -54,6 +55,9 @@
     - label: "ThinIR interpreter"
       path: "src/thin_interp.cpp"
       url: "https://github.com/ConnorBP/ember-lang/blob/master/src/thin_interp.cpp"
+    - label: "Ember Window"
+      path: "window/README.md"
+      url: "https://github.com/ConnorBP/ember-lang/blob/master/window/README.md"
 
 "ember-pocket":
   lede: "A retro fantasy-console game engine (EP-16 / EP-16+, runtime v1.3.0) powered by Ember: 160×144 16-color pixel canvas, GLSL @shader lighting, 8-voice dynamic audio, offline Web PWA, native Linux handheld builds, and 27 playable games you can hot-edit mid-run."
@@ -264,3 +268,71 @@
   overview:
     - "Firmware for the Teensy 4 microcontroller that sits between a USB keyboard/mouse and a host machine, forwarding HID reports at high polling speed while exposing an optional serial interface for inspecting or transforming input events programmatically."
     - "Built to study USB host/device enumeration, HID report descriptors, and deterministic microcontroller input pipelines. It is a practical hardware counterpart to the plugin abstraction in inputflow."
+
+"gemini-god-plugin":
+  lede: "An agentic AI harness that plays god on a Minecraft server: it watches, listens, remembers and acts through 15 in-game tools. I designed it in late 2024, before MCP was announced, to get rich multimodal behaviour out of free and very cheap models, and coded my rewrite 100% by hand."
+  overview:
+    - "This began as a fork of BigYous's ChatGPT plugin, which had the idea and the first set of tools. It sent actions and speech as two separate conversations, and each turn replaced the last, so the god never saw its own earlier replies. I rewrote that core as one agent with one continuous, multi-turn context that holds what happened, what it said and what it did."
+    - "Context management is the heart of it. The harness keeps a running token count that includes the system prompt and every tool definition. Instructions and current state stay pinned at the front, where they are updated in place, while history rolls behind them. Before each turn it drops just enough of the oldest history to fit the new events, so a session can run on without hitting the model's limit."
+    - "The main agent never handles raw images or audio. Smaller, cheaper models look at photos and multi-angle renders of players' buildings, transcribe voice chat in batches, and write game commands. They must answer through typed tool calls, and what they see and hear reaches the agent as short, timestamped events. That gives a text-sized context eyes and ears, and is how the design fits within Gemini's free tier."
+    - "The god can also choose to go and look at a building, hang glowing decrees in the sky, and speak through Speechify. It was built for Paper 1.21.1 and the Gemini 1.5 models."
+  highlights:
+    - value: "15"
+      label: "in-game tools: 13 from the original plugin, plus my decrees and look-at-a-building"
+    - value: "1M"
+      label: "token context by default, trimmed turn by turn; the original plugin defaulted to 100k at most"
+    - value: "2"
+      label: "model tiers: one to think, and a cheaper one to see, hear and write commands"
+    - value: "$0"
+      label: "target running cost, on the free tiers of Gemini and Speechify"
+  case_study:
+    - label: "Challenge"
+      text: "Make an AI game master that sees, hears and remembers a live multiplayer world, using models that are free or nearly free, with tight request limits and a habit of losing the thread."
+    - label: "What I built"
+      text: "A single-agent loop with pinned and rolling context, a running token budget, forced tool calls and queued requests, plus cheap sub-models that turn photos, building renders and voice chat into short text events."
+    - label: "Result"
+      text: "A god that remembers what you did, judges what you build by looking at it, answers what you say out loud, and can run on free API tiers."
+  source_links:
+    - label: "Context & token budget"
+      path: "GPT/GptAPI.java"
+      url: "https://github.com/ConnorBP/minecraft-gemini-ai-god-plugin/blob/master/src/main/java/net/bigyous/gptgodmc/GPT/GptAPI.java"
+    - label: "Agent loop"
+      path: "GameLoop.java"
+      url: "https://github.com/ConnorBP/minecraft-gemini-ai-god-plugin/blob/master/src/main/java/net/bigyous/gptgodmc/GameLoop.java"
+    - label: "Vision sub-model"
+      path: "GPT/GoogleVision.java"
+      url: "https://github.com/ConnorBP/minecraft-gemini-ai-god-plugin/blob/master/src/main/java/net/bigyous/gptgodmc/GPT/GoogleVision.java"
+    - label: "Batched voice transcription"
+      path: "GPT/Transcription.java"
+      url: "https://github.com/ConnorBP/minecraft-gemini-ai-god-plugin/blob/master/src/main/java/net/bigyous/gptgodmc/GPT/Transcription.java"
+    - label: "The god's tools"
+      path: "GPT/GptActions.java"
+      url: "https://github.com/ConnorBP/minecraft-gemini-ai-god-plugin/blob/master/src/main/java/net/bigyous/gptgodmc/GPT/GptActions.java"
+    - label: "Original plugin by BigYous"
+      path: "YOUSY0US3F/minecraft-gpt-god-plugin"
+      url: "https://github.com/YOUSY0US3F/minecraft-gpt-god-plugin"
+
+"binary-ninja-plugins":
+  lede: "The helpers I reach for when reverse engineering in Binary Ninja: they turn unnamed functions, globals and structs into something readable."
+  overview:
+    - "The two largest plugins rebuild what a compiler threw away. CS2 Schema Loader recovers Source 2 class layouts, either from a cs2-dumper export or straight from the binary's own static data, and defines them as real types with every field at its offset. Sig Symbol Importer finds functions and globals by byte signature, then applies their names, prototypes and types in one undoable step."
+    - "The smaller ones remove repetitive work. VTable Rename names virtual functions after their class and types the this pointer, CVar Rename names globals from the calls that register them, and Comment Strings notes at each call site which strings the called function uses. Two more prefix auto-named functions and show an address's offset in the file on disk."
+    - "The repository also bundles Sideway's binja-toolkit, which adds .map symbol import, pointer search and Game Boy Advance ROM loading. That part is not my work."
+  highlights:
+    - value: "7"
+      label: "plugins, plus Sideway's bundled toolkit"
+    - value: "2"
+      label: "ways to recover Source 2 class layouts: a dumper export or the binary alone"
+  source_links:
+    - label: "CS2 Schema Loader"
+      path: "cs2_schema_loader"
+      url: "https://github.com/ConnorBP/binary-ninja-plugins/tree/master/cs2_schema_loader"
+    - label: "Sig Symbol Importer"
+      path: "sig_symbol_importer"
+      url: "https://github.com/ConnorBP/binary-ninja-plugins/tree/master/sig_symbol_importer"
+    - label: "VTable Rename"
+      path: "vtable_rename.py"
+      url: "https://github.com/ConnorBP/binary-ninja-plugins/blob/master/vtable_rename.py"
+    - label: "CVar Rename"
+      path: "cvar_rename.py"
+      url: "https://github.com/ConnorBP/binary-ninja-plugins/blob/master/cvar_rename.py"
