@@ -4,6 +4,7 @@
   tags: [C++, JIT Compiler, WASM]
   categories: [compilers, systems]
   repo: https://github.com/ConnorBP/ember-lang
+  releases: true  # show the latest release on the project page
   page: /projects/ember-lang
   demo: https://ember.segfault.site
   thumbnail_embed: https://ember.segfault.site/?embed=1&cart=hello&view=code&link=0&muted=1
@@ -91,6 +92,22 @@
   page: /projects/lychee
   featured: true
 
+- slug: gemini-god-plugin
+  title: Gemini AI God
+  description: An agentic AI harness that runs a Minecraft world as its god. My 2024 rewrite of a ChatGPT plugin, coded 100% by hand, gets sight, hearing and long-term memory out of free and low-cost models.
+  tags: [Agentic AI, Multimodal, Java, Minecraft]
+  categories: [ai, games]
+  repo: https://github.com/ConnorBP/minecraft-gemini-ai-god-plugin
+  page: /projects/gemini-god-plugin
+
+- slug: binary-ninja-plugins
+  title: Binary Ninja Plugins
+  description: Reverse-engineering helpers that name vtables, import symbols from signatures and rebuild Source 2 class layouts.
+  tags: [Python, Binary Ninja, Reverse Engineering]
+  categories: [security]
+  repo: https://github.com/ConnorBP/binary-ninja-plugins
+  page: /projects/binary-ninja-plugins
+
 - slug: angular-shop
   title: Angular Shop
   description: A modern storefront demo built with Angular 17.
@@ -115,14 +132,6 @@
   categories: [security]
   repo: https://github.com/ConnorBP/0x1337
   page: /projects/0x1337
-
-- slug: react-tictactoe
-  title: React Tic-Tac-Toe
-  description: The classic strategy game recreated as a responsive React app.
-  tags: [React, JavaScript, Game]
-  categories: [web, games]
-  repo: https://github.com/ConnorBP/react-tictactoe
-  page: /projects/react-tictactoe
 
 - slug: dropper
   title: Dropper POC
@@ -158,7 +167,7 @@
 
 - slug: pokemon-git-tracker
   title: Pokémon Git Tracker
-  description: A Git-powered utility for tracking Pokémon data and changes.
+  description: A team tool (RepoDex) that turns local Git commits into group-channel messages, each with a random creature and a pep talk.
   tags: [Git, Automation, Tooling]
   categories: [ai, web]
   repo: https://github.com/ConnorBP/pokemon-git-tracker
@@ -204,14 +213,6 @@
   repo: https://github.com/ConnorBP/NerdSimulator
   page: /projects/nerd-simulator
 
-- slug: rocket-web-service
-  title: Rocket Web Service
-  description: A compact web service built with Rust and Rocket.
-  tags: [Rust, Rocket, API]
-  categories: [web]
-  repo: https://github.com/ConnorBP/rocket-web-service
-  page: /projects/rocket-web-service
-
 - slug: rusted-teensy
   title: Rusted Teensy Base
   description: A Rust foundation for building Teensy microcontroller projects.
@@ -227,3 +228,11 @@
   categories: [games]
   repo: https://github.com/ConnorBP/SuperMarbleBattle
   page: /projects/super-marble-battle
+
+- slug: react-tictactoe
+  title: React Tic-Tac-Toe
+  description: The classic strategy game recreated as a responsive React app.
+  tags: [React, JavaScript, Game]
+  categories: [web, games]
+  repo: https://github.com/ConnorBP/react-tictactoe
+  page: /projects/react-tictactoe

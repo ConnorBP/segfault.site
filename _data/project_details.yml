@@ -4,9 +4,6 @@
   branch: "main"
   created_year: 2022
   language: "C++"
-  last_commit_date: "2023-10-15T20:48:16Z"
-  last_commit_year: 2023
-  stars: 1
   thumbnail: "/assets/images/projects/0x1337.svg"
   files:
     - "0x1337"
@@ -23,9 +20,6 @@
   branch: "main"
   created_year: 2024
   language: "Angular"
-  last_commit_date: "2024-06-15T17:15:36Z"
-  last_commit_year: 2024
-  stars: 1
   thumbnail: "/assets/images/projects/angular-shop.svg"
   files:
     - "e2e"
@@ -47,9 +41,6 @@
   branch: "master"
   created_year: 2019
   language: "Rust"
-  last_commit_date: "2020-08-20T18:10:20Z"
-  last_commit_year: 2020
-  stars: 6
   thumbnail: "/assets/images/projects/benchme.svg"
   files:
     - "src"
@@ -63,15 +54,32 @@
   gallery: []
   overview:
     - "A simple rust library to quickly benchmark your code blocks."
+"binary-ninja-plugins":
+  about: "Various little helpers I have created or collected during my reversing endeavours."
+  available: true
+  branch: "master"
+  created_year: 2026
+  language: "Python"
+  thumbnail: "/assets/images/projects/binary-ninja-plugins.svg"
+  files:
+    - "cs2_schema_loader"
+    - "sig_symbol_importer"
+    - "toolkit"
+    - "README.md"
+    - "comment_strings.py"
+    - "cvar_rename.py"
+    - "prefix_all_funcs.py"
+    - "raw_file_offset.py"
+    - "vtable_rename.py"
+  gallery: []
+  overview:
+    - "Various little helpers I have created or collected during my reversing endeavours. Useful stuff such as .map import, vtable batch renaming, xref auto comments, Source2 CVAR Renamer, etc"
 "biobox":
   about: "A register-based virtual machine called BIOBOX (Input Output Blackbox)"
   available: true
   branch: "master"
   created_year: 2019
   language: "Rust"
-  last_commit_date: "2019-04-28T13:18:40Z"
-  last_commit_year: 2019
-  stars: 0
   thumbnail: "/assets/images/projects/biobox.svg"
   files:
     - "src"
@@ -90,9 +98,6 @@
   branch: "master"
   created_year: 2019
   language: "OSDev"
-  last_commit_date: "2019-04-28T18:46:20Z"
-  last_commit_year: 2019
-  stars: 0
   thumbnail: "/assets/images/projects/bob-os/gallery-1.png"
   files:
     - ".cargo"
@@ -114,9 +119,6 @@
   branch: "master"
   created_year: 2026
   language: "Rust"
-  last_commit_date: "2026-07-18T20:01:27Z"
-  last_commit_year: 2026
-  stars: 0
   thumbnail: "/assets/images/projects/crossy-cars/gallery-1.webp"
   files:
     - ".github"
@@ -141,9 +143,6 @@
   branch: "main"
   created_year: 2022
   language: "Security"
-  last_commit_date: "2024-12-04T20:15:11Z"
-  last_commit_year: 2024
-  stars: 0
   thumbnail: "/assets/images/projects/dropper.svg"
   files:
     - ".gitattributes"
@@ -161,9 +160,6 @@
   branch: "master"
   created_year: 2026
   language: "C++"
-  last_commit_date: "2026-12-29T11:12:11Z"
-  last_commit_year: 2026
-  stars: 2
   thumbnail: "/assets/images/projects/ember-lang/embed-preview.png"
   files:
     - "src"
@@ -189,9 +185,6 @@
   branch: "master"
   created_year: 2026
   language: "C++ / Ember"
-  last_commit_date: "2026-12-29T11:12:11Z"
-  last_commit_year: 2026
-  stars: 2
   thumbnail: "/assets/images/projects/ember-pocket/embed-preview.png"
   files:
     - "console"
@@ -214,15 +207,35 @@
     - "/assets/images/projects/ember-pocket/bootloader.png"
   overview:
     - "Ember Pocket is a live-editable retro game engine and virtual handheld powered by Ember."
+"gemini-god-plugin":
+  about: "a free-tier google gemini based version of the ChatGPT minecraft roleplay bot with some additional upgrades."
+  available: true
+  branch: "master"
+  created_year: 2024
+  language: "Java"
+  thumbnail: "/assets/images/projects/gemini-god-plugin/gallery-1.webp"
+  files:
+    - "demo_images"
+    - "gradle/wrapper"
+    - "src/main"
+    - ".gitignore"
+    - "build.gradle"
+    - "gemini.png"
+    - "gradle.properties"
+    - "gradlew"
+    - "license"
+    - "readme.md"
+  gallery:
+    - "/assets/images/projects/gemini-god-plugin/gallery-1.webp"
+    - "/assets/images/projects/gemini-god-plugin/gallery-2.webp"
+  overview:
+    - "Modified version of the ChatGPT bukkit plugin by \"BigYous\" which uses the google gemini (within free-tier limits) to provide an improved AI roleplay experience free of charge."
 "go-webapi-utils":
   about: "utils for a golang lambda webapi"
   available: true
   branch: "main"
   created_year: 2024
   language: "Go"
-  last_commit_date: "2024-03-24T20:30:04Z"
-  last_commit_year: 2024
-  stars: 0
   thumbnail: "/assets/images/projects/go-webapi-utils.svg"
   files:
     - "db"
@@ -244,9 +257,6 @@
   branch: "master"
   created_year: 2024
   language: "Input"
-  last_commit_date: "2025-04-29T16:21:39Z"
-  last_commit_year: 2025
-  stars: 4
   thumbnail: "/assets/images/projects/inputflow.svg"
   files:
     - ".idea"
@@ -268,9 +278,6 @@
   branch: "main"
   created_year: 2022
   language: "Rust"
-  last_commit_date: "2025-04-29T17:35:36Z"
-  last_commit_year: 2025
-  stars: 1
   thumbnail: "/assets/images/projects/lychee.svg"
   files:
     - ".vscode"
@@ -294,7 +301,6 @@
   language: "Rust"
   last_commit_date: "2019-04-27T18:43:09Z"
   last_commit_year: 2019
-  stars: 0
   thumbnail: "/assets/images/projects/nerd-simulator.svg"
   files: []
   gallery: []
@@ -306,9 +312,6 @@
   branch: "main"
   created_year: 2024
   language: "React"
-  last_commit_date: "2025-01-09T17:42:57Z"
-  last_commit_year: 2025
-  stars: 8
   thumbnail: "/assets/images/projects/pixel-intelligence/gallery-1.png"
   files:
     - ".vscode"
@@ -333,9 +336,6 @@
   branch: "main"
   created_year: 2024
   language: "Git"
-  last_commit_date: "2024-11-21T20:59:13Z"
-  last_commit_year: 2024
-  stars: 1
   thumbnail: "/assets/images/projects/pokemon-git-tracker/gallery-1.png"
   files:
     - "assets"
@@ -359,9 +359,6 @@
   branch: "master"
   created_year: 2021
   language: "React"
-  last_commit_date: "2021-03-05T03:26:12Z"
-  last_commit_year: 2021
-  stars: 0
   thumbnail: "/assets/images/projects/react-tictactoe.svg"
   files:
     - "public"
@@ -373,36 +370,12 @@
   gallery: []
   overview:
     - "This project was bootstrapped with Create React App. Code based on the following tutorial: https://reactjs.org/tutorial/tutorial.html"
-"rocket-web-service":
-  about: "A simple hello world web service made in rust 🦀 with rocket.rs 🚀"
-  available: true
-  branch: "master"
-  created_year: 2019
-  language: "Rust"
-  last_commit_date: "2019-04-18T04:44:32Z"
-  last_commit_year: 2019
-  stars: 0
-  thumbnail: "/assets/images/projects/rocket-web-service.svg"
-  files:
-    - "src"
-    - "static"
-    - ".gitignore"
-    - "Cargo.lock"
-    - "Cargo.toml"
-    - "README.md"
-    - "rust-toolchain"
-  gallery: []
-  overview:
-    - "This is a simple hello world web service written in rust with the rocket.rs web service library (synchronous)."
 "rusted-teensy":
   about: "A base project the build projects for the teensy 3.6 Cortex-M4 in Rust."
   available: true
   branch: "master"
   created_year: 2019
   language: "Rust"
-  last_commit_date: "2019-04-16T19:22:52Z"
-  last_commit_year: 2019
-  stars: 4
   thumbnail: "/assets/images/projects/rusted-teensy.svg"
   files:
     - ".cargo"
@@ -425,9 +398,6 @@
   branch: "master"
   created_year: 2020
   language: "Database"
-  last_commit_date: "2020-04-25T17:58:27Z"
-  last_commit_year: 2020
-  stars: 0
   thumbnail: "/assets/images/projects/segfault-database.svg"
   files:
     - ".cargo"
@@ -450,9 +420,6 @@
   branch: "master"
   created_year: 2026
   language: "TypeScript"
-  last_commit_date: "2026-07-17T18:01:03Z"
-  last_commit_year: 2026
-  stars: 2
   thumbnail: "/assets/images/projects/segfault-license-auth.svg"
   files:
     - "apps"
@@ -474,9 +441,6 @@
   branch: "no-mysql"
   created_year: 2020
   language: "ELO"
-  last_commit_date: "2020-04-25T19:05:48Z"
-  last_commit_year: 2020
-  stars: 0
   thumbnail: "/assets/images/projects/segfault-ranks.svg"
   files:
     - "scripting"
@@ -494,9 +458,6 @@
   branch: "master"
   created_year: 2023
   language: "Rust / Solidity / React"
-  last_commit_date: "2026-12-30T19:08:12Z"
-  last_commit_year: 2026
-  stars: 1
   thumbnail: "/assets/images/projects/sixteenbit/studio.png"
   files:
     - "src"
@@ -527,9 +488,6 @@
   branch: "master"
   created_year: 2019
   language: "Godot"
-  last_commit_date: "2019-04-11T17:24:28Z"
-  last_commit_year: 2019
-  stars: 0
   thumbnail: "/assets/images/projects/super-marble-battle/gallery-1.webp"
   files:
     - "GLOBALS"
@@ -553,9 +511,6 @@
   branch: "main"
   created_year: 2026
   language: "TypeScript"
-  last_commit_date: "2026-07-11T21:33:30Z"
-  last_commit_year: 2026
-  stars: 0
   thumbnail: "/assets/images/projects/swarm-pi.svg"
   files:
     - "agents"
@@ -578,9 +533,6 @@
   branch: "main"
   created_year: 2023
   language: "Teensy"
-  last_commit_date: "2025-04-05T02:09:41Z"
-  last_commit_year: 2025
-  stars: 8
   thumbnail: "/assets/images/projects/usb-host-passthrough.svg"
   files:
     - ".gitattributes"
@@ -595,10 +547,7 @@
   branch: "master"
   created_year: 2023
   language: "Rust"
-  last_commit_date: "2026-07-16T00:54:38Z"
-  last_commit_year: 2026
-  stars: 2
-  thumbnail: "/assets/images/projects/wasm-battle-arena/gallery-1.gif"
+  thumbnail: "/assets/images/projects/wasm-battle-arena/gallery-1.webp"
   files:
     - ".cargo"
     - ".github"
@@ -611,7 +560,7 @@
     - ".gitignore"
     - "CHANGELOG.md"
   gallery:
-    - "/assets/images/projects/wasm-battle-arena/gallery-1.gif"
+    - "/assets/images/projects/wasm-battle-arena/gallery-1.webp"
   overview:
     - "A competitive ghost battling game: two-player Duel or 3-8 player Last Ghost Standing, first to three round wins."
     - "Designed in Bevy game engine initially based on the following game design tutorial series: https://johanhelsing.studio/posts/extreme-bevy Project for me to learn the basics of the bevy ecs system as well as: peer2peer deterministic synchronized game states using ggrs rollback, wave function map generation, deterministic random generation, and other novel game design concepts."

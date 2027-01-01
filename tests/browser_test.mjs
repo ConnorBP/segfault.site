@@ -102,7 +102,30 @@ try {
   listeners.set("Network.responseReceived", [event => { if (event.response.status >= 400 && event.response.url.startsWith(siteUrl)) failures.push(`${event.response.status}: ${event.response.url}`); }]);
   listeners.set("Runtime.exceptionThrown", [event => failures.push(`exception: ${event.exceptionDetails.text}`)]);
   listeners.set("Runtime.consoleAPICalled", [event => { if (event.type === "error") failures.push(`console: ${event.args.map(arg => arg.value || arg.description).join(" ")}`); }]);
-  await Promise.all([send("Page.enable"), send("Runtime.enable"), send("Network.enable")]);
+  // GitHub's answers are made up here, so the live details are the same on every run and use up no request limit.
+  // The newest commit is a merge, which the site skips; the pushes are in a year after this one, which the timeline must add.
+  let githubUp = true;
+  const nextYear = new Date().getFullYear() + 1;
+  const liveCommit = { sha: "a".repeat(40), parents: [{}], commit: { committer: { date: `${nextYear}-02-03T12:00:00Z` }, message: "Teach <b>Ember</b> a new trick\n\nDetails" } };
+  const repo = (name, created, pushed, stars) => ({ name, created_at: `${created}-01-02T00:00:00Z`, pushed_at: `${pushed}-02-03T12:00:00Z`, stargazers_count: stars });
+  const github = path => {
+    if (path.startsWith("/users/")) {
+      // The first page is full, so the second one must be asked for too.
+      if (path.includes("&page=1")) return [repo("ember-lang", 2026, nextYear, 41), ...Array.from({ length: 99 }, (_, i) => repo(`other-${i}`, 2020, 2020, 0))];
+      return [repo("benchme", 2019, 2020, 99)];
+    }
+    if (path.includes("/commits")) return [{ ...liveCommit, sha: "b".repeat(40), parents: [{}, {}], commit: { ...liveCommit.commit, message: "Merge pull request" } }, liveCommit];
+    return { tag_name: "v9.8.7" };
+  };
+  listeners.set("Fetch.requestPaused", [({ requestId, request }) => {
+    const { pathname, search } = new URL(request.url);
+    const body = githubUp ? github(pathname + search) : { message: "API rate limit exceeded" };
+    send("Fetch.fulfillRequest", {
+      requestId, responseCode: githubUp ? 200 : 403, body: Buffer.from(JSON.stringify(body)).toString("base64"),
+      responseHeaders: [{ name: "access-control-allow-origin", value: "*" }, { name: "content-type", value: "application/json" }],
+    }).catch(() => {}); // the page can be gone by now
+  }]);
+  await Promise.all([send("Page.enable"), send("Runtime.enable"), send("Network.enable"), send("Fetch.enable", { patterns: [{ urlPattern: "https://api.github.com/*" }] })]);
   console.log("DevTools domains enabled.");
 
   async function navigate(path, width, height) {
@@ -134,7 +157,58 @@ try {
     await writeFile(join(artifacts, name), Buffer.from(result.data, "base64"));
   }
 
+  // What a page shows of GitHub, once wanted(page) says it has settled.
+  const liveDetails = async wanted => {
+    let shown;
+    for (let attempt = 0; attempt < 50; attempt++) {
+      shown = await evaluate(`(() => {
+        const text = selector => document.querySelector(selector)?.innerText.trim();
+        const visible = selector => { const el = document.querySelector(selector); return Boolean(el && el.getClientRects().length); };
+        const benchme = document.querySelector('[data-repo-name="benchme"]');
+        return {
+          link: document.querySelector('[data-commit-link]')?.href, message: document.querySelector('[data-commit-message]')?.textContent, date: text('[data-commit-date]'), dateShown: visible('[data-commit-date]'),
+          years: text('[data-repo-years="ember-lang"]'), stars: text('[data-repo-stars="ember-lang"]'), starsShown: visible('[data-repo-stars="ember-lang"]'),
+          release: text('[data-latest-release]'), releaseShown: visible('[data-latest-release]'),
+          lastYear: text('.timeline-year:last-child b'), lastCount: text('.timeline-year:last-child small'), lastTitle: document.querySelector('.timeline-year:last-child')?.title, benchme: benchme?.dataset.stars,
+        };
+      })()`);
+      if (wanted(shown)) return shown;
+      await sleep(100);
+    }
+    throw new Error(`live details did not settle: ${JSON.stringify(shown)}`);
+  };
+  const forget = () => evaluate("(localStorage.clear(), true)");
+  const commits = "https://github.com/ConnorBP/ember-lang/commits";
+  const isLive = shown => shown.link === `https://github.com/ConnorBP/ember-lang/commit/${liveCommit.sha}` && shown.date === `Feb 3, ${nextYear}` && shown.dateShown;
+
   if (part !== "projects") {
+  await navigate("/", 1440, 1000);
+  // Live: the newest real commit as plain text, years and stars from both pages of repositories, and next year on the timeline.
+  const thisYear = nextYear - 1;
+  await liveDetails(shown => isLive(shown) && shown.message === "Teach <b>Ember</b> a new trick" && shown.years === `2026–${nextYear}` && shown.benchme === "99" && shown.lastYear === String(nextYear) && shown.lastCount === "2");
+  const picked = await evaluate(`(() => {
+    document.querySelector('.timeline-year:last-child').click();
+    const shown = [...document.querySelectorAll('[data-project-card]')].filter(card => !card.hidden).map(card => card.dataset.repoName);
+    document.querySelector('.timeline-year:last-child').click();
+    return shown;
+  })()`);
+  assert(picked.length === 2 && picked.every(name => name === "ember-lang"), `a year added to the timeline must filter like the others: ${picked}`);
+  await navigate("/now", 1280, 900);
+  await liveDetails(shown => isLive(shown) && shown.message === "Teach <b>Ember</b> a new trick");
+  // GitHub down: an earlier answer still shows. Without one, the page says only what is always true.
+  githubUp = false;
+  await evaluate(`(() => { for (const key of Object.keys(localStorage)) if (key.startsWith("segfault-live")) localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)), savedAt: 0 })); return true; })()`);
+  await navigate("/now", 1280, 900);
+  await liveDetails(isLive);
+  await forget();
+  await navigate("/now", 1280, 900);
+  await sleep(500);
+  await liveDetails(shown => shown.link === commits && !shown.dateShown);
+  await screenshot("now-offline.png");
+  await navigate("/", 1440, 1000);
+  await sleep(500);
+  await liveDetails(shown => shown.link === commits && shown.message === "See the newest commits" && !shown.dateShown && shown.years === "2026" && shown.lastYear === String(thisYear) && shown.lastTitle.includes("started"));
+  githubUp = true;
   await navigate("/", 1440, 1000);
   console.log("Desktop page loaded.");
   const desktop = await evaluate(`(() => ({
@@ -148,7 +222,7 @@ try {
   }))()`);
   assert(desktop.title.includes("Software Engineer"), `wrong desktop page: ${desktop.title}`);
   assert(desktop.width <= 1440, `desktop horizontal overflow: ${desktop.width}px`);
-  assert(desktop.featured === 9 && desktop.archived === 17, "desktop project counts are wrong");
+  assert(desktop.featured === 9 && desktop.archived === 18, "desktop project counts are wrong");
   assert(desktop.featuredColumns === 2 && desktop.archiveColumns === 3, "desktop grid columns are wrong");
   assert(desktop.brokenImages.length === 0, `broken desktop images: ${desktop.brokenImages.join(", ")}`);
   // Embeds load as their card nears the viewport, so go there and wait for it.
@@ -230,6 +304,7 @@ try {
   const ember = await evaluate(`(() => ({ h1: document.querySelector('h1')?.textContent.trim(), iframe: document.querySelector('iframe.game-frame')?.getAttribute('src'), highlights: document.querySelectorAll('.highlight-list > div').length, width: document.documentElement.scrollWidth }))()`);
   assert(ember.h1 === "Ember" && (ember.iframe || "").includes("ember.segfault.site"), "Ember project page did not render its live demo");
   assert(ember.highlights === 4 && ember.width <= 1280, "Ember highlights or layout failed");
+  await liveDetails(shown => isLive(shown) && shown.starsShown && shown.stars === "41 ★" && shown.releaseShown && shown.release === "v9.8.7" && shown.years === `2026–${nextYear}`);
   const steps = await evaluate(`(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += Math.round(innerHeight * 0.6)) { scrollTo({ top: y, behavior: "instant" }); await new Promise(r => setTimeout(r, 120)); }
     await new Promise(r => setTimeout(r, 1200));
@@ -237,6 +312,13 @@ try {
   })()`);
   assert(steps.length === 3 && steps.every(opacity => opacity > 0.99), `case-study steps must be visible after scrolling: ${JSON.stringify(steps)}`);
   await screenshot("ember-full.png");
+
+  githubUp = false;
+  await forget();
+  await navigate("/projects/ember-lang", 1280, 900);
+  await sleep(500);
+  await liveDetails(shown => shown.link === commits && shown.date === "On GitHub" && !shown.starsShown && !shown.releaseShown && shown.years === "2026");
+  githubUp = true;
 
   await navigate("/projects/ember-pocket.html", 1280, 900);
   const pocket = await evaluate(`(() => ({ h1: document.querySelector('h1')?.textContent.trim(), iframe: document.querySelector('iframe.game-frame')?.getAttribute('src'), parent: document.querySelector('.parent-link')?.getAttribute('href'), carts: document.querySelectorAll('[data-cart-id]').length, demoFirst: document.querySelector('#demo-title').compareDocumentPosition(document.querySelector('#overview-title')) & Node.DOCUMENT_POSITION_FOLLOWING, width: document.documentElement.scrollWidth }))()`);
@@ -252,6 +334,7 @@ try {
     landed = await evaluate("location.pathname").catch(() => ""); // the page can be replaced while it answers
   }
   assert(landed === "/projects/sixteenbit", `a trailing slash must lead to the project page: ${landed}`);
+  for (let attempt = 0; attempt < 100 && await evaluate("document.readyState") !== "complete"; attempt++) await sleep(100); // or its load counts below
   // A folder with no page of its own must settle on the 404 page, not bounce between /projects and /projects/.
   let loads = 0;
   const countLoad = () => { loads++; };

@@ -63,8 +63,8 @@
       },
       fullstack: {
         label: "Full-Stack & AI",
-        summary: "4 picked builds for full-stack, API & AI roles: License Auth, Pixel Intelligence, Swarm for Pi & Angular Shop.",
-        slugs: new Set(["segfault-license-auth", "pixel-intelligence", "swarm-pi", "angular-shop"]),
+        summary: "5 picked builds for full-stack, API & AI roles: License Auth, Pixel Intelligence, Swarm for Pi, Gemini AI God & Angular Shop.",
+        slugs: new Set(["segfault-license-auth", "pixel-intelligence", "swarm-pi", "gemini-god-plugin", "angular-shop"]),
       },
     };
 
@@ -127,7 +127,8 @@
         }
       }
       if (!searchTerm) return true;
-      const haystack = (card.dataset.search || "").toLowerCase();
+      const { search = "", created = "", updated = "" } = card.dataset;
+      const haystack = `${search} ${created}–${updated}`.toLowerCase();
       return haystack.includes(searchTerm);
     };
 
@@ -290,8 +291,11 @@
     });
 
     // Timeline year chips filter by active span (created <= year <= last_commit)
-    document.querySelectorAll("[data-year-filter]").forEach(chip => {
-      chip.addEventListener("click", () => {
+    // The listener is on the strip because live-details.js can add a year later.
+    document.querySelectorAll(".timeline-years").forEach(strip => {
+      strip.addEventListener("click", event => {
+        const chip = event.target.closest("[data-year-filter]");
+        if (!chip) return;
         const yr = Number(chip.dataset.yearFilter || 0);
         activeRole = "";
         activeYear = activeYear === yr ? 0 : yr;
@@ -319,9 +323,9 @@
       });
     }
 
-    // Re-sort if live GitHub stats arrive
+    // Sort and filter again when live GitHub dates and stars arrive
     window.addEventListener("segfault:github-stats", () => {
-      if (activeSort !== "default") apply(false);
+      if (activeSort !== "default" || activeYear || searchTerm) apply(false);
     });
 
     // Restore ?role=, ?filter=, or ?year= from URL on initial arrival
@@ -334,7 +338,7 @@
         activeRole = qRole;
       } else {
         if (qFilter && filterButtons.some(b => b.dataset.filter === qFilter)) activeFilter = qFilter;
-        if (qYear >= 2019 && qYear <= 2030) activeYear = qYear;
+        if (document.querySelector(`[data-year-filter="${qYear}"]`)) activeYear = qYear;
       }
     } catch {}
 

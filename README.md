@@ -14,7 +14,6 @@ Take a look at some of my favourite publicly listed projects :)
 - [angular 17 web-store demo](https://github.com/ConnorBP/angular_shop) ( [LIVE DEMO](https://angular.segfault.site) )
 - [inputflow: input control plugin abstraction library](https://github.com/ConnorBP/inputflow)
 - [internal game hack proof of concept](https://github.com/ConnorBP/0x1337)
-- [react-js tic-tac-toe](https://github.com/ConnorBP/react-tictactoe)
 - [proof of concept caesarean cypher malware dropper source](https://github.com/ConnorBP/dropper)
 - [teensy 4 mouse input emulation and pass-through device](https://github.com/ConnorBP/usb_host_passthrough)
 - [golang utils for serverless REST apis](https://github.com/ConnorBP/go-webapi-utils)
@@ -25,9 +24,11 @@ Take a look at some of my favourite publicly listed projects :)
 - [operating system POC](https://github.com/ConnorBP/Bob-OS)
 - [rustlang virtual machine and assembler](https://github.com/ConnorBP/biobox)
 - [amethyst engine pong](https://segfault.site/projects/nerd-simulator)
-- [a rusty rocket web-service](https://github.com/ConnorBP/rocket-web-service)
 - [a rusty teensy-weensy-micro controller](https://github.com/ConnorBP/Rusted-Teensy-Base)
 - [godot engine marble game](https://github.com/ConnorBP/SuperMarbleBattle)
+- [gemini ai god for minecraft servers](https://github.com/ConnorBP/minecraft-gemini-ai-god-plugin)
+- [binary ninja plugins](https://github.com/ConnorBP/binary-ninja-plugins)
+- [react-js tic-tac-toe](https://github.com/ConnorBP/react-tictactoe)
 
 ### Tests
 
@@ -42,7 +43,7 @@ node tests/browser_test.mjs projects
 
 ### Refresh project metadata
 
-Project descriptions, repository stats/file previews, creation and last-commit years (`created_year`, `last_commit_year`, `last_commit_date`), and suitable README images are committed for deterministic GitHub Pages builds. Refresh them explicitly with `python bin/refresh_projects` (set `GITHUB_TOKEN` to avoid anonymous API limits). Use `--no-screenshots` to skip website screenshot fallbacks. Normal Jekyll builds never perform network requests. On the client, `assets/js/github-stats.js` makes one cached GitHub API request (per 6 hours) to keep repo years and star counts fresh dynamically.
+Project descriptions, repository file previews, creation years (`created_year`), and suitable README images are committed for deterministic GitHub Pages builds. Refresh them explicitly with `python bin/refresh_projects` (set `GITHUB_TOKEN` to avoid anonymous API limits). Use `--no-screenshots` to skip website screenshot fallbacks. Normal Jekyll builds never perform network requests. Whatever keeps changing on GitHub (the latest commit and release, last-active years, stars, the home page timeline) is not committed: `assets/js/live-details.js` asks the GitHub API in the visitor's browser and keeps each answer for 15 to 60 minutes. Without an answer, pages show the creation year and a link to the commits. A private repository is the exception: its `last_commit_date` and `last_commit_year` stay in `_data/project_details.yml`.
 
 ### Sync LinkedIn data for `/resume`
 
@@ -64,7 +65,7 @@ The site runs the Neo-Noir Sunset WebGL2 background from `ember-lang`'s `feat/po
 
 ### Icons, share image and private repositories
 
-`favicon.ico`, `assets/images/icon-192.png` and `assets/images/apple-touch-icon.png` are crops of the Segfault logo; `assets/images/share-card.jpg` is the preview that LinkedIn, Discord and others show for a shared link. The home page shows "Private source" instead of a link for a project whose entry in `_data/project_details.yml` has `available: false`; a `source_links` item in `_data/project_notes.yml` without a `url` is listed as a private repo. A `thumbnail:` in `_data/projects.yml` overrides the card picture that `bin/refresh_projects` picks. The refresh stores README PNGs over 400 KB as WebP when `cwebp` is installed.
+`favicon.ico`, `assets/images/icon-192.png` and `assets/images/apple-touch-icon.png` are crops of the Segfault logo; `assets/images/share-card.jpg` is the preview that LinkedIn, Discord and others show for a shared link. The home page shows "Private source" instead of a link for a project whose entry in `_data/project_details.yml` has `available: false`; a `source_links` item in `_data/project_notes.yml` without a `url` is listed as a private repo. A `thumbnail:` in `_data/projects.yml` overrides the card picture that `bin/refresh_projects` picks. The refresh stores README PNGs and GIFs over 400 KB as WebP when `cwebp` and `gif2webp` are installed.
 
 ### Live thumbnail embeds
 
@@ -72,7 +73,7 @@ A project card can show a live, scaled-down view of a web page instead of a stil
 
 Hand-written project page copy (lede, overview, highlight stats, live-demo heading) lives in `_data/project_notes.yml` and overrides the generated text in `_data/project_details.yml`. A `fullscreen:` URL in a project page's front matter embeds the demo on that page and is the target of its "Open full screen" link; add `embed:` when the page should frame a different URL. Ember Pocket project pages frame embed mode with the full console, the code view and sound on (`?embed=1&cart=<name>&shell=1&view=code&muted=0`). `shell=1` shows the whole handheld (body, logo, D-pad and buttons) instead of the bare screen; until Ember Pocket ships it, the parameter is ignored and the page shows the screen and editor.
 
-The home page leads with a proof strip of headline numbers and a flagship card for the project marked `spotlight: true` in `_data/projects.yml`; it shows that project's highlights and links the entries that are `part_of` it. A `case_study` (challenge, what was built, result) in `_data/project_notes.yml` adds a case-study section to a project page. `bin/refresh_projects` also writes `_data/now.yml`, the spotlight repository's newest commit on any branch, which the hero terminal shows under `git log -1`.
+The home page leads with a proof strip of headline numbers and a flagship card for the project marked `spotlight: true` in `_data/projects.yml`; it shows that project's highlights and links the entries that are `part_of` it. A `case_study` (challenge, what was built, result) in `_data/project_notes.yml` adds a case-study section to a project page. The hero terminal's `git log -1` and the Now page show that project's newest commit, live from GitHub.
 
 Motion lives in `assets/js/motion.js` (scroll reveals, count-up numbers, scrambled section numbers) and in CSS (the typing terminal, a hover glitch on card titles). It is opt-in: the page head enables it only without a reduced-motion preference, and the content is complete without it.
 

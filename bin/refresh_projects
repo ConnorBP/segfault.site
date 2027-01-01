@@ -27,12 +27,11 @@ from pathlib import Path, PurePosixPath
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTS_FILE = ROOT / "_data" / "projects.yml"
 DETAILS_FILE = ROOT / "_data" / "project_details.yml"
-NOW_FILE = ROOT / "_data" / "now.yml"
 ART_ROOT = ROOT / "assets" / "images" / "projects"
 USER_AGENT = "segfault.site project metadata refresh"
 MAX_TEXT_BYTES = 2 * 1024 * 1024
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
-HEAVY_IMAGE_BYTES = 400 * 1024  # README PNGs above this are stored as WebP
+HEAVY_IMAGE_BYTES = 400 * 1024  # README PNGs and GIFs above this are stored as WebP
 ALLOWED_IMAGE_TYPES = {
     "image/png": ".png",
     "image/jpeg": ".jpg",
@@ -211,14 +210,17 @@ def image_dimensions(body: bytes, content_type: str) -> tuple[int, int] | None:
 
 
 def compact_image(body: bytes, extension: str) -> tuple[bytes, str]:
-    """Turn a heavy PNG into WebP when cwebp is installed; otherwise keep it as it is."""
-    encoder = shutil.which("cwebp")
-    if extension != ".png" or len(body) < HEAVY_IMAGE_BYTES or not encoder:
+    """Turn a heavy PNG or GIF into WebP when cwebp or gif2webp is installed; otherwise keep it as it is."""
+    encoder = shutil.which({".png": "cwebp", ".gif": "gif2webp"}.get(extension, ""))
+    if len(body) < HEAVY_IMAGE_BYTES or not encoder:
         return body, extension
-    result = subprocess.run([encoder, "-quiet", "-q", "84", "-o", "-", "--", "-"], input=body, capture_output=True)
-    if result.returncode or not result.stdout or len(result.stdout) >= len(body):
-        return body, extension
-    return result.stdout, ".webp"
+    options = ["-q", "84"] if extension == ".png" else ["-lossy", "-q", "60", "-m", "6", "-mt"]
+    with tempfile.TemporaryDirectory() as scratch:
+        source, target = Path(scratch) / f"image{extension}", Path(scratch) / "image.webp"
+        source.write_bytes(body)
+        result = subprocess.run([encoder, "-quiet", *options, str(source), "-o", str(target)], capture_output=True)
+        smaller = target.read_bytes() if not result.returncode and target.is_file() else b""
+    return (smaller, ".webp") if 0 < len(smaller) < len(body) else (body, extension)
 
 
 def download_gallery(markdown: str, repo: str, branch: str, slug: str) -> list[str]:
@@ -253,14 +255,10 @@ def repository_page(repo: str) -> tuple[dict[str, object], str]:
     data: dict[str, object] = {"available": True}
     branch = re.search(r'"defaultBranch":"([^"\\]+)', source)
     title = re.search(r"<title>GitHub - [^:]+:\s*(.*?)\s*[·�] GitHub</title>", source, re.S | re.I)
-    stars = re.search(r'Counter js-social-count[^>]*>\s*([0-9,.kK]+)\s*<', source)
     if branch:
         data["default_branch"] = html.unescape(branch.group(1))
     if title:
         data["description"] = clean_text(html.unescape(title.group(1)), 300)
-    if stars:
-        raw = stars.group(1).replace(",", "").lower()
-        data["stargazers_count"] = int(float(raw[:-1]) * 1000) if raw.endswith("k") else int(raw)
     return data, source
 
 
@@ -326,58 +324,22 @@ def website_preview(url: str, slug: str, filename: str = "website-preview.png", 
     return f"/assets/images/projects/{slug}/{filename}"
 
 
-def latest_commit(repo: str) -> dict[str, str] | None:
-    """The newest non-merge commit on any branch of repo, for the home page's "git log -1"."""
-    api = "application/vnd.github+json"
-    body, _ = request(f"https://api.github.com/repos/{repo}/branches?per_page=30", accept=api)
-    newest: dict[str, str] | None = None
-    for branch in json.loads(body):
-        name = str(branch.get("name") or "")
-        if not name:
-            continue
-        query = urllib.parse.urlencode({"sha": name, "per_page": 5})
-        body, _ = request(f"https://api.github.com/repos/{repo}/commits?{query}", accept=api)
-        for commit in json.loads(body):
-            if len(commit.get("parents") or []) > 1:
-                continue
-            info = commit.get("commit") or {}
-            date = str((info.get("committer") or {}).get("date") or "")
-            message = clean_text(str(info.get("message") or "").splitlines()[0] if info.get("message") else "", 140)
-            sha = str(commit.get("sha") or "")
-            if date and message and re.fullmatch(r"[0-9a-f]{40}", sha) and (newest is None or date > newest["date"]):
-                newest = {"repo": repo.split("/")[-1], "branch": name, "message": message, "date": date,
-                          "url": f"https://github.com/{repo}/commit/{sha}"}
-            break
-    return newest
-
-
-def write_now(projects: list[dict[str, object]], failures: list[str]) -> None:
-    """Record the spotlight project's latest commit in _data/now.yml; keep the old file on failure."""
-    spotlight = next((project for project in projects if project.get("spotlight")), None)
-    if not spotlight:
-        return
-    try:
-        commit = latest_commit(github_repo_name(str(spotlight["repo"])))
-    except (OSError, ValueError, urllib.error.URLError) as error:
-        failures.append(f"latest commit: {error}")
-        return
-    if not commit:
-        return
-    lines = ["# Generated by bin/refresh_projects: the newest commit on any branch of the spotlight project."]
-    lines += [f"{key}: {json.dumps(commit[key], ensure_ascii=False)}" for key in ("repo", "branch", "message", "date", "url")]
-    temporary = NOW_FILE.with_suffix(".tmp")
-    temporary.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    temporary.replace(NOW_FILE)
-
-
-def load_previous() -> dict[str, object]:
+def load_previous() -> dict[str, dict[str, object]]:
+    """Read back the file this script writes: one JSON value per key or list item."""
+    previous: dict[str, dict[str, object]] = {}
     if not DETAILS_FILE.exists():
-        return {}
-    try:
-        value = json.loads(DETAILS_FILE.read_text(encoding="utf-8"))
-        return value if isinstance(value, dict) else {}
-    except (ValueError, OSError):
-        return {}
+        return previous
+    entry: dict[str, object] = {}
+    items: list[object] = []
+    for line in DETAILS_FILE.read_text(encoding="utf-8").splitlines():
+        if match := re.match(r'^("[^"]+"):$', line):
+            entry = previous[json.loads(match.group(1))] = {}
+        elif match := re.match(r"^    - (.+)$", line):
+            items.append(json.loads(match.group(1)))
+        elif match := re.match(r"^  ([a-z_]+):\s*(.*)$", line):
+            items = []
+            entry[match.group(1)] = json.loads(match.group(2)) if match.group(2) not in ("", "[]") else items
+    return previous
 
 
 def main() -> int:
@@ -423,25 +385,7 @@ def main() -> int:
         branch = str(metadata.get("default_branch") or old.get("branch") or "master")
         about = clean_text(str(metadata.get("description") or old.get("about") or project.get("description") or ""), 300)
         created_at = str(metadata.get("created_at") or "")
-        pushed_at = str(metadata.get("pushed_at") or "")
-        last_commit_date = pushed_at
-        if not unavailable:
-            try:
-                c_body, _ = request(
-                    f"https://api.github.com/repos/{repo}/commits?per_page=1",
-                    accept="application/vnd.github+json",
-                )
-                c_json = json.loads(c_body)
-                if isinstance(c_json, list) and c_json:
-                    c_date = str(((c_json[0].get("commit") or {}).get("committer") or {}).get("date") or "")
-                    if c_date:
-                        last_commit_date = c_date
-            except (OSError, ValueError, urllib.error.URLError, json.JSONDecodeError):
-                pass
         created_year = int(created_at[:4]) if re.match(r"^\d{4}", created_at) else int(old.get("created_year") or 0)
-        last_commit_year = int(last_commit_date[:4]) if re.match(r"^\d{4}", last_commit_date) else int(old.get("last_commit_year") or created_year)
-        if not last_commit_date:
-            last_commit_date = str(old.get("last_commit_date") or "")
         markdown = ""
         for readme_name in ("README.md", "readme.md", "README"):
             try:
@@ -495,18 +439,20 @@ def main() -> int:
             "files": files,
             "gallery": gallery,
             "language": str(metadata.get("language") or old.get("language") or (project.get("tags") or [""])[0]),
-            "last_commit_date": last_commit_date,
-            "last_commit_year": last_commit_year,
             "overview": overview,
-            "stars": int(metadata.get("stargazers_count") or old.get("stars") or 0),
             "thumbnail": thumbnail,
         }
+        if unavailable:
+            # Visitors' browsers ask GitHub for the last commit (assets/js/live-details.js), but it will not tell them a private one.
+            details[slug] |= {key: old[key] for key in ("last_commit_date", "last_commit_year") if key in old}
 
     DETAILS_FILE.parent.mkdir(parents=True, exist_ok=True)
     lines: list[str] = []
     for slug, values in sorted(details.items()):
         lines.append(f"{json.dumps(slug, ensure_ascii=False)}:")
-        for key in ("about", "available", "branch", "created_year", "language", "last_commit_date", "last_commit_year", "stars", "thumbnail"):
+        for key in ("about", "available", "branch", "created_year", "language", "last_commit_date", "last_commit_year", "thumbnail"):
+            if key not in values:
+                continue
             value = values[key]
             if isinstance(value, bool):
                 rendered_value = "true" if value else "false"
@@ -526,7 +472,6 @@ def main() -> int:
     temporary = DETAILS_FILE.with_suffix(".tmp")
     temporary.write_text(rendered, encoding="utf-8")
     temporary.replace(DETAILS_FILE)
-    write_now(projects, failures)
     if failures:
         print("refresh completed with errors:\n- " + "\n- ".join(failures), file=sys.stderr)
         return 1

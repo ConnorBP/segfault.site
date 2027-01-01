@@ -15,3 +15,5 @@ plugins:
 defaults:
 - scope: { path: assets }  # the embedded SixteenBit studio is not a page of its own
   values: { sitemap: false }
+- scope: { path: projects }  # one address per page, without .html
+  values: { permalink: "/projects/:basename" }
